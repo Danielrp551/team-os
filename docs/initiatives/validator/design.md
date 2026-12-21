@@ -107,22 +107,23 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | INS-03 | `core.lock` and the marketplace pin different commits | AE21 | contract (ADR 0024) |
 | INS-04 | The core depended on with a version range | AE21 | contract (ADR 0024) |
 | INS-05 | Production systems declared, and no complete runbook | AE22 | TO-DCL-6 |
-| REP-01 | The team-os block missing a required line | AE23 | the TO-DCL rule of that line |
-| REP-02 | The team-os block holding a placeholder | AE23 | the TO-DCL rule of that line |
+| REP-01 | The team-os block without an end, doubled, fenced, or missing a required line | AE23 | the rule of the line |
+| REP-02 | The team-os block holding a placeholder or an empty value | AE23 | the rule of the line |
 | REP-03 | `CLAUDE.md` whose first line is not `@AGENTS.md` | AE24 | contract (ADR 0005) |
 | REP-04 | `.claude/settings.json` without `language` | AE25 | TO-DCL-2 |
 | REP-05 | A `deny` rule that `adoption.json` lists, missing from the settings | AE25 | TO-SEC-2 |
 | REP-06 | No `REVIEW.md` | AE26 | TO-DCL-10 |
-| REP-07 | A required `.gitignore` line missing | AE26 | TO-SEC-1 |
-| REP-08 | A fully managed file that drifted from its recorded hash | AE27 | always a warning |
-| EXC-01 | An exception marker with no reason | AE28 | contract |
+| REP-07 | A personal file that git, without a person's excludes, would not ignore | AE26 | TO-SEC-1 |
+| REP-08 | A managed file, other than `CLAUDE.md`, that drifted from its recorded hash or is gone | AE27 | always a warning |
+| REP-09 | `adoption.json` missing, unreadable, or without a non-empty `company.deny` | AE25 | contract (ADR 0026) |
+| EXC-01 | An exception marker without its reason, decision or date | AE28 | contract |
 | EXC-02 | A marker that names an id that does not exist | AE28 | contract |
-| EXC-03 | A marker missing from its rule's **Exceptions** | AE28 | contract |
-| EXC-04 | A listed exception with no marker | AE28 | contract |
-| EXC-05 | An exception past its `until` date | AE28 | contract |
+| EXC-03 | A marker of a project rule missing from that rule's **Exceptions** | AE28 | contract |
+| EXC-04 | A project rule's listed exception with no marker | AE28 | contract |
+| EXC-05 | An exception past its `until` date, or with a malformed one | AE28 | contract |
 | DEBT-01 | A debt file with more entries than at the base | AE29 | contract |
-| DEBT-02 | A debt entry past its `until` date | AE29 | contract |
-| DEBT-03 | A debt file whose count differs from the rule's **Debt** | AE29 | contract |
+| DEBT-02 | A debt entry past its `until` date, or with a malformed one | AE29 | contract |
+| DEBT-03 | A debt file whose count differs from its project rule's **Debt**, or that names no known rule | AE29 | contract |
 
 The instance checks INS-01, INS-02 and INS-05 take the state of the TO-DCL rule each finding names. A file with no rule block and at least one `## TO-DCL-<n>` section is a declarations file, not an area ([F4 plan](phases/F4-instance/PLAN.md)).
 

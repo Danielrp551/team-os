@@ -11,6 +11,7 @@ export const REPO = path.resolve(HERE, "..", "..");
 export const VALIDATOR = path.join(REPO, "plugins", "team-os", "scripts", "validate.mjs");
 export const FIXTURE = path.join(HERE, "fixtures", "core");
 export const INSTANCE = path.join(HERE, "fixtures", "instance");
+export const REPOSITORY = path.join(HERE, "fixtures", "repo");
 export const TODAY = "2026-12-21";
 
 /** The environment for a child run: no GitHub Actions variables leak in from CI. */
@@ -51,6 +52,7 @@ export function replace(dir, rel, from, to) {
 export function makeTree({ seed, reindex = true, remote = "https://github.com/acme-org/acme-core.git", git = true, from = FIXTURE } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "team-os-validator-"));
   fs.cpSync(from, dir, { recursive: true });
+  renameFixtures(dir);
   if (git) {
     execFileSync("git", ["init", "-q"], { cwd: dir });
     if (remote) execFileSync("git", ["remote", "add", "origin", remote], { cwd: dir });
@@ -126,4 +128,16 @@ export function githubEvent(name, event, extra = {}) {
 /** The second line of a text run: where the base came from. */
 export function baseLine(stdout) {
   return stdout.split("\n")[1];
+}
+
+/** Files stored as name.fixture.md, so no agent loads them as instructions, become name.md in a test tree. */
+function renameFixtures(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) {
+      if (e.name !== ".git") renameFixtures(p);
+    } else if (e.name.endsWith(".fixture.md")) {
+      fs.renameSync(p, path.join(dir, e.name.replace(/\.fixture\.md$/, ".md")));
+    }
+  }
 }

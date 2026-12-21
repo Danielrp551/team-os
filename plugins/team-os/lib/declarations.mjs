@@ -10,7 +10,20 @@ const SECTION = /^## (TO-DCL-(\d+)) · (.*)$/;
 const FIELD = /^- \*\*(.+?):\*\*\s?(.*)$/;
 
 /**
- * The lines that hold a `{{…}}` placeholder outside inline code, fenced code and HTML comments.
+ * The lines that hold a `{{…}}` placeholder outside inline code, fenced code and HTML comments,
+ * and not preceded by `// The declarations part of the team-os reader: a company's declarations file, core.lock,
+// and placeholders left from a template.
+// Pure functions: text in, data out. It imports only its sibling, so a Claude Code mod
+// can use it as well as the validator (ADR 0028). Formats: templates/instance/declarations.md
+// and skills/create-instance/references/instance-layout.md.
+
+import { toLines, fenceFlags, blankInlineCode } from "./markdown.mjs";
+
+const SECTION = /^## (TO-DCL-(\d+)) · (.*)$/;
+const FIELD = /^- \*\*(.+?):\*\*\s?(.*)$/;
+
+/**
+, so a `${{ … }}` expression is not one.
  * Returns 1-based line numbers.
  */
 export function placeholderLines(text) {
@@ -44,7 +57,7 @@ export function placeholderLines(text) {
         }
       }
     }
-    if (/\{\{[^{}\n]*\}\}/.test(visible)) out.push(i + 1);
+    if (/(^|[^$])\{\{[^{}\n]*\}\}/.test(visible)) out.push(i + 1);
   }
   return out;
 }

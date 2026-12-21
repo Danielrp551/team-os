@@ -82,16 +82,30 @@ repos:
     hooks:
       - id: check-merge-conflict
       - id: check-added-large-files
+  - repo: https://github.com/Danielrp551/team-os
+    rev: <the sha in the instance's core.lock>
+    hooks:
+      - id: team-os-validator
 ```
 
-The gitleaks hook scans only what is staged. The history is scanned once, at adoption (below). Each person runs `pre-commit install` after cloning.
+The gitleaks hook scans only what is staged. The team-os validator checks the block, the settings, the exceptions and the debt; the first run downloads Node, about a minute and a half. The history is scanned once, at adoption (below). Each person runs `pre-commit install` after cloning.
 
 ## The CI workflow (full level)
 
 One job per check, following the project's verification policy (TO-DCL-5):
 - **gitleaks** over the pushed range;
 - **the linter and the type checker** over the whole codebase, with their baseline (TO-COD-9);
-- **the team-os validator,** once it exists, over the block, the rules and the exceptions.
+- **the team-os validator,** through the core's reusable workflow, pinned to the commit in `core.lock`:
+
+  ```yaml
+  jobs:
+    team-os:
+      permissions:
+        contents: read
+      uses: Danielrp551/team-os/.github/workflows/team-os-validate.yml@<the sha in core.lock>
+  ```
+
+  It checks out the repository with its history, so the debt and the rules are compared with the base of each pull request or push.
 
 ## `.team-os/adoption.json`
 
@@ -103,15 +117,22 @@ The adoption's own record, which a later run reads:
   "instance": { "name": "acme-team-os", "version": "<company plugin version>" },
   "level": "basic",
   "adopted": "YYYY-MM-DD",
+  "company": {
+    "prefix": "<the company prefix>",
+    "deny": ["<every deny rule this repository must hold: the core defaults above, and the company's patterns>"]
+  },
   "managed": {
-    "CLAUDE.md": "<sha256>",
     "REVIEW.md": "<sha256>",
     ".pre-commit-config.yaml": "<sha256>"
   }
 }
 ```
 
-The team-os block in `AGENTS.md` is managed by its markers, not by a hash, because the rest of that file belongs to the project. A later run stops if a managed file's hash no longer matches, and asks.
+- **`company`** carries the company facts the validator needs, so it runs without the private instance: the prefix, for collisions, and the deny rules (TO-SEC-2).
+- **Each hash** is the sha256 of the file's content with line endings normalized to LF, taken after every file adoption writes.
+- **`CLAUDE.md` is not hashed,** because the project may add its own lines below the import. The validator checks its first line instead.
+- **The team-os block in `AGENTS.md`** is managed by its markers, not by a hash, because the rest of that file belongs to the project.
+- **A later run of adoption** stops if a managed file's hash no longer matches, and asks. Until then, the validator warns about the drift.
 
 ## Credentials at adoption
 

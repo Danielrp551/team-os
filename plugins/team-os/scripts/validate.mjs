@@ -14,11 +14,16 @@ import { checks as standardChecks } from "./checks/standard.mjs";
 import { checks as pluginChecks, readSkill } from "./checks/plugin.mjs";
 import { checks as amendmentChecks } from "./checks/amendments.mjs";
 import { checks as instanceChecks } from "./checks/instance.mjs";
+import { checks as repoChecks } from "./checks/repo.mjs";
+import { findBlock, projectStandard } from "../lib/repo.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_DIR = path.resolve(SCRIPT_DIR, "..");
 
-export const ALL_CHECKS = [...standardChecks, ...pluginChecks, ...amendmentChecks, ...instanceChecks];
+export const ALL_CHECKS = [...standardChecks, ...pluginChecks, ...amendmentChecks, ...instanceChecks, ...repoChecks];
+
+const CODE = /\.(py|js|mjs|cjs|ts|tsx|jsx|vue|svelte|go|java|kt|rb|php|cs|rs|swift|scala|dart|ex|exs|c|cc|cpp|h|hpp|tf|sql|sh)$/i;
+const VENDORED = /(^|\/)(node_modules|vendor|third_party)\//;
 
 export class UsageError extends Error {}
 
@@ -261,6 +266,8 @@ function buildContext(root, opts, env) {
     }
   }
   if (fs.existsSync(path.join(root, "plugin", "standard"))) standardDirs.push("plugin/standard");
+  const repo = readRepo(root, files, text, exists);
+  if (repo && repo.projectDir && !standardDirs.includes(repo.projectDir)) standardDirs.push(repo.projectDir);
   standardDirs.sort();
 
   const standards = standardDirs.map((dir) => {
@@ -323,6 +330,7 @@ function buildContext(root, opts, env) {
     base,
     baseNote: note,
     baseStandards,
+    repo,
     isInstance: fs.existsSync(path.join(root, "core.lock")) || Boolean(marketplace && Array.isArray(marketplace.plugins) && marketplace.plugins.some((p) => p && p.name === "team-os" && typeof p.source === "object")),
     declarationsTemplate: readIfExists(path.join(PLUGIN_DIR, "templates", "instance", "declarations.md")),
     isDir: (rel) => {
@@ -333,6 +341,56 @@ function buildContext(root, opts, env) {
       }
     },
     today: opts.today || today(),
+  };
+}
+
+/** The adopted repository, when the root AGENTS.md holds a team-os block, or null. */
+function readRepo(root, files, text, exists) {
+  if (!exists("AGENTS.md")) return null;
+  const block = findBlock(text("AGENTS.md"));
+  if (!block) return null;
+  const standardLine = block.lines.find((l) => l.label === "Standard");
+  const projectPath = standardLine ? projectStandard(standardLine.value) : null;
+  const projectDir = projectPath && !projectPath.startsWith("..") && fs.existsSync(path.join(root, projectPath)) && fs.statSync(path.join(root, projectPath)).isDirectory() ? path.posix.normalize(projectPath) : null;
+
+  const readJson = (rel) => {
+    if (!exists(rel)) return { missing: true };
+    try {
+      return { value: JSON.parse(text(rel)) };
+    } catch (e) {
+      return { error: e.message };
+    }
+  };
+  const settings = readJson(".claude/settings.json");
+  const adoptionRead = readJson(".team-os/adoption.json");
+  const adoption = adoptionRead.value && typeof adoptionRead.value === "object" ? adoptionRead.value : null;
+  const adoptionError = adoptionRead.missing ? ".team-os/adoption.json is missing; adopt-repo writes it" : adoptionRead.error ? `.team-os/adoption.json cannot be read: ${adoptionRead.error}` : null;
+  const deny = adoption && adoption.company && Array.isArray(adoption.company.deny) && adoption.company.deny.length ? adoption.company.deny : null;
+
+  const isBinary = (rel) => {
+    try {
+      const fd = fs.openSync(path.join(root, rel), "r");
+      const buf = Buffer.alloc(8000);
+      const n = fs.readSync(fd, buf, 0, 8000, 0);
+      fs.closeSync(fd);
+      return buf.subarray(0, n).includes(0);
+    } catch {
+      return true;
+    }
+  };
+  const markerFiles = files.filter((f) => !/\.md$/i.test(f) && !f.startsWith(".team-os/") && !isBinary(f));
+
+  return {
+    block,
+    projectDir,
+    hasCode: files.some((f) => CODE.test(f) && !VENDORED.test(f)),
+    settings,
+    adoption,
+    adoptionError,
+    adoptionDeny: deny,
+    markerFiles,
+    // Only the repository's own ignore files count: a person's global excludes protect nobody else.
+    isIgnored: (rel) => gitRun(root, ["-c", "core.excludesFile=", "check-ignore", "-q", "--no-index", "--", rel]).ok,
   };
 }
 
@@ -384,6 +442,7 @@ function readPlugins(root, marketplace, marketText, files, text) {
 
 function severityOf(check, ctx) {
   if (check.severityFrom === "contract") return "error";
+  if (check.severityFrom === "warning") return "warning";
   const rule = ctx.coreRules.get(check.severityFrom);
   return rule && rule.state === "block" ? "error" : "warning";
 }
@@ -458,6 +517,7 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
   for (const s of ctx.standards) scopes.push({ scope: "standard", path: s.dir });
   for (const p of ctx.plugins) if (p.exists) scopes.push({ scope: "plugin", path: p.dir });
   if (ctx.isInstance) scopes.push({ scope: "instance", path: "." });
+  if (ctx.repo) scopes.push({ scope: "repository", path: "." });
   if (ctx.linkFiles.length) scopes.push({ scope: "links", path: null });
 
   const count = (list) => ({
@@ -480,6 +540,10 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
     const required = decl ? decl.required.length : 0;
     const present = decl ? decl.required.filter((r) => decl.parsed.sections.some((s) => s.id === r.id)).length : 0;
     summaries.push({ scope: "instance", required, present, ...count(findings.filter((f) => f.scope === "instance")) });
+  }
+  if (ctx.repo) {
+    const level = (ctx.repo.adoption && ctx.repo.adoption.level) || "unknown";
+    summaries.push({ scope: "repository", level, ...count(findings.filter((f) => f.scope === "repository")) });
   }
   if (ctx.linkFiles.length) {
     summaries.push({ scope: "links", files: ctx.linkFiles.length, remote: ctx.remote, ...count(findings.filter((f) => f.scope === "links")) });
@@ -521,6 +585,7 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
   for (const f of findings) out.push(`${f.file}:${f.line}: ${f.severity} ${f.check} ${f.message}`);
   for (const s of summaries) {
     if (s.scope === "standard") out.push(`standard ${s.path}: ${s.rules} rules, ${s.errors} errors, ${s.warnings} warnings`);
+    else if (s.scope === "repository") out.push(`repository: ${s.level}, ${s.errors} errors, ${s.warnings} warnings`);
     else if (s.scope === "instance") out.push(`instance: ${s.present} of ${s.required} declarations, ${s.errors} errors, ${s.warnings} warnings`);
     else if (s.scope === "plugin") out.push(`plugin ${s.path}: version ${s.version ?? "none"}, ${s.skills} skills, ${s.errors} errors, ${s.warnings} warnings`);
     else out.push(`links: ${s.files} files, ${s.errors} errors, ${s.warnings} warnings${s.remote ? "" : " (absolute GitHub links not checked: no origin remote)"}`);

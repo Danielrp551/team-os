@@ -73,3 +73,7 @@ jobs:
 
       - name: The validator on this repository
         run: node plugins/team-os/scripts/validate.mjs
+
+  reusable:
+    name: The reusable workflow, on this repository
+    uses: ./.github/workflows/team-os-validate.yml

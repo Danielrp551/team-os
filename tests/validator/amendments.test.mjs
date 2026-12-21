@@ -312,7 +312,7 @@ test("AMD-07: History only grows, except through an approved Redacted entry", ()
 test("without a base, the seven AMD checks are named as skipped", () => {
   const r = runCli([makeTree(), "--today", TODAY]);
   assert.equal(r.code, 0);
-  assert.match(baseLine(r.stdout), /AMD-01, AMD-02, AMD-03, AMD-04, AMD-05, AMD-06, AMD-07 skipped$/);
+  assert.match(baseLine(r.stdout), /AMD-01, AMD-02, AMD-03, AMD-04, AMD-05, AMD-06, AMD-07(, [A-Z]+-\d+)* skipped$/);
 });
 
 test("in CI, a pull request base fires AMD-01", () => {

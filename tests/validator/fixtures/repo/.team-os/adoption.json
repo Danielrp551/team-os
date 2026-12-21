@@ -1,0 +1,19 @@
+{
+  "core": { "version": "0.0.26", "sha": "0123456789abcdef0123456789abcdef01234567" },
+  "instance": { "name": "acme-team-os", "version": "0.1.0" },
+  "level": "basic",
+  "adopted": "2026-12-21",
+  "company": {
+    "prefix": "ACME",
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(./**/*.env)",
+      "Read(./secrets/**)",
+      "Read(./config/*.pem)"
+    ]
+  },
+  "managed": {
+    "REVIEW.md": "81782c7ff18aec6ae6a12cfe11256a6af42661dae93034aecf4d9a64b4d4b775"
+  }
+}

@@ -28,7 +28,7 @@
   - D-4: every debt file is checked for growth, expiry and count, without running external guards.
   - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
 - **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 runs on `main` since 2026-12-21; roll back by reverting `6a5631a` and `37ea77c`. F4 runs on `main` since 2026-12-21; roll back by reverting `4bfda8c` and `09b9d7e`.
-- **What comes next.** F5, an adopted repository, with the pre-commit hook and the reusable workflow for company repositories. Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
+- **What comes next.** F5 is built on the branch `validator-f5`; its CI, the level-3 pre-commit run and the maintainer's approval of the merge and of ADR 0029 come next. Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).
@@ -89,7 +89,7 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 | F2 | The plugin: version bump and skill checks | A change to a skill without a version bump turns CI red | on `main` since 2026-12-21 ([DONE](phases/F2-plugin/DONE.md)) |
 | F3 | Amendments: history lines, removed rules, reused ids, approvers | A changed rule without a history line turns CI red | on `main` since 2026-12-21 ([DONE](phases/F3-amendments/DONE.md)) |
 | F4 | A company instance: declarations, `core.lock`, the runbook | The checks pass on a clean "Acme" instance and catch each seeded mistake | on `main` since 2026-12-21 ([DONE](phases/F4-instance/DONE.md)) |
-| F5 | An adopted repository: the block, the files, exceptions, debt, and the pre-commit hook and reusable workflow | The checks run in an "Acme" repository through both entry points | planned |
+| F5 | An adopted repository: the block, the files, exceptions, debt, and the pre-commit hook and reusable workflow | The checks run in an "Acme" repository through both entry points | built; waiting for the merge ([DONE](phases/F5-repo/DONE.md)) |
 | F6 | Work artifacts, if the appetite allows | Detailed when planned | not started |
 
 ## §4. Decisions
@@ -120,3 +120,5 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 | 2026-12-21 | Planning F4 found that the instance template's declarations file has a `Level:` line, so F1 would read it as an area and every new instance would fail STD-01 and STD-13. The fixture confirmed it before any code. A declarations file is now told apart from an area | [F4 PLAN](phases/F4-instance/PLAN.md) |
 | 2026-12-21 | A fresh reader reviewed the F4 plan: `{{` in real commands, TO-DCL-9's condition, an instance with only declarations, placeholders in the header, deleted fields, short or placeholder shas and a missing `core.lock` were all mishandled. Each got a definition and a test | [F4 PLAN](phases/F4-instance/PLAN.md) |
 | 2026-12-21 | F4 was built tests first: 14 of 14 failed before the checks existed, then passed. One failure after the code was the test's own: the fixture's README linked to the file the test deleted. Its VERIFICATION.md was written after the code, by mistake; the tests had fixed the bar | [F4 VERIFICATION](phases/F4-instance/VERIFICATION.md) |
+| 2026-12-21 | A fresh reader reviewed the F5 plan: literal `.gitignore` lines, an empty `company.deny`, `${{ }}` as a placeholder, vendored code, debt for unknown ids, and the rule-format gap for exceptions to higher rules. Each got a definition and a test; the last became ADR 0029, proposed | [F5 PLAN](phases/F5-repo/PLAN.md) |
+| 2026-12-21 | F5 was built tests first, with VERIFICATION.md before any code: 19 of 23 tests failed before the checks existed. After the code, one failure was a real false negative: the maintainer's global git excludes ignore `.claude/settings.local.json`, so `git check-ignore` hid a missing `.gitignore` line. REP-07 now asks git without the person's excludes | [F5 VERIFICATION](phases/F5-repo/VERIFICATION.md) |

@@ -32,3 +32,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0026](0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md) | Adopt repositories by rescuing first, at two levels, and in fleets | 2026-12-21 |
 | [0027](0027-amend-the-standard-through-one-classified-recorded-flow.md) | Amend the standard through one classified, recorded flow | 2026-12-21 |
 | [0028](0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md) | Write the hooks as a mod and the validator in Node, with one shared reader | 2026-12-21 |
+| [0029](0029-record-an-exception-to-a-higher-levels-rule-in-its-marker-and-decision.md) | Record an exception to a higher level's rule in its marker and the decision it names (proposed) | 2026-12-21 |

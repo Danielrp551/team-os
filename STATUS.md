@@ -118,6 +118,7 @@
     - each skill's frontmatter is checked against the open standard and our limits.
   - **The validator's third phase, amendments, is built:** a rule that changes without its History entry fails pre-commit and CI, as ADR 0027 asks. So does a removed rule, a revived id, an owner's entry without its approver, and History rewritten.
   - **The validator's fourth phase, a company instance, is built:** declarations, `core.lock` and the incident runbook are checked, and a declarations file is no longer mistaken for an area of rules.
+  - **The validator's fifth phase, an adopted repository, is built:** the block, settings, exceptions and debt are checked, and company repositories run it through pre-commit and a reusable workflow.
 
 ## Next
 

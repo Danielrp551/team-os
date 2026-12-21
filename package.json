@@ -1,0 +1,13 @@
+{
+  "name": "team-os",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Only for pre-commit: it exposes the team-os validator as the command team-os-validate. The plugin's version lives in plugins/team-os/.claude-plugin/plugin.json.",
+  "license": "MIT",
+  "bin": {
+    "team-os-validate": "plugins/team-os/scripts/validate.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

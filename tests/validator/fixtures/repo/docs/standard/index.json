@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "level": "project",
+  "prefix": "SHOP",
+  "rules": [
+    {
+      "id": "SHOP-API-1",
+      "title": "Every handler validates its input",
+      "file": "api.md",
+      "area": "API",
+      "strength": "MUST",
+      "state": "warn",
+      "since": "2026-12-21",
+      "enforcedBy": "review",
+      "appliesTo": "`src/`"
+    }
+  ],
+  "retired": []
+}

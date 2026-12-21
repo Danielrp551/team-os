@@ -1,0 +1,12 @@
+# The team-os validator as a pre-commit hook, for repositories that adopt team-os.
+# Pin `rev` to the commit in the company instance's core.lock.
+# pre-commit installs Node itself the first time, which takes about a minute and a half.
+
+- id: team-os-validator
+  name: team-os validator
+  description: Checks the team-os block, settings, exceptions and debt of this repository, and its own standard if it declares one.
+  entry: team-os-validate
+  language: node
+  language_version: 24.16.0
+  pass_filenames: false
+  always_run: true

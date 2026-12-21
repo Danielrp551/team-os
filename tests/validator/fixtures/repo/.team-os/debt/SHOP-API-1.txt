@@ -1,0 +1,3 @@
+# Frozen violations of SHOP-API-1: one per line, file and signature.
+src/app.py show(order_id)
+src/legacy.py fetch(order_id) until=2027-03-31

@@ -278,6 +278,8 @@ const STD12 = {
   run(ctx) {
     const out = [];
     const levelsOf = new Map();
+    const company = ctx.repo && ctx.repo.adoption && ctx.repo.adoption.company && ctx.repo.adoption.company.prefix;
+    if (typeof company === "string" && company) levelsOf.set(company, new Set(["company"]));
     for (const std of ctx.standards) {
       for (const { area } of std.areas) {
         const h = area.header;

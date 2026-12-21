@@ -102,14 +102,14 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE23 | The team-os block | It is missing a required line of the block template, or still holds a `{{` placeholder | It reports each one | |
+| AE23 | The team-os block | It has no end marker, a second begin marker, sits only in a code fence, lacks a required line (Verification policy and Configuration module only where the repository has code), or holds a `{{` placeholder or an empty value | It reports each one, by the rule of the line | `repo.test.mjs`: the REP-01 and REP-02 cases |
 | AE24 | `CLAUDE.md` | Its first line is not `@AGENTS.md` | It reports it. Lines below the import are the project's own and are not checked | |
-| AE25 | `.claude/settings.json` | It lacks `language`, or a `deny` rule that `.team-os/adoption.json` lists | It reports each one | |
-| AE26 | The repository root | `REVIEW.md` is missing, or `.gitignore` lacks a line that `repo-files.md` requires | It reports each one | |
-| AE27 | A file that `.team-os/adoption.json` marks as fully managed | Its hash, taken with line endings normalized to LF, differs from the recorded one | It reports it as a warning, because a project may have changed it on purpose | |
-| AE28 | A `team-os-exception:` marker in a file git tracks | It has no reason, names an id that does not exist, is missing from its rule's **Exceptions**, or its `until` date has passed. Or a rule lists an exception with no marker | It reports each one | |
-| AE29 | A debt file `.team-os/debt/<ID>.txt` | It has more entries than at the base, an entry whose `until` date has passed, or a count that differs from the rule's **Debt** field | It reports each one | |
-| AE30 | A company repository | It adds the core's pre-commit hook, or the CI template, pinned to a commit of the core | The validator runs there, on each commit or on each push | |
+| AE25 | `.claude/settings.json` and `.team-os/adoption.json` | Settings are missing, unreadable or without `language`; a deny rule that `company.deny` lists is missing; or `adoption.json` is missing, unreadable, or its `company.deny` is not a non-empty list | It reports each one | `repo.test.mjs`: the REP-04, REP-05 and REP-09 cases |
+| AE26 | The repository root | `REVIEW.md` is missing, or git, without a person's own excludes, would not ignore `CLAUDE.local.md` or `.claude/settings.local.json` | It reports each one | `repo.test.mjs`: the REP-06 and REP-07 cases |
+| AE27 | A file that `.team-os/adoption.json` manages, other than `CLAUDE.md` | Its hash, taken with line endings normalized to LF, differs from the recorded one, or the file is gone | It reports it as a warning, because a project may have changed it on purpose | `repo.test.mjs`: the REP-08 cases |
+| AE28 | A `team-os-exception:` marker in a file git tracks or would add, other than markdown | It lacks its reason, decision or date, names an id the repository does not know, is missing from its project rule's **Exceptions**, or its `until` date has passed. Or a project rule lists an exception with no marker. Markers of core and company rules are checked on their own (ADR 0029) | It reports each one | `repo.test.mjs`: the EXC cases |
+| AE29 | A debt file `.team-os/debt/<ID>.txt` | It has more entries than at the base, an entry whose `until` date has passed or is malformed, a count that differs from its project rule's **Debt** field, or an id the repository does not know | It reports each one | `repo.test.mjs`: the DEBT cases |
+| AE30 | A company repository | It adds the core's pre-commit hook, or calls the reusable workflow, pinned to a commit of the core | The validator runs there, on each commit or on each push | level 3: a throwaway repository through pre-commit, and this repository's CI through the workflow |
 
 **F6. Work artifacts, if the appetite allows.** Detailed when F6 is planned.
 
@@ -152,3 +152,4 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 | 2026-12-21 | It compares with a base, requires a higher version for a changed plugin, and checks skills' frontmatter. The empty plugin scan is a marketplace with no local plugin, not a plugin with no skills | F2 |
 | 2026-12-21 | Against a base, every change to a rule carries its record: new entries, append-only History, approvers, no removed or revived ids, and the four class changes a machine can see | F3 |
 | 2026-12-21 | A company instance: declarations, `core.lock`, dependencies on the core, and the runbook. A declarations file is not an area, and a finding can take the state of the rule it names | F4 |
+| 2026-12-21 | An adopted repository: the block, settings, ignored files, managed files, exceptions and debt, and the project standard the block declares. Company repositories run it through pre-commit and a reusable workflow | F5 |

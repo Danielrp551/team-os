@@ -102,10 +102,12 @@ An exception is recorded in two places, and the validator cross-checks them in b
 2. **In the rule**, under **Exceptions**.
 
 The check fails when:
-- a marker has no reason;
+- a marker has no reason, decision or date;
 - a marker is missing from the rule's list;
 - a listed exception has no marker;
 - an exception's date has passed.
+
+**A project cannot edit a rule of the core or of the company.** For those rules, the second place is the decision record the marker names in `decision=`, and the validator checks the marker alone ([ADR 0029](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0029-record-an-exception-to-a-higher-levels-rule-in-its-marker-and-decision.md)). The same holds for debt: a debt file of a higher level's rule is checked for growth and expiry, not against a count.
 
 ## Variants
 
@@ -149,10 +151,9 @@ The validator is `scripts/validate.mjs` in the plugin: `node ${CLAUDE_PLUGIN_ROO
 - tombstones, variants, and prefixes that collide between levels;
 - that `index.json` matches the rule blocks;
 - links and anchors;
-- against a base (`--base`, pre-commit or CI): that no rule or tombstone disappears, no retired id comes back, every change carries a new dated History entry, History only grows, and the entries the owner approves name who approved. A promotion, a demotion, a MUST that becomes a SHOULD and a debt that grows each need their own entry.
+- against a base (`--base`, pre-commit or CI): that no rule or tombstone disappears, no retired id comes back, every change carries a new dated History entry, History only grows, and the entries the owner approves name who approved. A promotion, a demotion, a MUST that becomes a SHOULD and a debt that grows each need their own entry;
+- in an adopted repository: that exceptions match in both directions and none has expired, and that debt files only shrink, match their count and have not expired.
 
 It also lists the MUST rules enforced by `review` or `to build`, as the queue of guards to build.
 
-**Still to build:**
-- that exceptions match in both directions, and none has expired;
-- that debt files only shrink.
+**Not checked by a machine:** whether a change of wording loosens a rule, and whether a variant is looser.

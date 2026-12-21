@@ -4,7 +4,7 @@ Code here is in English ([ADR 0009](https://github.com/Danielrp551/team-os/blob/
 
 ## The validator
 
-`validate.mjs` checks the standard, the links of a repository's documents, the plugins a marketplace lists (their version and their skills' frontmatter), against a base, that every change to a rule carries its record, and a company instance: its declarations, `core.lock` and incident runbook. A later phase adds an adopted repository ([the initiative](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/STATUS.md)).
+`validate.mjs` checks the standard, the links of a repository's documents, the plugins a marketplace lists (their version and their skills' frontmatter), against a base, that every change to a rule carries its record, a company instance (its declarations, `core.lock` and incident runbook), and an adopted repository (its team-os block, settings, exceptions and debt) ([the initiative](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/STATUS.md)).
 
 ```
 node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs [<path>] [--base <ref>] [--format text|json] [--write-index] [--today YYYY-MM-DD]
@@ -28,5 +28,7 @@ A finding on a rule takes that rule's state: a warning in `warn`, an error in `b
 | `validate.mjs` | The runner: options, files, git, severity, output |
 | `checks/` | One module of checks per scope. Each check has a stable id |
 | `../lib/` | The reader: pure functions for markdown, rule blocks, frontmatter, declarations and `core.lock`, shared with the hooks |
+
+**In a company repository** it runs through pre-commit, with the hook `team-os-validator` of this repository, and through the reusable workflow `.github/workflows/team-os-validate.yml`, both pinned to the commit in the instance's `core.lock` (`adopt-repo/references/repo-files.md`).
 
 It needs Node 22 or later. The tests live outside the plugin, in `tests/validator/` of the team-os repository.

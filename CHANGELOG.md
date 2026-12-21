@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.26 (2026-12-21)**
+
+- The validator's fifth phase, an adopted repository, detected by the team-os block in `AGENTS.md`:
+  - the block's lines, by the rule each one declares; `CLAUDE.md`'s import; `language` and the deny rules in `.claude/settings.json`; `REVIEW.md`; the personal files that `.gitignore` must ignore, asked to git without the person's own excludes; drift of managed files; `adoption.json`;
+  - exception markers, against the project's own rules or, for core and company rules, on their own (ADR 0029, proposed);
+  - debt files that grow, expire, or disagree with their count;
+  - the project standard the block declares, with the standard and amendment checks.
+- How a company repository runs it: a root `package.json` and `.pre-commit-hooks.yaml` for pre-commit, and a reusable workflow, both pinned to the commit in `core.lock`. This repository's CI calls the workflow too.
+- `adoption.json` gains `company.prefix` and `company.deny`, and no longer hashes `CLAUDE.md`.
+
 **0.0.25 (2026-12-21)**
 
 - The validator's fourth phase, a company instance, detected by `core.lock` or by a marketplace that pins the core:
