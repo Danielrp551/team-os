@@ -23,4 +23,4 @@ Everything runs on fixtures in temporary git repositories, built from the invent
 
 ## Result
 
-Passed locally on Windows with Node 24: 14 instance tests. The CI run is recorded in [DONE.md](DONE.md).
+Passed locally on Windows with Node 24: 14 instance tests. In CI, [run 50848779592](https://github.com/Danielrp551/team-os/actions/runs/50848779592), 127 tests green on all three runners.
