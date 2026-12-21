@@ -27,4 +27,4 @@ Everything runs on this repository and on fixtures in temporary git repositories
 
 ## Result
 
-Passed locally on Windows with Node 24: 88 tests. The CI run on Linux and Windows is recorded in [DONE.md](DONE.md).
+Passed. Locally on Windows with Node 24: 88 tests. In CI, [run 50839756955](https://github.com/Danielrp551/team-os/actions/runs/50839756955), green on all three runners. The push to `main` is checked after the merge.

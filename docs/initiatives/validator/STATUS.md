@@ -27,8 +27,8 @@
   - D-3: a finding takes the state of the rule it enforces; a finding on a team-os contract always fails.
   - D-4: every debt file is checked for growth, expiry and count, without running external guards.
   - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
-- **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 is built and verified locally, on the branch `validator-f2`.
-- **What comes next.** CI on the branch, then the maintainer's approval to merge F2; then F3, amendments.
+- **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 is built and verified, with CI green on the branch `validator-f2`. It waits for the maintainer's approval to merge (human checkpoint 3).
+- **What comes next.** F3, amendments.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).
