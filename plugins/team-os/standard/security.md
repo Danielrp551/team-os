@@ -49,7 +49,7 @@ The evidence in this area comes from public sources only. A company's own securi
 
 - **Rule:** Personal data, such as phone numbers, email addresses, identity documents and legal names, MUST NOT be written to logs, event attributes, analytics or documents. A process that needs it MUST resolve it at the moment of use.
 - **Why:**
-  - OWASP's Logging Cheat Sheet lists what should usually not be recorded directly in logs, among them access tokens, passwords and sensitive personal data. It asks to de-identify personal data where identity is not required (github.com/OWASP/CheatSheetSeries, consulted 2026-12-21).
+  - OWASP's Logging Cheat Sheet lists the data to keep out of logs, or to mask, among them access tokens, passwords and sensitive personal data. It asks to de-identify personal data where identity is not required (github.com/OWASP/CheatSheetSeries, consulted 2026-12-21).
   - The first adopting company's standard resolves a contact when sending, instead of copying it (2026-10-27).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
 - **Enforced by:** review
