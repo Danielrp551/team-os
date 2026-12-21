@@ -42,7 +42,7 @@ The rules below follow from six principles:
 | TST | Testing | [`testing.md`](testing.md) | 9 rules, accepted 2026-12-21 |
 | SEC | Security | [`security.md`](security.md) | 10 rules, accepted 2026-12-21 |
 | OPS | Operations | [`operations.md`](operations.md) | 9 rules, accepted 2026-12-21 |
-| LLM | Products that use LLMs | `llm.md` | to be written |
+| LLM | Products that use LLMs | [`llm.md`](llm.md) | 8 rules, accepted 2026-12-21 |
 | DCL | What each company must declare | `declarations.md` | to be written |
 
 The rules of each area are reviewed with the maintainer, one area at a time, before they are accepted.

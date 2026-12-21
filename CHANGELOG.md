@@ -6,6 +6,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.16 (2026-12-21)**
+
+- Area LLM of the core standard, with eight rules, all in `warn`:
+  - a behavior change is done when the published version is read back;
+  - identity comes from the code, never from the model;
+  - third-party content only as tool results;
+  - evaluate before publishing, on the real path;
+  - the final check through the real entry point, looking at the effect;
+  - cost limits with an early warning and a degraded mode;
+  - prompts fix no market or brand;
+  - the model is pinned, and its retirement is watched.
+
 **0.0.15 (2026-12-21)**
 
 - Area OPS of the core standard, with nine rules, all in `warn`:
