@@ -13,11 +13,14 @@ Everything in this directory reaches the machine of every person who installs te
 
 ## Install
 
-Once the repository is public, an individual installs the core with:
+An individual installs the core with:
 
 ```
-/plugin install team-os --marketplace Danielrp551/team-os
+claude plugin marketplace add Danielrp551/team-os
+claude plugin install team-os@team-os --scope user
 ```
+
+These two commands were checked on 2026-12-21 against the public repository, from an empty configuration without credentials.
 
 Companies install their own plugin from their instance instead, and the core comes with it as a dependency ([ADR 0012](../../docs/decisions/0012-distribute-through-a-company-marketplace.md)).
 

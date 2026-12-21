@@ -4,6 +4,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Changed
+
+**0.0.19 (2026-12-21)**
+
+- The repository is public. The plugin README gives the two install commands, checked against the public repository.
+
 ### Added
 
 **0.0.18 (2026-12-21)**
