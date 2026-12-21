@@ -35,8 +35,8 @@ const lineIn = (dir, rel, needle) => {
 };
 
 /** Exact findings [check, file, line, severity] in any order, the exit code, and each check seen to matter. */
-function expect(dir, expected, { args = [] } = {}) {
-  const r = runCli([dir, "--today", TODAY, ...args]);
+function expect(dir, expected, { args = [], env = {} } = {}) {
+  const r = runCli([dir, "--today", TODAY, ...args], env);
   const key = (f) => f.join("|");
   const got = findingsOf(r.stdout).map((f) => [f.check, f.file, f.line, f.severity]);
   assert.deepEqual(got.map(key).sort(), expected.map(key).sort(), r.stdout + r.stderr);
@@ -148,6 +148,30 @@ test("REP-07: each personal file must be ignored; other patterns that ignore it 
   expect(repo((d) => replace(d, ".gitignore", "CLAUDE.local.md\n", "")), [["REP-07", ".gitignore", 1, "warning"]]);
   expect(repo((d) => replace(d, ".gitignore", ".claude/settings.local.json\n", "")), [["REP-07", ".gitignore", 1, "warning"]]);
   expect(repo((d) => write(d, ".gitignore", "*.local.md\n/.claude/settings.local.json\n")), []);
+});
+
+// TO-TST-10: the verdict on what the repository shares cannot depend on the machine or the person.
+test("REP-07 (TO-TST-10): a clone's own exclude file does not count", () => {
+  expect(repo((d) => {
+    replace(d, ".gitignore", "CLAUDE.local.md\n", "");
+    fs.mkdirSync(path.join(d, ".git", "info"), { recursive: true });
+    fs.appendFileSync(path.join(d, ".git", "info", "exclude"), "CLAUDE.local.md\n");
+  }), [["REP-07", ".gitignore", 1, "warning"]]);
+});
+
+test("REP-07 (TO-TST-10): a person's global excludes and git template do not count", () => {
+  const home = fs.mkdtempSync(path.join(os.tmpdir(), "team-os-gitconfig-"));
+  const slash = (p) => p.replace(/\\/g, "/");
+  fs.writeFileSync(path.join(home, "ignore"), "CLAUDE.local.md\n");
+  fs.mkdirSync(path.join(home, "template", "info"), { recursive: true });
+  fs.writeFileSync(path.join(home, "template", "info", "exclude"), "CLAUDE.local.md\n");
+  const config = path.join(home, "gitconfig");
+  fs.writeFileSync(config, `[core]\n\texcludesFile = ${slash(path.join(home, "ignore"))}\n[init]\n\ttemplateDir = ${slash(path.join(home, "template"))}\n`);
+  expect(repo((d) => replace(d, ".gitignore", "CLAUDE.local.md\n", "")), [["REP-07", ".gitignore", 1, "warning"]], { env: { GIT_CONFIG_GLOBAL: config } });
+});
+
+test("REP-07 (TO-TST-10): a pattern that matches only when case is ignored does not count", () => {
+  expect(repo((d) => replace(d, ".gitignore", "CLAUDE.local.md\n", "claude.local.md\n")), [["REP-07", ".gitignore", 1, "warning"]]);
 });
 
 test("REP-08: an edited managed file warns; CRLF is no drift", () => {

@@ -5,6 +5,7 @@
 // Design: docs/initiatives/validator/design.md in the team-os repository.
 
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -64,6 +65,35 @@ const toPosix = (p) => p.split(path.sep).join("/");
 function git(root, args) {
   const r = gitRun(root, args);
   return r.ok ? r.stdout : null;
+}
+
+/**
+ * Asks git whether a path is ignored by the repository's own .gitignore files only (TO-TST-10).
+ * A person's global excludes, their clone's info/exclude and their git template protect nobody else,
+ * and case-insensitive matching depends on the machine. So git is pointed at an empty git directory,
+ * made without a template, with the repository as its work tree. The directory is made on first use.
+ */
+function ignoreAsker(root) {
+  let blank = null;
+  return {
+    isIgnored(rel) {
+      if (!blank) {
+        blank = fs.mkdtempSync(path.join(os.tmpdir(), "team-os-ignore-"));
+        execFileSync("git", ["init", "--quiet", "--bare", "--template=", blank], { stdio: "ignore" });
+      }
+      const args = ["--git-dir", blank, "--work-tree", root, "-c", "core.excludesFile=", "-c", "core.ignoreCase=false", "check-ignore", "-q", "--no-index", "--", rel];
+      try {
+        execFileSync("git", args, { stdio: "ignore" });
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    dispose() {
+      if (blank) fs.rmSync(blank, { recursive: true, force: true });
+      blank = null;
+    },
+  };
 }
 
 /** Runs git and keeps its stderr, so a failure can say why. */
@@ -389,8 +419,7 @@ function readRepo(root, files, text, exists) {
     adoptionError,
     adoptionDeny: deny,
     markerFiles,
-    // Only the repository's own ignore files count: a person's global excludes protect nobody else.
-    isIgnored: (rel) => gitRun(root, ["-c", "core.excludesFile=", "check-ignore", "-q", "--no-index", "--", rel]).ok,
+    ...ignoreAsker(root),
   };
 }
 
@@ -504,12 +533,16 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
   }
 
   const findings = [];
-  for (const check of checks) {
-    const severity = check.severityFrom === "finding" ? null : severityOf(check, ctx);
-    for (const f of check.run(ctx)) {
-      const own = severity || (ctx.coreRules.get(f.rule) && ctx.coreRules.get(f.rule).state === "block" ? "error" : "warning");
-      findings.push({ ...f, severity: own, scope: check.scope });
+  try {
+    for (const check of checks) {
+      const severity = check.severityFrom === "finding" ? null : severityOf(check, ctx);
+      for (const f of check.run(ctx)) {
+        const own = severity || (ctx.coreRules.get(f.rule) && ctx.coreRules.get(f.rule).state === "block" ? "error" : "warning");
+        findings.push({ ...f, severity: own, scope: check.scope });
+      }
     }
+  } finally {
+    if (ctx.repo) ctx.repo.dispose();
   }
   findings.sort(compareFindings);
 

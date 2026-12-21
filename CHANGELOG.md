@@ -4,6 +4,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Fixed
+
+**0.0.29 (2026-12-21)**
+
+- The validator's REP-07 now gives the same verdict on every machine (TO-TST-10). It asks git with only the repository's own `.gitignore` files: a clone's `.git/info/exclude`, a person's git template and case-insensitive matching no longer count, besides the global excludes already left out. Git is pointed at an empty git directory, made without a template and removed at the end of the run. Three seeded tests cover it, each seen to fail without its part of the fix.
+
 ### Added
 
 **0.0.28 (2026-12-21)**

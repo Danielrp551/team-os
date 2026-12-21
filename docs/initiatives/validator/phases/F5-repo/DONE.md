@@ -29,5 +29,5 @@
 ## What remains
 
 - Monorepos with team-os blocks in subfolders: only the root is read.
-- A person's `.git/info/exclude` still counts for REP-07 on their laptop. CI, on a fresh clone, has none.
+- A person's `.git/info/exclude` still counts for REP-07 on their laptop. CI, on a fresh clone, has none. *Fixed 2026-12-21 in 0.0.29, under TO-TST-10.*
 - The TO-DCL, TO-SEC-2 and TO-TST rules that name the validator still say "to build": they are amended next, through `amend-standard`.

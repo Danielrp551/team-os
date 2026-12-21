@@ -122,6 +122,7 @@
   - **Eleven rules name the validator as their guard** (TO-DCL-1 to TO-DCL-10, TO-SEC-2), by editorial amendment through `amend-standard`. The queue of MUST rules waiting for a guard drops from 38 to 27.
   - **The validator initiative is closed** with the verdict "scale", accepted by the maintainer.
   - **Its lesson is a new rule, TO-TST-10, in `warn`:** a test or guard gives the same verdict on every machine. The core holds 88 rules.
+  - **The validator follows it:** REP-07 no longer counts a clone's own exclude file, a person's git template or case-insensitive matching.
 
 ## Next
 

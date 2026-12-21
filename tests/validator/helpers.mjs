@@ -54,7 +54,8 @@ export function makeTree({ seed, reindex = true, remote = "https://github.com/ac
   fs.cpSync(from, dir, { recursive: true });
   renameFixtures(dir);
   if (git) {
-    execFileSync("git", ["init", "-q"], { cwd: dir });
+    // No template: a person's git template must not shape the test tree (TO-TST-10).
+    execFileSync("git", ["init", "-q", "--template="], { cwd: dir });
     if (remote) execFileSync("git", ["remote", "add", "origin", remote], { cwd: dir });
   }
   if (seed) seed(dir);
