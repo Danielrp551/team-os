@@ -31,3 +31,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md) | Redact accepted records that hold data that must not be public | 2026-12-21 |
 | [0026](0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md) | Adopt repositories by rescuing first, at two levels, and in fleets | 2026-12-21 |
 | [0027](0027-amend-the-standard-through-one-classified-recorded-flow.md) | Amend the standard through one classified, recorded flow | 2026-12-21 |
+| [0028](0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md) | Write the hooks as a mod and the validator in Node, with one shared reader | 2026-12-21 |

@@ -103,6 +103,12 @@
     - the instance plugin declares the plugins its people need as dependencies, possibly bundled by role;
     - DCL requires the declaration;
     - the "create a company instance" methodology builds the content.
+  - **The hooks are a mod and the validator is a Node script, with one shared reader** ([ADR 0028](docs/decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md)):
+    - the mod runs inside Claude Code with nothing installed, and each guard fails closed;
+    - the reader is plain JavaScript inside the plugin, with pure functions that both pieces use;
+    - pre-commit and CI back the mod, because each layer can be turned off.
+
+    Research: [`docs/research/2026-12-21-hook-and-validator-runtime.md`](docs/research/2026-12-21-hook-and-validator-runtime.md).
 
 ## Next
 
@@ -133,4 +139,5 @@
 | The name is generic and crowded: "TeamOS" products and multi-agent "team OS" plugins exist | People searching find other things | The first line of every description says it is for the human engineering team | accepted ([ADR 0010](docs/decisions/0010-name-the-project-team-os.md)) |
 | A rule depends on a skill that the agent never opens | The rule silently does not apply | Always-on rules are placed by type, never only inside a skill | designed ([ADR 0004](docs/decisions/0004-place-always-on-rules-by-their-type.md)) |
 | Everything binding goes through one owner | The owner becomes a bottleneck | Anyone can add a warn-only rule; only binding changes need the owner | designed ([ADR 0014](docs/decisions/0014-one-owner-approves-what-binds.md)) |
+| Mods are new, and Anthropic, an administrator or a flag can turn them off | The guards stop protecting anyone | pre-commit and CI check the same things after the fact | accepted ([ADR 0028](docs/decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md)) |
 | Rules derived from a company's documents | Copying their text would carry that company's rights | The core takes only general ideas, rewritten in its own words, never text | accepted ([ADR 0013](docs/decisions/0013-keep-the-core-personal-and-mit.md)) |
