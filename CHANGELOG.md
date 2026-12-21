@@ -6,6 +6,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.10 (2026-12-21)**
+
+- Area GIT of the core standard, with nine rules, all in `warn`:
+  - check the identity;
+  - stage by path;
+  - fresh remote and fast-forward promotion;
+  - no force-push on shared branches;
+  - never skip hooks;
+  - one purpose per change;
+  - short-lived branches;
+  - what and why in commit messages;
+  - read CI after a push.
+
 **0.0.9 (2026-12-21)**
 
 - The first area of the core standard, WRK (how a session works), with nine rules, all in `warn`:
