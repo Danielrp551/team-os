@@ -1,7 +1,8 @@
 # Every team-os check runs by itself, in CI and before each commit
 
 > Opened 2026-12-21 by the maintainer, because 39 rules wait for a guard and nothing checks the standard, the plugin, an instance or an adopted repository automatically.
-> Size: 2 · Appetite: at most two working sessions · Working copy: the main clone, branch `main`.
+> Size: 2 · Appetite: at most two working sessions · Working copy: the main clone, one branch per phase.
+> **Closed 2026-12-21. Verdict: scale.** F1 to F5 run on `main`; F6 is a follow-up.
 
 ## §0. What you need to know
 
@@ -28,7 +29,14 @@
   - D-4: every debt file is checked for growth, expiry and count, without running external guards.
   - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
 - **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 runs on `main` since 2026-12-21; roll back by reverting `6a5631a` and `37ea77c`. F1 to F5 run on `main` since 2026-12-21; each phase rolls back by reverting its commits, named in its DONE.md.
-- **What comes next.** Eleven rules are amended on the branch `amend-validator-guards` (success criterion 4); TO-TST-1 and TO-TST-6 stay "to build" with F6. The maintainer confirms the text, then the merge, then the initiative is closed (human checkpoint 4). Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
+- **The verdict, against the success criterion (measured 2026-12-21):**
+  1. **0 problems on this repository:** met. CI on `main` reports 0 errors and 0 warnings.
+  2. **Every seeded mistake caught under its id:** met. 55 checks (16 STD, 9 PLG, 7 AMD, 6 INS, 9 REP, 5 EXC, 3 DEBT); each has at least one seeded test that names it and is seen to fail without the check; 150 tests in all.
+  3. **CI and pre-commit, under 10 seconds:** met. 38 ms to 2.5 seconds per run; pre-commit proven on a throwaway repository, and the reusable workflow on this one.
+  4. **Rules name their guard:** met for 11 of 13. TO-DCL-1 to TO-DCL-10 and TO-SEC-2 were amended with `amend-standard` (the maintainer: «confirmo, procede»). TO-TST-1 and TO-TST-6 wait for F6.
+
+  **Scale:** use it. The next work is the hooks, which reuse the reader, and the first company instance, which will run the validator for real.
+- **What comes next.** The maintainer accepts the verdict (human checkpoint 4). F6 goes to the core's STATUS as a follow-up. Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).
@@ -122,3 +130,5 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 | 2026-12-21 | F4 was built tests first: 14 of 14 failed before the checks existed, then passed. One failure after the code was the test's own: the fixture's README linked to the file the test deleted. Its VERIFICATION.md was written after the code, by mistake; the tests had fixed the bar | [F4 VERIFICATION](phases/F4-instance/VERIFICATION.md) |
 | 2026-12-21 | A fresh reader reviewed the F5 plan: literal `.gitignore` lines, an empty `company.deny`, `${{ }}` as a placeholder, vendored code, debt for unknown ids, and the rule-format gap for exceptions to higher rules. Each got a definition and a test; the last became ADR 0029, proposed | [F5 PLAN](phases/F5-repo/PLAN.md) |
 | 2026-12-21 | F5 was built tests first, with VERIFICATION.md before any code: 19 of 23 tests failed before the checks existed. After the code, one failure was a real false negative: the maintainer's global git excludes ignore `.claude/settings.local.json`, so `git check-ignore` hid a missing `.gitignore` line. REP-07 now asks git without the person's excludes | [F5 VERIFICATION](phases/F5-repo/VERIFICATION.md) |
+| 2026-12-21 | Eleven rules amended to name the validator as their guard, through `amend-standard`: editorial class, each with its History entry, accepted by AMD on the push to `main`. The maintainer confirmed the text: «confirmo, procede» | [CHANGELOG 0.0.27](../../../CHANGELOG.md) |
+| 2026-12-21 | Closed. Spec updated: AE31 and AE32 are not built. The wrong belief this work corrected most clearly: that a check on a laptop sees what CI sees. A person's global git excludes hid a missing `.gitignore` line. The lesson is proposed to the maintainer as a warn-only rule | [spec](spec.md) |

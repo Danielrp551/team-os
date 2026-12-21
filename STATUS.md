@@ -119,12 +119,13 @@
   - **The validator's third phase, amendments, is built:** a rule that changes without its History entry fails pre-commit and CI, as ADR 0027 asks. So does a removed rule, a revived id, an owner's entry without its approver, and History rewritten.
   - **The validator's fourth phase, a company instance, is built:** declarations, `core.lock` and the incident runbook are checked, and a declarations file is no longer mistaken for an area of rules.
   - **The validator's fifth phase, an adopted repository, is built:** the block, settings, exceptions and debt are checked, and company repositories run it through pre-commit and a reusable workflow.
+  - **Eleven rules name the validator as their guard** (TO-DCL-1 to TO-DCL-10, TO-SEC-2), by editorial amendment through `amend-standard`. The queue of MUST rules waiting for a guard drops from 38 to 27.
+  - **The validator initiative is closed** with the verdict "scale".
 
 ## Next
 
-1. **Build the validator** (in progress: [`docs/initiatives/validator/`](docs/initiatives/validator/STATUS.md)), **then the hooks, the CI template and the skills export script for Codex and OpenCode** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)). Every hook except the credential one acts only where the team-os block marker is present. They include the amendment hook and the CI check of [ADR 0027](docs/decisions/0027-amend-the-standard-through-one-classified-recorded-flow.md). The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
-   - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
-   - when an acceptance criterion has neither a test nor evidence ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
+1. **The validator is built** ([`docs/initiatives/validator/`](docs/initiatives/validator/STATUS.md), closed 2026-12-21, verdict "scale"): 55 checks, and pre-commit and a reusable workflow for company repositories. **Next: the hooks, as a mod that reuses the validator's reader** ([ADR 0028](docs/decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md)), including the amendment hook of [ADR 0027](docs/decisions/0027-amend-the-standard-through-one-classified-recorded-flow.md) and the production-command hook of [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md); every hook except the credential one acts only where the team-os block is present. **Then the skills export script for Codex and OpenCode** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)).
+   - Follow-up of the validator, its F6: fail when an acceptance criterion has neither a test nor evidence (TO-TST-6, [ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)), and when a fix touches no test (TO-TST-1).
 2. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
 3. **Then build the first company instance**, outside this repository.
 
