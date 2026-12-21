@@ -1,0 +1,8 @@
+# Research
+
+Dated research behind the decisions. Each file says how it was done, separates facts with sources from interpretation, and lists what could not be verified. Research is not edited after the fact. When something changes, a new dated file is written.
+
+| Date | Topic |
+|---|---|
+| 2026-12-20 | [How teams standardize engineering work with coding agents, and what Claude Code offers to distribute it](2026-12-20-how-teams-standardize-agent-work.md) |
+| 2026-12-20 | [Which language agent-facing content should use](2026-12-20-instruction-language.md) |

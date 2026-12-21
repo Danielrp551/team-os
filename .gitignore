@@ -1,0 +1,39 @@
+# === Secrets: never versioned ===
+# The contents of secrets/ are ignored, not the folder, so a README explaining
+# the rules can still be committed.
+**/secrets/*
+!**/secrets/README.md
+!**/secrets/*.example
+*.env
+.env*
+!*.env.example
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+token*.json
+.credentials*
+
+# === Personal / local ===
+CLAUDE.local.md
+.claude/settings.local.json
+.claude/tasks/
+.claude/shell-snapshots/
+
+# === System ===
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# === Runtime ===
+node_modules/
+__pycache__/
+*.pyc
+venv/
+.venv/
+dist/
+build/
+*.log

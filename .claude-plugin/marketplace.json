@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-marketplace.json",
+  "name": "team-os",
+  "description": "How an AI-first engineering team works with coding agents: standards, methodologies and enforcement.",
+  "owner": {
+    "name": "Danielrp551",
+    "url": "https://github.com/Danielrp551"
+  },
+  "plugins": [
+    {
+      "name": "team-os",
+      "source": "./plugins/team-os",
+      "description": "The core of team-os: an engineering standard for teams that work through coding agents, methodologies packaged as skills, and the hooks and validator that enforce them. For the human engineering team, not a framework for teams of AI agents.",
+      "category": "development",
+      "tags": [
+        "engineering-standards",
+        "methodologies",
+        "skills",
+        "adr",
+        "team"
+      ],
+      "author": {
+        "name": "Danielrp551",
+        "url": "https://github.com/Danielrp551"
+      },
+      "homepage": "https://github.com/Danielrp551/team-os",
+      "license": "MIT"
+    }
+  ]
+}

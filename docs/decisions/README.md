@@ -1,0 +1,20 @@
+# Decision records
+
+One file per decision, numbered and never edited after acceptance. When a decision changes, a new record supersedes it and the old one is marked `superseded by NNNN`. Use the [template](TEMPLATE.md).
+
+| # | Decision | Date |
+|---|---|---|
+| [0001](0001-use-the-empresa-os-working-method.md) | Use the empresa-os working method in this repository | 2026-12-20 |
+| [0002](0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md) | Build each methodology from practice and approve it one by one | 2026-12-20 |
+| [0003](0003-combine-spec-driven-and-test-driven-development.md) | Combine spec-driven and test-driven development | 2026-12-20 |
+| [0004](0004-place-always-on-rules-by-their-type.md) | Place always-on rules according to their type | 2026-12-20 |
+| [0005](0005-make-agents-md-the-single-instruction-file.md) | Make AGENTS.md the single instruction file for every agent | 2026-12-20 |
+| [0006](0006-protect-a-company-standard-with-an-amendment-flow.md) | Protect a company standard with an amendment flow and detection | 2026-12-20 |
+| [0007](0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md) | Limit v1 to the standard, the methodologies, the tools and the instance template | 2026-12-20 |
+| [0008](0008-keep-team-os-independent-from-empresa-os-and-the-company-brain.md) | Keep team-os independent from empresa-os and from a company brain | 2026-12-20 |
+| [0009](0009-write-agent-facing-content-in-english.md) | Write agent-facing content in English and answer people in their language | 2026-12-20 |
+| [0010](0010-name-the-project-team-os.md) | Name the project team-os | 2026-12-20 |
+| [0011](0011-ship-everything-the-agent-needs-inside-the-plugin.md) | Ship everything the agent needs inside `plugins/team-os/` | 2026-12-20 |
+| [0012](0012-distribute-through-a-company-marketplace.md) | Distribute through a company marketplace with one user-scope install | 2026-12-20 |
+| [0013](0013-keep-the-core-personal-and-mit.md) | Keep the core personal and MIT, and each instance owned by its company | 2026-12-20 |
+| [0014](0014-one-owner-approves-what-binds.md) | One owner approves what binds; anyone can add a warn-only rule | 2026-12-20 |

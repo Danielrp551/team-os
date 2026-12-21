@@ -1,0 +1,28 @@
+# The team-os plugin
+
+Everything in this directory reaches the machine of every person who installs team-os. Claude Code copies only the plugin directory, so anything an agent needs at work has to live here ([ADR 0011](../../docs/decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)). Keep it lean.
+
+| Folder | What goes there | State |
+|---|---|---|
+| `standard/` | The core engineering standard: the rule format, the three levels and the generic base | to be written |
+| `skills/` | One folder per methodology, with `SKILL.md` and `references/`. A skill *is* its methodology | to be written, one at a time |
+| `agents/` | Subagents, such as a read-only code reviewer | to be written |
+| `hooks/` | `hooks.json` and the deterministic guards: secrets, and editing the standard outside the amendment flow | to be written |
+| `scripts/` | The validator and the scripts the hooks run. Code is in English | to be written |
+| `templates/` | What a repository (`repo/`), a company instance (`instance/`) and documents (`documents/`) start from | to be written |
+
+## Install
+
+Once the repository is public, an individual installs the core with:
+
+```
+/plugin install team-os --marketplace Danielrp551/team-os
+```
+
+Companies install their own plugin from their instance instead, and the core comes with it as a dependency ([ADR 0012](../../docs/decisions/0012-distribute-through-a-company-marketplace.md)).
+
+## Conventions
+
+Skills refer to files here through `${CLAUDE_PLUGIN_ROOT}`, for example `${CLAUDE_PLUGIN_ROOT}/standard/testing.md`.
+
+Bump `version` in `.claude-plugin/plugin.json` with every change to this directory. Without a new version, no one receives the change.

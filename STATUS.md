@@ -1,0 +1,40 @@
+# Status
+
+**Last update:** 2026-12-20
+**Stage:** design decided, repository skeleton in place. Nothing is usable yet.
+
+## Done
+
+- **2026-12-20:**
+  - Inventory of the tools this one must not duplicate.
+  - Research with sources: [`docs/research/`](docs/research/).
+  - Design decisions: [ADR 0001 to 0014](docs/decisions/).
+  - Repository skeleton, with pre-commit (gitleaks) and CI.
+
+## Next
+
+1. **Review each methodology with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): resolve an issue, build a system, run an analysis, review code, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
+2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
+3. **Build the validator, the hooks and the CI template.** The validator must fail when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md)).
+4. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
+5. **Then build the first company instance**, outside this repository.
+
+## Open questions, to settle when they come up
+
+| Question | Where it came from |
+|---|---|
+| Where an instance lives when the company already runs an empresa-os monorepo: inside it, or in a separate repository | [ADR 0011](docs/decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md) |
+| How Codex and OpenCode receive the skills, and which folder each one reads | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
+| Claude-only frontmatter fields (such as `disable-model-invocation`) in skills with side effects: decide skill by skill | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
+| While this repository is private, no company can receive the core through a marketplace. Either publish it, or ship a temporary copy inside the instance | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
+| Whether `autoUpdate` declared in a project's `.claude/settings.json` is honored | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
+| Whether `claude plugin eval` fits the activation test, to check in the docs | [ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md) |
+
+## Risks
+
+| Risk | Impact if it happens | Mitigation | State |
+|---|---|---|---|
+| The name is generic and crowded: "TeamOS" products and multi-agent "team OS" plugins exist | People searching find other things | The first line of every description says it is for the human engineering team | accepted ([ADR 0010](docs/decisions/0010-name-the-project-team-os.md)) |
+| A rule depends on a skill that the agent never opens | The rule silently does not apply | Always-on rules are placed by type, never only inside a skill | designed ([ADR 0004](docs/decisions/0004-place-always-on-rules-by-their-type.md)) |
+| Everything binding goes through one owner | The owner becomes a bottleneck | Anyone can add a warn-only rule; only binding changes need the owner | designed ([ADR 0014](docs/decisions/0014-one-owner-approves-what-binds.md)) |
+| Rules derived from a company's documents | Copying their text would carry that company's rights | The core takes only general ideas, rewritten in its own words, never text | accepted ([ADR 0013](docs/decisions/0013-keep-the-core-personal-and-mit.md)) |

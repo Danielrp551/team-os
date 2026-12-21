@@ -1,0 +1,23 @@
+# Runs on every `git commit`. Install once per clone:
+#   pip install pre-commit
+#   pre-commit install
+#
+# gitleaks blocks the commit if it finds a credential in what is being
+# committed, including one pasted inside a markdown file.
+
+repos:
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.29.0
+    hooks:
+      - id: gitleaks
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: check-json
+      - id: check-yaml
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]

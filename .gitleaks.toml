@@ -1,0 +1,22 @@
+# gitleaks configuration for team-os.
+# Starts from the default rule set and adds what is specific to this repository.
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "team-os-env-with-value"
+description = "Environment variable with a value inside a versioned .env file"
+regex = '''(?i)^[A-Z0-9_]*(TOKEN|SECRET|PASSWORD|APIKEY|API_KEY|PRIVATE_KEY|CLIENT_SECRET|ACCESS_KEY)[A-Z0-9_]*\s*=\s*\S{8,}'''
+path = '''\.env($|\.)'''
+
+[allowlist]
+description = "Known false positives"
+paths = [
+  # Example files exist to show a format without real values.
+  '''\.example$''',
+]
+regexes = [
+  # Template placeholders, not credentials.
+  '''\{\{[^}]+\}\}''',
+]
