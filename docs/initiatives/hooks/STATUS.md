@@ -27,8 +27,8 @@
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1).
-- **Where it is.** Measuring and mapping (step 2): the diagnosis and what exists.
-- **What comes next.** The research questions, answered with sources and with the mods API tried in an isolated configuration. Then the spec.
+- **Where it is.** Research done ([`research.md`](research.md)). Next, the spec.
+- **What comes next.** The spec: what each guard refuses, asks and allows, with the git table of the research as its test set. Then the design decisions, one at a time.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -108,6 +108,7 @@ Detailed after the design.
 | 2026-12-21 | The maintainer asked what "two working sessions" meant. The unit could not be checked, so the appetite became 8 hours of work, counted in §6. |
 | 2026-12-21 | Frame approved (D-1). Sitting 1 starts. |
 | 2026-12-21 | Diagnosis measured (§1) and what exists mapped (§2), with six research questions. |
+| 2026-12-21 | Research written: the mods API tried on 2.1.354, the git spellings run on 2.45.1, and the two most adopted guards read. A guard fails closed only with its own `.catch`; a hook's ask always goes to a person; a mod that does not load guards nothing. |
 
 ## §6. Time spent
 
