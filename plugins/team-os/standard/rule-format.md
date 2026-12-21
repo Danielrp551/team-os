@@ -74,7 +74,7 @@ These are two separate axes.
 | `to build: <what>` | The enforcer is decided but does not exist yet |
 | `review` | The discipline of whoever reviews: the weakest kind |
 
-A MUST always names one of these. A guard MUST fail when its scan finds nothing to check, because a guard that passes on an empty set protects nothing.
+A MUST always names one of these. A guard follows the testing rules: it is seen to fail before it is trusted ([TO-TST-2](testing.md#to-tst-2--a-test-or-guard-is-seen-to-fail-before-it-is-trusted)), and it fails when its scan finds nothing to check ([TO-TST-3](testing.md#to-tst-3--a-guard-scans-and-fails-when-its-scan-is-empty)).
 
 ## Debt: a two-sided ratchet
 

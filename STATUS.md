@@ -54,6 +54,9 @@
   - **Area ARC accepted:** fourteen rules in [`standard/architecture.md`](plugins/team-os/standard/architecture.md).
     - Six wait for guards to build.
     - Eight are enforced by review.
+  - **Area TST accepted:** nine rules in [`standard/testing.md`](plugins/team-os/standard/testing.md).
+    - Three wait for guards: the validator for fixes, the validator for acceptance criteria, and a hook for masked exit statuses.
+    - Six are enforced by review.
   - **Each company's toolbox and code patterns live in its instance** ([ADR 0022](docs/decisions/0022-keep-each-companys-toolbox-and-patterns-in-its-instance.md)):
     - the instance plugin declares the plugins its people need as dependencies, possibly bundled by role;
     - DCL requires the declaration;
@@ -61,7 +64,7 @@
 
 ## Next
 
-1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: TST, SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT, COD and ARC are done.
+1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT, COD, ARC and TST are done.
 2. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
 3. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));

@@ -6,6 +6,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.13 (2026-12-21)**
+
+- Area TST of the core standard, with nine rules, all in `warn`:
+  - a fix enters with its reproducing test;
+  - tests and guards are seen to fail first, with a mutation;
+  - guards scan, and fail when the scan is empty;
+  - database behavior is tested against a real database;
+  - characterize before refactoring;
+  - every acceptance criterion has a test or evidence;
+  - deterministic tests, with flaky ones quarantined;
+  - exit statuses are never masked;
+  - unit tests for new pure logic.
+- The rule format now points to TST-2 and TST-3 for what a guard must do.
+
 **0.0.12 (2026-12-21)**
 
 - Area ARC of the core standard, with fourteen rules, all in `warn`:
