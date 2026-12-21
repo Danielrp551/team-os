@@ -6,6 +6,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.5 (2026-12-21)**
+
+- The fourth methodology, `run-analysis`. It covers three kinds of question (why, results, and baseline with forecast) and three sizes (a quick answer, an analysis, a study). It frames the decision, writes a day-one answer and a driver tree, checks the data, tests rival explanations, synthesizes a pyramid with confidence, and communicates answer first. Its references cover framing and the tree, data checks, the pyramid and communication, and model and pilot results.
+- Templates for the analysis document and the study folder.
+- An analysis lens for `review-code` in mode D, and for the `reviewer` subagent.
+- ADR 0018, and the prior-art research for analysis.
+
 **0.0.4 (2026-12-21)**
 
 - The third methodology, `review-code`, with four modes: your own pull request, someone else's, answering received comments, and a spec or a plan. It uses the built-in `/code-review` for correctness, adds conformance and risk lenses, validates every finding, and has three risk levels. Its references cover finding rules, the report, receiving comments, and reviewing specs and plans.

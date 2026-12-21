@@ -9,3 +9,4 @@ Dated research behind the decisions. Each file says how it was done, separates f
 | 2026-12-21 | [How existing methodologies resolve an issue](2026-12-21-issue-resolution-prior-art.md) |
 | 2026-12-21 | [How spec-driven tools and open methodologies build a system](2026-12-21-spec-driven-prior-art.md) |
 | 2026-12-21 | [How code review is done with agents, and what to reuse](2026-12-21-code-review-prior-art.md) |
+| 2026-12-21 | [How to analyze a business question with data and judgment](2026-12-21-analysis-prior-art.md) |

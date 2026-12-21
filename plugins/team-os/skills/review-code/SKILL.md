@@ -28,7 +28,7 @@ Talk to the person in their language. The report goes in the language the projec
 | **A. Before your own pull request** | Step 8 of `resolve-issue`, step 9 of `build-system` | The methodology |
 | **B. Someone else's pull request** | "Review this PR" | A person |
 | **C. Answer review comments** | A person or a bot commented on your pull request | The methodology |
-| **D. A spec or a plan** | Steps 5 and 7 of `build-system` | The methodology |
+| **D. A spec, a plan or an analysis** | Steps 5 and 7 of `build-system`, and step 8 of `run-analysis` | The methodology |
 
 Modes A and B follow the steps below. Mode C is in `references/receiving.md`, and mode D in `references/spec-and-plan.md`.
 

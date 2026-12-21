@@ -1,6 +1,6 @@
-# Mode D: reviewing a spec or a plan
+# Mode D: reviewing a spec, a plan or an analysis
 
-A spec or a plan is reviewed before any code exists, by a reader with fresh context. The point is to find what a builder would still have to guess.
+A spec or a plan is reviewed before any code exists, and an analysis before it is presented. A reader with fresh context does it. The point is to find what a builder would still have to guess, or what a decision-maker would be misled by.
 
 ## What the reader receives
 
@@ -23,6 +23,19 @@ The document itself, the documents it depends on, and the rules of the standard 
 - Whether the phase is vertical, verifiable on its own, and reviewable in one sitting.
 - Whether `VERIFICATION.md` was written before implementation, and says what result counts.
 - Whether the plan is several times longer than its part of the spec. If it is, it is transcribing the program.
+
+**For an analysis** (the analysis lens):
+- **Every figure traces to a query in the log**, with its cut-off date and definition. A figure without a query is a finding.
+- **The pyramid holds:**
+  - each key line supports the answer;
+  - the evidence supports each key line;
+  - the key lines neither overlap nor leave a gap.
+- **Each key line's confidence matches its evidence.**
+- **Rival explanations were considered,** and the ruled-out ones say why.
+- **Causal language** ("causes", "because", "drove") appears only where the design supports it. Otherwise it should say "associated with".
+- **The data checks were run:** freshness, reconciliation, row counts, duplicates, who is missing, calendar.
+- **The comparison point and the definitions** are stated, and stay the same throughout.
+- **No personal data** appears in the document, the charts or the queries' saved output.
 
 ## What it returns
 

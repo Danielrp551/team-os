@@ -23,10 +23,16 @@
     - Two read-only subagents, [`reviewer`](plugins/team-os/agents/reviewer.md) and [`validator`](plugins/team-os/agents/validator.md), and a [`REVIEW.md` template](plugins/team-os/templates/repo/REVIEW.md) ([ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md)).
     - `resolve-issue` and `build-system` now hand their reviews to it.
     - Prior art: [`docs/research/2026-12-21-code-review-prior-art.md`](docs/research/2026-12-21-code-review-prior-art.md).
+  - Methodology 4 accepted, **run an analysis**: [`run-analysis`](plugins/team-os/skills/run-analysis/SKILL.md).
+    - It combines structured problem solving, data checks, explicit judgment and a pyramid with the answer first.
+    - Three kinds of question and three sizes ([ADR 0018](docs/decisions/0018-analyze-with-problem-solving-data-checks-and-a-pyramid.md)).
+    - Templates: [`templates/documents/analysis/`](plugins/team-os/templates/documents/analysis/).
+    - `review-code` gains an analysis lens in mode D.
+    - Prior art: [`docs/research/2026-12-21-analysis-prior-art.md`](docs/research/2026-12-21-analysis-prior-art.md).
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): run an analysis, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
+1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
 2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
 3. **Build the validator, the hooks and the CI template.** The validator must fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
