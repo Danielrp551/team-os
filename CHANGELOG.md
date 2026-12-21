@@ -6,6 +6,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.18 (2026-12-21)**
+
+- The sixth methodology, `create-instance`, which builds a company's private instance:
+  - an inventory before any question;
+  - declarations approved one at a time;
+  - the toolbox in bundles by role, plus one bundle with everything;
+  - a marketplace that pins the public core by `sha`, with a dependency without a version range;
+  - an isolated install test and a pilot before the rollout;
+  - `core.lock`, and a CI check for core updates.
+- References for the layout and manifests, the inventory, onboarding one person, and keeping the instance current.
+- ADR 0024, which also settles that the core is public from the start, and the research behind it.
+
 **0.0.17 (2026-12-21)**
 
 - Area DCL of the core standard: ten declarations each company and project makes, grouped by subject:

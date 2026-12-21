@@ -27,3 +27,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0021](0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md) | Write each rule as a block, with strength, state and a ratchet | 2026-12-21 |
 | [0022](0022-keep-each-companys-toolbox-and-patterns-in-its-instance.md) | Keep each company's toolbox and code patterns in its instance | 2026-12-21 |
 | [0023](0023-declare-choices-in-the-instance-and-in-each-repositorys-team-os-block.md) | Declare choices in the instance and in each repository's team-os block | 2026-12-21 |
+| [0024](0024-build-each-company-instance-from-an-inventory-with-role-bundles-and-a-pinned-public-core.md) | Build each company instance from an inventory, with role bundles and a pinned public core | 2026-12-21 |

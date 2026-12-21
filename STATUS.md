@@ -1,7 +1,7 @@
 # Status
 
 **Last update:** 2026-12-21
-**Stage:** design decided. The first methodology is written. Nothing is installable for a team yet.
+**Stage:** the core standard and six methodologies are written. Nothing is installable for a team yet: the core is still private.
 
 ## Done
 
@@ -71,6 +71,14 @@
   - **Area DCL accepted:** ten declarations in [`standard/declarations.md`](plugins/team-os/standard/declarations.md) ([ADR 0023](docs/decisions/0023-declare-choices-in-the-instance-and-in-each-repositorys-team-os-block.md)).
     - Company declarations live in the instance, and project declarations in the team-os block of each repository's `AGENTS.md`, with a template for each.
     - **The core base standard is complete:** nine areas, 87 rules, all in `warn`.
+  - **Methodology 6, `create-instance`, accepted** ([ADR 0024](docs/decisions/0024-build-each-company-instance-from-an-inventory-with-role-bundles-and-a-pinned-public-core.md)):
+    - five phases, with an inventory before any question, and declarations approved one at a time;
+    - bundles by role, plus a bundle with everything;
+    - the public core pinned by `sha`, depended on without a version range;
+    - an isolated install test and a pilot before the rollout;
+    - `core.lock`, and a CI check for core updates.
+
+    It settles ADR 0012's open question: the core is public from the start.
   - **Each company's toolbox and code patterns live in its instance** ([ADR 0022](docs/decisions/0022-keep-each-companys-toolbox-and-patterns-in-its-instance.md)):
     - the instance plugin declares the plugins its people need as dependencies, possibly bundled by role;
     - DCL requires the declaration;
@@ -78,7 +86,7 @@
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
+1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): adopt team-os in a repository, then amend the standard.
 2. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
    - when an acceptance criterion has neither a test nor evidence ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
@@ -92,7 +100,6 @@
 | Where an instance lives when the company already runs an empresa-os monorepo: inside it, or in a separate repository | [ADR 0011](docs/decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md) |
 | How Codex and OpenCode receive the skills, and which folder each one reads | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 | Claude-only frontmatter fields (such as `disable-model-invocation`) in skills with side effects: decide skill by skill | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
-| While this repository is private, no company can receive the core through a marketplace. Either publish it, or ship a temporary copy inside the instance | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
 | Whether `autoUpdate` declared in a project's `.claude/settings.json` is honored | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
 | Whether `claude plugin eval` fits the activation test, to check in the docs | [ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md) |
 | `resolve-issue` depends on things other methodologies still have to define: the team-os block in each repository's `AGENTS.md` (where tickets live, the standard's three levels, the verification policy), the domain sources of an instance, the amend-the-standard flow, and the full reviewer. Revisit it once those exist | [ADR 0015](docs/decisions/0015-research-with-judgment-as-a-shared-step.md) |
@@ -102,7 +109,7 @@
 | Each person's setup in "adopt in a repository" must include installing Claude in Chrome, and choosing between keeping it on by default and turning it on per session | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | The browser rung was unavailable on 2026-12-21 because the Claude in Chrome extension was not connected. Connect it, then run `/chrome` | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | A hook that asks for authorization before the production command patterns an instance's incident runbook lists. Build it with the other hooks | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
-| Before the repository goes public: the accepted records and the git history need a review for data that must not be public | Area SEC review, 2026-12-21 |
+| **Publishing the core**, decided in ADR 0024. Before it goes public: the accepted records and the git history need a review for data that must not be public | Area SEC review and ADR 0024, 2026-12-21 |
 | Propose to empresa-os, from a session in that repository, the same change of "root cause" to "systemic causes and contributing factors" | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
 
 ## Risks
