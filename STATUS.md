@@ -1,7 +1,7 @@
 # Status
 
 **Last update:** 2026-12-21
-**Stage:** the core standard and six methodologies are written, and the core is public. No company instance exists yet, so nothing reaches a team.
+**Stage:** the core standard and seven methodologies are written, and the core is public. No company instance exists yet, so nothing reaches a team.
 
 ## Done
 
@@ -79,6 +79,14 @@
     - `core.lock`, and a CI check for core updates.
 
     It settles ADR 0012's open question: the core is public from the start.
+  - **Methodology 7, `adopt-repo`, accepted** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)):
+    - rescue before writing, with a rescue map the lead approves;
+    - two levels, basic and full, and a fleet mode that brings a whole set of repositories to the basics in one pass;
+    - a credential scan of the history at every adoption, rotated before any baseline;
+    - `.team-os/adoption.json`, so adoption is repeatable;
+    - skills for Codex and OpenCode through a per-person export to `~/.agents/skills`.
+
+    It settles four open questions: how Codex and OpenCode receive skills, how they treat `when_to_use`, where the team-os block comes from, and where each person's setup lives (the onboarding of `create-instance`).
   - **The core is public** (2026-12-21, approved by the maintainer; [ADR 0024](docs/decisions/0024-build-each-company-instance-from-an-inventory-with-role-bundles-and-a-pinned-public-core.md)):
     - accepted records were redacted under [ADR 0025](docs/decisions/0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md), and the git history was rewritten to match;
     - CI runs that pointed at the old history were deleted;
@@ -91,8 +99,8 @@
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): adopt team-os in a repository, then amend the standard.
-2. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
+1. **Review the last methodology with the maintainer:** amend the standard ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)).
+2. **Build the validator, the hooks, the CI template and the skills export script for Codex and OpenCode** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)). Every hook except the credential one acts only where the team-os block marker is present. The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
    - when an acceptance criterion has neither a test nor evidence ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
 3. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
@@ -103,15 +111,11 @@
 | Question | Where it came from |
 |---|---|
 | Where an instance lives when the company already runs an empresa-os monorepo: inside it, or in a separate repository | [ADR 0011](docs/decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md) |
-| How Codex and OpenCode receive the skills, and which folder each one reads | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 | Claude-only frontmatter fields (such as `disable-model-invocation`) in skills with side effects: decide skill by skill | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 | Whether `autoUpdate` declared in a project's `.claude/settings.json` is honored | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
 | Whether `claude plugin eval` fits the activation test, to check in the docs | [ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md) |
-| `resolve-issue` depends on things other methodologies still have to define: the team-os block in each repository's `AGENTS.md` (where tickets live, the standard's three levels, the verification policy), the domain sources of an instance, the amend-the-standard flow, and the full reviewer. Revisit it once those exist | [ADR 0015](docs/decisions/0015-research-with-judgment-as-a-shared-step.md) |
-| `when_to_use` is a Claude Code field, outside the Agent Skills standard. Check how Codex and OpenCode handle it | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 | Whether the local `/code-review` honors the `REVIEW.md` exclusions and nit cap on an unprotected default branch. The managed service does not; the local documentation says nothing | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 | What a normal review costs in plan usage. Measure it on the first real reviews | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
-| Each person's setup in "adopt in a repository" must include installing Claude in Chrome, and choosing between keeping it on by default and turning it on per session | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | The browser rung was unavailable on 2026-12-21 because the Claude in Chrome extension was not connected. Connect it, then run `/chrome` | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | A hook that asks for authorization before the production command patterns an instance's incident runbook lists. Build it with the other hooks | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
 | Propose to empresa-os, from a session in that repository, the same change of "root cause" to "systemic causes and contributing factors" | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |

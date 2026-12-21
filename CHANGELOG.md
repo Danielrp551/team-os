@@ -4,6 +4,20 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+
+**0.0.20 (2026-12-21)**
+
+- The seventh methodology, `adopt-repo`, which brings a repository under team-os:
+  - rescue before writing, with a rescue map;
+  - two levels, basic and full;
+  - a fleet mode for a whole set of repositories, one pull request each;
+  - a credential scan of the history at adoption;
+  - `.team-os/adoption.json` for repeatable runs.
+- References for the files it writes, the rescue map, fleet mode, and other agents.
+- A `CLAUDE.md` template, `templates/repo/claude-md.md`, named so this repository does not load it.
+- ADR 0026, and the research on how Claude Code, Codex and OpenCode read instructions and skills.
+
 ### Changed
 
 **0.0.19 (2026-12-21)**
