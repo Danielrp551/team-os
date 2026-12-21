@@ -6,6 +6,25 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.12 (2026-12-21)**
+
+- Area ARC of the core standard, with fourteen rules, all in `warn`:
+  - additive migrations;
+  - invariants in the database;
+  - no transaction across a network call;
+  - outbox for providers;
+  - idempotent retries;
+  - one writer per table;
+  - versioned contracts;
+  - identity in one place, with untransformed keys;
+  - instants in UTC with a zone-aware type;
+  - money as a decimal with its currency;
+  - heavy data work in bounded batches;
+  - declared layers;
+  - retryable errors only when a retry helps;
+  - future local events keep their zone.
+- Research on the sources behind them, including how teams store time.
+
 **0.0.11 (2026-12-21)**
 
 - Area COD of the core standard, with nine rules, all in `warn`:

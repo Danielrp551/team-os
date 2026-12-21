@@ -38,7 +38,7 @@ The rules below follow from six principles:
 | WRK | How a session works | [`work.md`](work.md) | 9 rules, accepted 2026-12-21 |
 | GIT | Git | [`git.md`](git.md) | 9 rules, accepted 2026-12-21 |
 | COD | Code | [`code.md`](code.md) | 9 rules, accepted 2026-12-21 |
-| ARC | Architecture and data | `architecture.md` | to be written |
+| ARC | Architecture and data | [`architecture.md`](architecture.md) | 14 rules, accepted 2026-12-21 |
 | TST | Testing | `testing.md` | to be written |
 | SEC | Security | `security.md` | to be written |
 | OPS | Operations | `operations.md` | to be written |

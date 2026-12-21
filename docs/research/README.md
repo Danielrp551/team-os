@@ -12,3 +12,4 @@ Dated research behind the decisions. Each file says how it was done, separates f
 | 2026-12-21 | [How to analyze a business question with data and judgment](2026-12-21-analysis-prior-art.md) |
 | 2026-12-21 | [How teams respond to incidents, and what an agent may do](2026-12-21-incident-response-prior-art.md) |
 | 2026-12-21 | [How engineering standards format, enforce and evolve their rules](2026-12-21-standard-format-prior-art.md) |
+| 2026-12-21 | [Architecture and data: the sources behind the ARC rules](2026-12-21-architecture-and-data-sources.md) |
