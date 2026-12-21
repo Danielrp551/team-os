@@ -51,6 +51,10 @@
     - Two have existing lint rules as guards: Ruff, ESLint and typescript-eslint.
     - Four wait for guards to build.
     - Three are enforced by review.
+  - **Each company's toolbox and code patterns live in its instance** ([ADR 0022](docs/decisions/0022-keep-each-companys-toolbox-and-patterns-in-its-instance.md)):
+    - the instance plugin declares the plugins its people need as dependencies, possibly bundled by role;
+    - DCL requires the declaration;
+    - the "create a company instance" methodology builds the content.
 
 ## Next
 
