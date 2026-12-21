@@ -4,13 +4,17 @@ Code here is in English ([ADR 0009](https://github.com/Danielrp551/team-os/blob/
 
 ## The validator
 
-`validate.mjs` checks the standard and the links of a repository's documents. Later phases add the plugin, amendments, an instance and an adopted repository ([the initiative](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/STATUS.md)).
+`validate.mjs` checks the standard, the links of a repository's documents, and the plugins a marketplace lists: their version and their skills' frontmatter. Later phases add amendments, an instance and an adopted repository ([the initiative](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/STATUS.md)).
 
 ```
-node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs [<path>] [--format text|json] [--write-index] [--today YYYY-MM-DD]
+node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs [<path>] [--base <ref>] [--format text|json] [--write-index] [--today YYYY-MM-DD]
 ```
 
 - **`<path>`:** the repository to check, the current folder by default.
+- **`--base <ref>`:** what changes are compared with, for the checks that need it, such as "the plugin changed, so its version must be higher". The comparison starts from the merge base of `<ref>` and `HEAD`. Without the option:
+  - inside pre-commit, the staged changes are compared with what was already pushed;
+  - inside GitHub Actions, with the base of the event, which needs `fetch-depth: 0`;
+  - anywhere else, those checks are skipped, and the run says so.
 - **`--format json`:** the findings as JSON, for tools.
 - **`--write-index`:** writes `index.json` next to each standard's area files. It is the only option that writes.
 - **`--today`:** fixes the date for checks that compare dates.
@@ -23,6 +27,6 @@ A finding on a rule takes that rule's state: a warning in `warn`, an error in `b
 |---|---|
 | `validate.mjs` | The runner: options, files, git, severity, output |
 | `checks/` | One module of checks per scope. Each check has a stable id |
-| `../lib/` | The reader: pure functions, shared with the hooks |
+| `../lib/` | The reader: pure functions for markdown, rule blocks and frontmatter, shared with the hooks |
 
 It needs Node 22 or later. The tests live outside the plugin, in `tests/validator/` of the team-os repository.

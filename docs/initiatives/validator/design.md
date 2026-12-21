@@ -85,7 +85,7 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | STD-13 | An `index.json` that does not match the rule blocks | AE12 | contract |
 | STD-14 | A link to a file that does not exist | AE13 | contract |
 | STD-15 | A link to an anchor that does not exist | AE13 | contract |
-| PLG-00 | A plugin with no skills | AE4 | contract |
+| PLG-00 | A marketplace with no local plugin, or a local source that does not exist | AE4 | contract |
 | PLG-01 | A plugin change without a higher version | AE14 | contract (ADR 0012) |
 | PLG-02 | A skill `name` that differs from its folder | AE15 | contract |
 | PLG-03 | A frontmatter field outside the allowed list | AE15 | contract (ADR 0005) |
@@ -93,6 +93,7 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | PLG-05 | A skill body over 500 lines | AE15 | contract |
 | PLG-06 | A skill `name` that breaks the open standard's format | AE15 | contract (ADR 0005) |
 | PLG-07 | A `description` over 1,024 characters | AE15 | contract (ADR 0005) |
+| PLG-08 | A frontmatter that is missing, unreadable, or without `name` or `description` | AE15 | contract (ADR 0005) |
 | AMD-01 | A changed rule block with no new history line | AE16 | contract (ADR 0027) |
 | AMD-02 | A rule block removed with no tombstone | AE17 | contract |
 | AMD-03 | A tombstoned id back as a rule | AE18 | contract |

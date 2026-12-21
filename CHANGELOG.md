@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.23 (2026-12-21)**
+
+- The validator's second phase, the plugin:
+  - every change under a plugin needs a higher semantic version (PLG-01), compared with what was pushed in pre-commit, and with the base of the event in CI;
+  - each skill's frontmatter: its name, its allowed fields, the 1,024 and 1,536 character limits, and a body under 500 lines;
+  - `--base <ref>`, always from the merge base.
+- A frontmatter reader in `lib/`, for the YAML subset skills use. It rejects, with the line, what it does not read.
+
 **0.0.22 (2026-12-21)**
 
 - The validator, first phase: `scripts/validate.mjs`, with no npm dependencies (ADR 0028).

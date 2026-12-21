@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The team-os validator: checks the standard, the plugin, an instance and an adopted repository.
-// Usage: node validate.mjs [<path>] [--format text|json] [--write-index] [--today YYYY-MM-DD]
+// Usage: node validate.mjs [<path>] [--base <ref>] [--format text|json] [--write-index] [--today YYYY-MM-DD]
 // Exit codes: 0 no errors, 1 errors, 2 a broken run.
 // Design: docs/initiatives/validator/design.md in the team-os repository.
 
@@ -11,17 +11,18 @@ import { fileURLToPath } from "node:url";
 import { normalize } from "../lib/markdown.mjs";
 import { parseArea, toRule, buildIndex, serializeIndex, compareIds } from "../lib/rules.mjs";
 import { checks as standardChecks } from "./checks/standard.mjs";
+import { checks as pluginChecks, readSkill } from "./checks/plugin.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_DIR = path.resolve(SCRIPT_DIR, "..");
 
-export const ALL_CHECKS = [...standardChecks];
+export const ALL_CHECKS = [...standardChecks, ...pluginChecks];
 
 export class UsageError extends Error {}
 
 /** Parses command-line arguments into options. Throws UsageError on a bad one. */
 export function parseArgs(argv) {
-  const opts = { path: ".", format: "text", writeIndex: false, today: null };
+  const opts = { path: ".", format: "text", writeIndex: false, today: null, base: null };
   let pathSet = false;
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -29,6 +30,10 @@ export function parseArgs(argv) {
       const v = argv[++i];
       if (v !== "text" && v !== "json") throw new UsageError(`--format takes text or json, not "${v}"`);
       opts.format = v;
+    } else if (a === "--base") {
+      const v = argv[++i];
+      if (!v || v.startsWith("-")) throw new UsageError("--base takes a git ref");
+      opts.base = v;
     } else if (a === "--write-index") {
       opts.writeIndex = true;
     } else if (a === "--today") {
@@ -50,11 +55,117 @@ export function parseArgs(argv) {
 const toPosix = (p) => p.split(path.sep).join("/");
 
 function git(root, args) {
+  const r = gitRun(root, args);
+  return r.ok ? r.stdout : null;
+}
+
+/** Runs git and keeps its stderr, so a failure can say why. */
+function gitRun(root, args) {
   try {
-    return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
-  } catch {
-    return null;
+    const stdout = execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    return { ok: true, stdout, stderr: "" };
+  } catch (e) {
+    return { ok: false, stdout: "", stderr: String(e.stderr || "").trim() };
   }
+}
+
+const resolves = (root, ref) => gitRun(root, ["rev-parse", "--verify", "--quiet", `${ref}^{commit}`]);
+const zList = (s) => (s || "").split("\0").filter(Boolean).map(toPosix);
+
+/**
+ * Finds the commit the current state is compared with: always a merge base.
+ * Returns { base, note }: base is { ref, sha, how, changed, show } or null, with the reason in note.
+ * Throws UsageError when an explicit or a CI base cannot be resolved.
+ */
+function resolveBase(root, opts, env) {
+  const inGit = git(root, ["rev-parse", "--is-inside-work-tree"]) !== null;
+  if (!inGit) {
+    if (opts.base) throw new UsageError(`--base ${opts.base}: ${root} is not a git repository`);
+    return { base: null, note: "not a git repository" };
+  }
+  const hasHead = resolves(root, "HEAD").ok;
+  const mergeBase = (ref, fail) => {
+    const r = gitRun(root, ["merge-base", ref, "HEAD"]);
+    if (!r.ok) throw new UsageError(`${fail}: ${r.stderr || "git found no merge base with HEAD"}`);
+    return r.stdout.trim();
+  };
+  const workingChanges = (sha) => new Set([
+    ...zList(git(root, ["diff", "--name-only", "-z", "--no-renames", sha])),
+    ...zList(git(root, ["ls-files", "-z", "--others", "--exclude-standard"])),
+  ]);
+  const make = (ref, sha, how, changed) => ({
+    base: {
+      ref,
+      sha,
+      how,
+      changed,
+      show(file) {
+        const r = gitRun(root, ["show", `${sha}:${file}`]);
+        return r.ok ? normalize(r.stdout) : null;
+      },
+    },
+    note: null,
+  });
+
+  if (opts.base) {
+    const r = resolves(root, opts.base);
+    if (!r.ok) throw new UsageError(`--base ${opts.base}: git cannot resolve it${r.stderr ? ` (${r.stderr})` : ""}`);
+    if (!hasHead) throw new UsageError(`--base ${opts.base}: the repository has no commit yet`);
+    const sha = mergeBase(opts.base, `--base ${opts.base}`);
+    return make(opts.base, sha, "--base", workingChanges(sha));
+  }
+
+  if (env.PRE_COMMIT === "1") {
+    if (!hasHead) return { base: null, note: "pre-commit on the first commit, which has nothing to compare with" };
+    const upstream = gitRun(root, ["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{upstream}"]);
+    const ref = upstream.ok ? upstream.stdout.trim() : "HEAD";
+    const sha = upstream.ok ? mergeBase(ref, `the upstream ${ref}`) : git(root, ["rev-parse", "HEAD"]).trim();
+    const changed = new Set(zList(git(root, ["diff", "--cached", "--name-only", "-z", "--no-renames", sha])));
+    return make(ref, sha, upstream.ok ? "pre-commit, against what was pushed" : "pre-commit, against HEAD", changed);
+  }
+
+  if (env.GITHUB_ACTIONS === "true") {
+    const name = env.GITHUB_EVENT_NAME || "unknown";
+    let event;
+    try {
+      event = JSON.parse(fs.readFileSync(env.GITHUB_EVENT_PATH, "utf8"));
+    } catch (e) {
+      throw new UsageError(`the GitHub event file cannot be read (${env.GITHUB_EVENT_PATH || "GITHUB_EVENT_PATH is not set"}): ${e.message}`);
+    }
+    const needFetch = (what) => `${what} is not in the clone; check out with fetch-depth: 0`;
+    let ref = null;
+    let how = null;
+    if (name === "pull_request" || name === "pull_request_target") {
+      ref = event.pull_request && event.pull_request.base && event.pull_request.base.sha;
+      how = `${name}, its base`;
+      if (!ref) throw new UsageError(`the ${name} event has no pull_request.base.sha`);
+    } else if (name === "merge_group") {
+      ref = event.merge_group && event.merge_group.base_sha;
+      how = "merge_group, its base";
+      if (!ref) throw new UsageError("the merge_group event has no merge_group.base_sha");
+    } else if (name === "push") {
+      const pushedRef = env.GITHUB_REF || event.ref || "";
+      if (pushedRef.startsWith("refs/tags/")) return { base: null, note: "a tag push has no base" };
+      if (event.deleted) return { base: null, note: "a deleted ref has no base" };
+      const before = event.before || "";
+      if (before && !/^0+$/.test(before) && resolves(root, before).ok) {
+        ref = before;
+        how = "push, the commit before it";
+      } else {
+        const def = event.repository && event.repository.default_branch;
+        if (!def) throw new UsageError("the push event names no default branch to fall back on");
+        ref = `origin/${def}`;
+        how = /^0+$/.test(before) || !before ? "push of a new branch, the default branch" : "push, the default branch, because the commit before it is not in the clone";
+      }
+    } else {
+      return { base: null, note: `the ${name} event has no base` };
+    }
+    if (!resolves(root, ref).ok) throw new UsageError(needFetch(`the base ${ref} of the ${name} event`));
+    const sha = mergeBase(ref, `the base ${ref} of the ${name} event`);
+    return make(ref, sha, how, workingChanges(sha));
+  }
+
+  return { base: null, note: "no base: pass --base <ref>, or run inside pre-commit or GitHub Actions" };
 }
 
 /** The files to check, relative and with forward slashes, sorted. */
@@ -117,7 +228,7 @@ function today() {
 }
 
 /** Builds everything the checks read. */
-function buildContext(root, opts) {
+function buildContext(root, opts, env) {
   const files = enumerate(root);
   const texts = new Map();
   const text = (rel) => {
@@ -127,13 +238,16 @@ function buildContext(root, opts) {
   const exists = makeExists(root);
 
   const hasMarketplace = fs.existsSync(path.join(root, ".claude-plugin", "marketplace.json"));
+  let marketplace = null;
   if (hasMarketplace) {
     try {
-      JSON.parse(text(".claude-plugin/marketplace.json"));
+      marketplace = JSON.parse(text(".claude-plugin/marketplace.json"));
     } catch (e) {
       throw new UsageError(`.claude-plugin/marketplace.json cannot be parsed: ${e.message}`);
     }
   }
+  const plugins = marketplace ? readPlugins(root, marketplace, text(".claude-plugin/marketplace.json"), files, text) : [];
+  const { base, note } = resolveBase(root, opts, env);
 
   const standardDirs = [];
   if (hasMarketplace && fs.existsSync(path.join(root, "plugins"))) {
@@ -184,8 +298,50 @@ function buildContext(root, opts) {
     coreRules,
     remote: remoteSlug(root),
     linkFiles,
+    marketplace,
+    plugins,
+    base,
+    baseNote: note,
     today: opts.today || today(),
   };
+}
+
+/** The 1-based line of the first occurrence of a string, or 1. */
+function lineOf(text, needle) {
+  const i = text.indexOf(needle);
+  return i < 0 ? 1 : text.slice(0, i).split("\n").length;
+}
+
+/** The local plugins a marketplace lists, with their manifest and skills. */
+function readPlugins(root, marketplace, marketText, files, text) {
+  const out = [];
+  for (const entry of Array.isArray(marketplace.plugins) ? marketplace.plugins : []) {
+    if (!entry || typeof entry.source !== "string" || !entry.source.startsWith("./")) continue;
+    const dir = path.posix.normalize(entry.source).replace(/\/$/, "");
+    const line = lineOf(marketText, JSON.stringify(entry.source));
+    const plugin = { name: entry.name || dir, source: entry.source, dir, line, outside: dir.startsWith(".."), exists: false, skills: [], version: null, versionLine: 1 };
+    out.push(plugin);
+    if (plugin.outside || !fs.existsSync(path.join(root, dir)) || !fs.statSync(path.join(root, dir)).isDirectory()) continue;
+    plugin.exists = true;
+    const manifest = `${dir}/.claude-plugin/plugin.json`;
+    if (fs.existsSync(path.join(root, manifest))) {
+      const mt = text(manifest);
+      try {
+        const v = JSON.parse(mt).version;
+        plugin.version = typeof v === "string" ? v : null;
+      } catch {
+        plugin.version = null;
+      }
+      plugin.versionLine = lineOf(mt, '"version"');
+    }
+    const prefix = `${dir}/skills/`;
+    for (const f of files) {
+      if (!f.startsWith(prefix)) continue;
+      const parts = f.slice(prefix.length).split("/");
+      if (parts.length === 2 && parts[1] === "SKILL.md") plugin.skills.push(readSkill(f, parts[0], text(f)));
+    }
+  }
+  return out;
 }
 
 function severityOf(check, ctx) {
@@ -242,7 +398,7 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
   const root = path.resolve(opts.path);
   if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new UsageError(`the path ${opts.path} is not a folder`);
 
-  const ctx = buildContext(root, opts);
+  const ctx = buildContext(root, opts, env);
 
   if (opts.writeIndex) {
     for (const s of ctx.standards) {
@@ -259,6 +415,7 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
 
   const scopes = [];
   for (const s of ctx.standards) scopes.push({ scope: "standard", path: s.dir });
+  for (const p of ctx.plugins) if (p.exists) scopes.push({ scope: "plugin", path: p.dir });
   if (ctx.linkFiles.length) scopes.push({ scope: "links", path: null });
 
   const count = (list) => ({
@@ -271,6 +428,11 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
     const mine = findings.filter((f) => f.scope === "standard" && (f.file === s.dir || f.file.startsWith(s.dir + "/")));
     summaries.push({ scope: "standard", path: s.dir, rules: s.index.rules.length, ...count(mine) });
   }
+  for (const p of ctx.plugins) {
+    if (!p.exists) continue;
+    const mine = findings.filter((f) => f.scope === "plugin" && f.file.startsWith(p.dir + "/"));
+    summaries.push({ scope: "plugin", path: p.dir, version: p.version, skills: p.skills.length, ...count(mine) });
+  }
   if (ctx.linkFiles.length) {
     summaries.push({ scope: "links", files: ctx.linkFiles.length, remote: ctx.remote, ...count(findings.filter((f) => f.scope === "links")) });
   }
@@ -281,6 +443,12 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
     toBuild: s.index.rules.filter((r) => r.strength === "MUST" && r.enforcedBy === "to build").map((r) => r.id).sort(compareIds),
   }));
 
+  const skipped = checks.filter((c) => c.needsBase).map((c) => c.id);
+  const baseReport = ctx.base ? { ref: ctx.base.ref, sha: ctx.base.sha, how: ctx.base.how } : { skipped: ctx.baseNote };
+  const baseLine = ctx.base
+    ? `base: ${ctx.base.ref} (${ctx.base.sha.slice(0, 7)}, ${ctx.base.how})`
+    : `base: none (${ctx.baseNote})${skipped.length ? `; ${skipped.join(", ")} skipped` : ""}`;
+
   const totals = count(findings);
   const code = totals.errors > 0 ? 1 : 0;
   const version = readVersion();
@@ -290,6 +458,7 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
     const report = {
       version,
       scopes,
+      base: baseReport,
       findings: findings.map(({ file, line, severity, check, rule, message }) => ({ file, line, severity, check, rule, message })),
       summary: { ...totals, scopes: summaries },
       queue,
@@ -298,11 +467,13 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
     return { code, stdout: out.join("\n") + "\n", findings, report };
   }
 
-  const scopeText = scopes.map((s) => (s.scope === "links" ? `links (${ctx.linkFiles.length} files)` : `standard (${s.path})`)).join(", ");
+  const scopeText = scopes.map((s) => (s.scope === "links" ? `links (${ctx.linkFiles.length} files)` : `${s.scope} (${s.path})`)).join(", ");
   out.push(`team-os validator ${version} · scopes: ${scopeText || "none"}`);
+  out.push(baseLine);
   for (const f of findings) out.push(`${f.file}:${f.line}: ${f.severity} ${f.check} ${f.message}`);
   for (const s of summaries) {
     if (s.scope === "standard") out.push(`standard ${s.path}: ${s.rules} rules, ${s.errors} errors, ${s.warnings} warnings`);
+    else if (s.scope === "plugin") out.push(`plugin ${s.path}: version ${s.version ?? "none"}, ${s.skills} skills, ${s.errors} errors, ${s.warnings} warnings`);
     else out.push(`links: ${s.files} files, ${s.errors} errors, ${s.warnings} warnings${s.remote ? "" : " (absolute GitHub links not checked: no origin remote)"}`);
   }
   for (const q of queue) {

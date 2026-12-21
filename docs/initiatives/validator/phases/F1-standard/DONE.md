@@ -5,7 +5,7 @@
 - **Branch `validator-f1`, since 2026-12-21 15:32 UTC:** CI green on Linux (Node 22 and 24) and Windows (Node 22), [run 50834846792](https://github.com/Danielrp551/team-os/actions/runs/50834846792).
   - The 51 tests took 4.8 seconds on Linux with Node 24.
   - The validator on this repository took 38 ms (Linux, Node 22), 54 ms (Linux, Node 24) and 86 ms (Windows): 87 rules, 135 link files, 0 errors.
-- **On `main`:** after the maintainer approves the merge (human checkpoint 3).
+- **On `main`, since 2026-12-21:** merged as a fast-forward to `31d7b9f` with the maintainer's approval («okey apruebo, procede y sige con f2»). CI green on `main`.
 - **Roll back:** revert the merge commit. CI and pre-commit go back to the manifest check and gitleaks, and the plugin goes back to 0.0.21.
 
 ## What changed in behavior

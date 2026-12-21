@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { makeTree, runCli, findingsOf, replace, withoutTime, fingerprint, REPO, TODAY } from "./helpers.mjs";
+import { makeTree, runCli, findingsOf, replace, withoutTime, fingerprint, githubEvent, REPO, TODAY } from "./helpers.mjs";
 import { githubOutput, escapeData, escapeProperty } from "../../plugins/team-os/scripts/validate.mjs";
 
 test("AE1: the clean fixture passes, naming its scopes and summarizing each", () => {
@@ -16,7 +16,7 @@ test("AE1: the clean fixture passes, naming its scopes and summarizing each", ()
   const r = runCli([dir, "--today", TODAY]);
   assert.equal(r.code, 0, r.stdout + r.stderr);
   const lines = r.stdout.trim().split("\n");
-  assert.match(lines[0], /^team-os validator \S+ · scopes: standard \(plugin\/standard\), standard \(plugins\/acme-core\/standard\), links \(\d+ files\)$/);
+  assert.match(lines[0], /^team-os validator \S+ · scopes: standard \(plugin\/standard\), standard \(plugins\/acme-core\/standard\), plugin \(plugins\/acme-core\), links \(\d+ files\)$/);
   assert.ok(lines.includes("standard plugin/standard: 1 rules, 0 errors, 0 warnings"), r.stdout);
   assert.ok(lines.includes("standard plugins/acme-core/standard: 3 rules, 0 errors, 0 warnings"), r.stdout);
   assert.ok(lines.some((l) => /^links: \d+ files, 0 errors, 0 warnings$/.test(l)), r.stdout);
@@ -46,7 +46,7 @@ test("AE3: at most 10 annotations per severity, escaped, with every finding in t
 test("AE3: inside GitHub Actions, a run writes annotations and the job summary", () => {
   const dir = makeTree({ seed: (d) => replace(d, "README.md", "(plugin/standard/backend.md)", "(plugin/standard/frontend.md)") });
   const summary = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "team-os-summary-")), "summary.md");
-  const r = runCli([dir, "--today", TODAY], { GITHUB_ACTIONS: "true", GITHUB_STEP_SUMMARY: summary });
+  const r = runCli([dir, "--today", TODAY], githubEvent("workflow_dispatch", {}, { GITHUB_STEP_SUMMARY: summary }));
   assert.equal(r.code, 1);
   assert.match(r.stdout, /^::error file=README\.md,line=7,title=STD-14::/m);
   assert.match(fs.readFileSync(summary, "utf8"), /- `README\.md:7` error STD-14: /);

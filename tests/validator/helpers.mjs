@@ -15,8 +15,7 @@ export const TODAY = "2026-12-21";
 /** The environment for a child run: no GitHub Actions variables leak in from CI. */
 export function cleanEnv(extra = {}) {
   const env = { ...process.env };
-  delete env.GITHUB_ACTIONS;
-  delete env.GITHUB_STEP_SUMMARY;
+  for (const k of ["GITHUB_ACTIONS", "GITHUB_STEP_SUMMARY", "GITHUB_EVENT_NAME", "GITHUB_EVENT_PATH", "GITHUB_REF", "PRE_COMMIT"]) delete env[k];
   return { ...env, ...extra };
 }
 
@@ -91,4 +90,39 @@ export function fingerprint(dir) {
   };
   walk("");
   return out.sort().join("\n");
+}
+
+const GIT_ID = ["-c", "user.name=Test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", "-c", "core.autocrlf=false"];
+
+/** Runs git in a test tree and returns its trimmed output. */
+export function gitIn(dir, ...args) {
+  return execFileSync("git", [...GIT_ID, ...args], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] }).trim();
+}
+
+/** Commits everything in a throwaway test tree, on a branch named main. Returns the commit. */
+export function commitAll(dir, message = "commit") {
+  gitIn(dir, "add", "--all");
+  gitIn(dir, "commit", "-q", "-m", message);
+  if (gitIn(dir, "rev-parse", "--abbrev-ref", "HEAD") === "master") gitIn(dir, "branch", "-m", "main");
+  return gitIn(dir, "rev-parse", "HEAD");
+}
+
+/** Gives the tree's main branch an upstream: a bare repository next to it, pushed to. */
+export function pushToUpstream(dir) {
+  const bare = fs.mkdtempSync(path.join(os.tmpdir(), "team-os-bare-"));
+  execFileSync("git", ["init", "--bare", "-q", bare]);
+  gitIn(dir, "remote", "add", "published", bare);
+  gitIn(dir, "push", "-q", "-u", "published", "main");
+}
+
+/** Writes a GitHub event file and returns the environment that points to it. */
+export function githubEvent(name, event, extra = {}) {
+  const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "team-os-event-")), "event.json");
+  fs.writeFileSync(file, JSON.stringify(event));
+  return { GITHUB_ACTIONS: "true", GITHUB_EVENT_NAME: name, GITHUB_EVENT_PATH: file, ...extra };
+}
+
+/** The second line of a text run: where the base came from. */
+export function baseLine(stdout) {
+  return stdout.split("\n")[1];
 }

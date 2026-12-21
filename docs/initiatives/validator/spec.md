@@ -56,8 +56,8 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 | AE1 | A tree with no problems | The validator runs | It exits 0. It prints the scopes found, and one summary line per scope with its count of problems and warnings | `run.test.mjs`: AE1, and the real repository |
 | AE2 | A tree with a problem | The validator runs | It prints `file:line: error <check id> message` (`warning` for a warning), where the message names the rule block concerned, if there is one. It exits 1 | `run.test.mjs`: AE2; every case in `standard.test.mjs` |
 | AE3 | The same run, inside GitHub Actions | The validator runs | The first 10 problems appear as error annotations and the first 10 warnings as warning annotations, on their file and line. The full list goes to the job summary | `run.test.mjs`: both AE3 tests |
-| AE4 | A scope that is detected but holds nothing to check, such as a standard folder with no rule blocks or a plugin with no skills | The validator runs | It reports a problem, so an empty scan never passes (TO-TST-3) | `standard.test.mjs`: STD-00 |
-| AE5 | An unknown option, an unreadable file, a base that git cannot resolve, or a crash | The validator runs | It exits 2 with the reason, so a broken run is never read as a clean one | `run.test.mjs`: AE5 |
+| AE4 | A scope that is detected but holds nothing to check, such as a standard folder with no rule blocks, or a marketplace with no local plugin | The validator runs | It reports a problem, so an empty scan never passes (TO-TST-3) | `standard.test.mjs`: STD-00; `plugin.test.mjs`: PLG-00 |
+| AE5 | An unknown option, an unreadable file, a base that git cannot resolve, or a crash | The validator runs | It exits 2 with the reason, so a broken run is never read as a clean one | `run.test.mjs`: AE5; `plugin.test.mjs`: an unresolvable `--base` and CI base |
 | AE6 | A check that enforces a rule of the standard (for example the `deny` rules of TO-SEC-2) | The rule is in `warn` | Its violations are warnings and the run still passes. In `block`, they fail the run. Checks of team-os's own formats and records always fail the run | `standard.test.mjs`: the two STD-12 cases in warn and in block |
 
 **F1. The standard, at any level**
@@ -76,8 +76,8 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE14 | A change to any file under the plugin folder that the marketplace points to, compared with the base | The plugin's version is not a higher semantic version than at the base | It reports it | |
-| AE15 | A skill whose `name` differs from its folder or breaks the open standard's name format; whose `description` passes 1,024 characters; that uses a frontmatter field outside the open standard and the fields an ADR allows (`when_to_use`, ADR 0009); whose `description` plus `when_to_use` pass 1,536 characters; or whose body, after the frontmatter, passes 500 lines | The validator runs | It reports each one | |
+| AE14 | A change to any file under the plugin folder that the marketplace points to, compared with the base | The plugin's version is not a higher semantic version than at the base | It reports it | `plugin.test.mjs`: the PLG-01, pre-commit and GitHub cases |
+| AE15 | A skill whose `name` differs from its folder or breaks the open standard's name format; whose `description` passes 1,024 characters; that uses a frontmatter field outside the open standard and the fields an ADR allows (`when_to_use`, ADR 0009); whose `description` plus `when_to_use` pass 1,536 characters; or whose body, after the frontmatter, passes 500 lines | The validator runs | It reports each one | `plugin.test.mjs`: PLG-02 to PLG-08 with boundaries and overlaps; `frontmatter.test.mjs` |
 
 **F3. Amendments**
 
@@ -147,3 +147,4 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 | Date | What changed in behavior | Phase |
 |---|---|---|
 | 2026-12-21 | The validator checks the standard's format, builds `index.json`, and checks links and anchors | F1 |
+| 2026-12-21 | It compares with a base, requires a higher version for a changed plugin, and checks skills' frontmatter. The empty plugin scan is a marketplace with no local plugin, not a plugin with no skills | F2 |

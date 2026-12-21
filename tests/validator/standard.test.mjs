@@ -138,7 +138,7 @@ for (const c of cases) {
       if (rule) assert.ok(findingsOf(r.stdout).some((f) => f.message.includes(rule)), `the message names ${rule}:\n${r.stdout}`);
     }
 
-    const without = run({ path: dir, format: "json", today: TODAY, writeIndex: false }, ALL_CHECKS.filter((k) => k.id !== c.check));
+    const without = run({ path: dir, format: "json", today: TODAY, writeIndex: false }, ALL_CHECKS.filter((k) => k.id !== c.check), {});
     assert.equal(without.findings.filter((f) => f.check === c.check).length, 0, "without its check, the mistake is not reported");
   });
 }

@@ -113,6 +113,9 @@
     - it checks the format of the standard at any level, writes `index.json`, and checks links and anchors;
     - it runs in CI on Linux and Windows and in pre-commit, and replaces the checker that lived outside the repository;
     - 51 tests: one seeded mistake per check, each seen to fail without its check.
+  - **The validator's second phase, the plugin, is built:**
+    - a plugin that changes without a higher version fails pre-commit and CI;
+    - each skill's frontmatter is checked against the open standard and our limits.
 
 ## Next
 
