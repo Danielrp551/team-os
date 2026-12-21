@@ -57,6 +57,11 @@
   - **Area TST accepted:** nine rules in [`standard/testing.md`](plugins/team-os/standard/testing.md).
     - Three wait for guards: the validator for fixes, the validator for acceptance criteria, and a hook for masked exit statuses.
     - Six are enforced by review.
+  - **Area SEC accepted:** ten rules in [`standard/security.md`](plugins/team-os/standard/security.md).
+    - Its evidence comes from public sources only.
+    - Two have existing guards: gitleaks and Ruff `S608`.
+    - Four wait for guards to build.
+    - Four are enforced by review.
   - **Each company's toolbox and code patterns live in its instance** ([ADR 0022](docs/decisions/0022-keep-each-companys-toolbox-and-patterns-in-its-instance.md)):
     - the instance plugin declares the plugins its people need as dependencies, possibly bundled by role;
     - DCL requires the declaration;
@@ -64,7 +69,7 @@
 
 ## Next
 
-1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT, COD, ARC and TST are done.
+1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT, COD, ARC, TST and SEC are done.
 2. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
 3. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
@@ -89,6 +94,7 @@
 | Each person's setup in "adopt in a repository" must include installing Claude in Chrome, and choosing between keeping it on by default and turning it on per session | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | The browser rung was unavailable on 2026-12-21 because the Claude in Chrome extension was not connected. Connect it, then run `/chrome` | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | A hook that asks for authorization before the production command patterns an instance's incident runbook lists. Build it with the other hooks | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
+| Before the repository goes public: the accepted records and the git history need a review for data that must not be public | Area SEC review, 2026-12-21 |
 | Propose to empresa-os, from a session in that repository, the same change of "root cause" to "systemic causes and contributing factors" | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
 
 ## Risks

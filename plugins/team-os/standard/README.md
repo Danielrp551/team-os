@@ -40,7 +40,7 @@ The rules below follow from six principles:
 | COD | Code | [`code.md`](code.md) | 9 rules, accepted 2026-12-21 |
 | ARC | Architecture and data | [`architecture.md`](architecture.md) | 14 rules, accepted 2026-12-21 |
 | TST | Testing | [`testing.md`](testing.md) | 9 rules, accepted 2026-12-21 |
-| SEC | Security | `security.md` | to be written |
+| SEC | Security | [`security.md`](security.md) | 10 rules, accepted 2026-12-21 |
 | OPS | Operations | `operations.md` | to be written |
 | LLM | Products that use LLMs | `llm.md` | to be written |
 | DCL | What each company must declare | `declarations.md` | to be written |

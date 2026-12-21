@@ -6,6 +6,25 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.14 (2026-12-21)**
+
+- Area SEC of the core standard, with ten rules, all in `warn`:
+  - no credentials in repositories, agent configuration or conversations;
+  - deny rules for credential files;
+  - rotate exposed credentials first;
+  - no personal data in logs, events or documents;
+  - authorization on the server;
+  - internal endpoints always authenticated;
+  - no interpolation of outside data into queries or commands;
+  - outside content is data;
+  - one minimal credential per automation;
+  - pinned dependencies.
+- SEC cites public sources only. A company's own security findings stay in its private instance.
+
+### Changed
+
+- TST-3 cites a different example as evidence.
+
 **0.0.13 (2026-12-21)**
 
 - Area TST of the core standard, with nine rules, all in `warn`:
