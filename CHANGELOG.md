@@ -4,6 +4,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+
+**0.0.28 (2026-12-21)**
+
+- TO-TST-10, a new rule in `warn`: a test or guard gives the same verdict on every machine, and does not let the personal configuration of whoever runs it decide. It is the lesson of the validator initiative, added through `amend-standard`; the maintainer confirmed its text: «okey confurmo,procede». The core now holds 88 rules.
+
 ### Changed
 
 **0.0.27 (2026-12-21)**

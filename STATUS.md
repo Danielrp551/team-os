@@ -120,7 +120,8 @@
   - **The validator's fourth phase, a company instance, is built:** declarations, `core.lock` and the incident runbook are checked, and a declarations file is no longer mistaken for an area of rules.
   - **The validator's fifth phase, an adopted repository, is built:** the block, settings, exceptions and debt are checked, and company repositories run it through pre-commit and a reusable workflow.
   - **Eleven rules name the validator as their guard** (TO-DCL-1 to TO-DCL-10, TO-SEC-2), by editorial amendment through `amend-standard`. The queue of MUST rules waiting for a guard drops from 38 to 27.
-  - **The validator initiative is closed** with the verdict "scale".
+  - **The validator initiative is closed** with the verdict "scale", accepted by the maintainer.
+  - **Its lesson is a new rule, TO-TST-10, in `warn`:** a test or guard gives the same verdict on every machine. The core holds 88 rules.
 
 ## Next
 

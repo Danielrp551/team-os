@@ -862,6 +862,17 @@
       "appliesTo": "new pure logic"
     },
     {
+      "id": "TO-TST-10",
+      "title": "A test or guard gives the same verdict on every machine",
+      "file": "testing.md",
+      "area": "TST",
+      "strength": "MUST",
+      "state": "warn",
+      "since": "2026-12-21",
+      "enforcedBy": "review",
+      "appliesTo": "every test and guard"
+    },
+    {
       "id": "TO-WRK-1",
       "title": "Each session works in its own copy",
       "file": "work.md",

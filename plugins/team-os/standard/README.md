@@ -39,10 +39,10 @@ The rules below follow from six principles:
 | GIT | Git | [`git.md`](git.md) | 9 rules, accepted 2026-12-21 |
 | COD | Code | [`code.md`](code.md) | 9 rules, accepted 2026-12-21 |
 | ARC | Architecture and data | [`architecture.md`](architecture.md) | 14 rules, accepted 2026-12-21 |
-| TST | Testing | [`testing.md`](testing.md) | 9 rules, accepted 2026-12-21 |
+| TST | Testing | [`testing.md`](testing.md) | 10 rules, accepted 2026-12-21 |
 | SEC | Security | [`security.md`](security.md) | 10 rules, accepted 2026-12-21 |
 | OPS | Operations | [`operations.md`](operations.md) | 9 rules, accepted 2026-12-21 |
 | LLM | Products that use LLMs | [`llm.md`](llm.md) | 8 rules, accepted 2026-12-21 |
 | DCL | What each company and project declares | [`declarations.md`](declarations.md) | 10 declarations, accepted 2026-12-21 |
 
-The rules of each area were reviewed with the maintainer, one area at a time, before they were accepted. The base holds 87 rules, all in `warn` until each is promoted with its guard.
+The rules of each area were reviewed with the maintainer, one area at a time, before they were accepted. The base holds 88 rules, all in `warn` until each is promoted with its guard.

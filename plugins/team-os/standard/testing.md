@@ -118,3 +118,19 @@ Where tests run, locally or only in a shared gate, is each company's or project'
 - **Debt:** none
 - **Exceptions:** none
 - **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+
+### TO-TST-10 · A test or guard gives the same verdict on every machine
+
+- **Rule:** A test or guard MUST give the same verdict on every machine for the same content and the same declared inputs, such as a base commit or a date. It MUST NOT let the configuration of the person who runs it decide that verdict: user, system or per-clone tool settings (for git: global and per-clone excludes, the default branch, signing, line endings), environment variables it does not declare, the locale or the local time zone. When a tool it calls reads such settings, it MUST neutralize them explicitly.
+- **Why:**
+  - On 2026-12-21, a seeded test showed that this repository's validator passed its check that `.gitignore` covers personal files (REP-07) on the maintainer's laptop for the wrong reason: the maintainer's global git excludes held the line the repository lacked. The check would have failed in CI and on every other machine.
+  - This repository's validator tests neutralize five personal git settings (name, email, signing, line endings and the default branch) and six environment variables that pre-commit and GitHub Actions set (`tests/validator/helpers.mjs`, measured 2026-12-21).
+  - git's documentation separates the patterns every developer needs, in `.gitignore`, from those "specific to one user's workflow", in `info/exclude`, and those one person wants ignored everywhere, in `core.excludesFile` (git-scm.com/docs/gitignore, consulted 2026-12-21). A check of what the repository shares reads only the first.
+  - Bazel: "When given the same input source code and product configuration, a hermetic build system always returns the same output by isolating the build from changes to the host system" (bazel.build/basics/hermeticity, consulted 2026-12-21).
+  - TO-TST-7 covers what changes between runs. This rule covers what changes between machines.
+- **Strength:** MUST · **State:** warn (since 2026-12-21)
+- **Enforced by:** review
+- **Applies to:** every test and guard
+- **Debt:** none
+- **Exceptions:** none
+- **History:** Added 2026-12-21 (lesson of the validator initiative, approved by the maintainer).
