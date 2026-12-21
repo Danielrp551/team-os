@@ -218,7 +218,7 @@ test("AE5: a --base that git cannot resolve exits 2", () => {
 test("No base: the run passes and says PLG-01 was skipped", () => {
   const r = runCli([makeTree(), "--today", TODAY]);
   assert.equal(r.code, 0);
-  assert.match(baseLine(r.stdout), /^base: none \(no base: .*\); PLG-01 skipped$/);
+  assert.match(baseLine(r.stdout), /^base: none \(no base: .*\); PLG-01(, AMD-0\d)* skipped$/);
 });
 
 // ---- pre-commit ----

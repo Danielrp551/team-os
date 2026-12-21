@@ -4,7 +4,7 @@ Code here is in English ([ADR 0009](https://github.com/Danielrp551/team-os/blob/
 
 ## The validator
 
-`validate.mjs` checks the standard, the links of a repository's documents, and the plugins a marketplace lists: their version and their skills' frontmatter. Later phases add amendments, an instance and an adopted repository ([the initiative](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/STATUS.md)).
+`validate.mjs` checks the standard, the links of a repository's documents, the plugins a marketplace lists (their version and their skills' frontmatter), and, against a base, that every change to a rule carries its record. Later phases add an instance and an adopted repository ([the initiative](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/STATUS.md)).
 
 ```
 node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs [<path>] [--base <ref>] [--format text|json] [--write-index] [--today YYYY-MM-DD]

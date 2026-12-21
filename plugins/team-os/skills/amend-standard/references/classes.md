@@ -13,7 +13,7 @@ The formats named here are defined in `${CLAUDE_PLUGIN_ROOT}/standard/rule-forma
 | **Re-freeze debt** | New violations are accepted into the debt file | Why they are accepted | The owner, because it loosens | **Debt** shows the new count and date. History: "Re-frozen YYYY-MM-DD, approved by <who>: <why>." |
 | **Exception** | One place is exempt | Its reason, the decision, and an end date or `never` | The owner | The marker in the code, and the entry under **Exceptions** |
 | **Variant** | A lower level changes a higher rule | Its reason | Free if stricter. The owner if looser | A rule at the lower level, with its own id and **Varies:** naming the higher id |
-| **Retire** | The rule stops applying | Why | The owner | A tombstone: "Retired YYYY-MM-DD (<decision>). <why>. Replaced by <id>, if any." |
+| **Retire** | The rule stops applying | Why | The owner | A tombstone: "Retired YYYY-MM-DD (<decision>), approved by <who>. <why>. Replaced by <id>, if any." |
 | **Redact** | Data that must not be public is removed, and the meaning stays | What must not be public | The owner | A note at the end of the record ([ADR 0025](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md)) |
 
 ## When the class is not obvious

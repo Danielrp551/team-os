@@ -97,7 +97,10 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | AMD-01 | A changed rule block with no new history line | AE16 | contract (ADR 0027) |
 | AMD-02 | A rule block removed with no tombstone | AE17 | contract |
 | AMD-03 | A tombstoned id back as a rule | AE18 | contract |
-| AMD-04 | A binding history line with no `approved by` | AE19 | contract (ADR 0027) |
+| AMD-04 | A new `Amended`, `Promoted`, `Re-frozen` or `Redacted` entry, or a new tombstone, with no `approved by` | AE19 | contract (ADR 0027) |
+| AMD-05 | A new rule with no `Added` entry | AE33 | contract (ADR 0027) |
+| AMD-06 | A change a machine can classify, without the entry its class needs | AE34 | contract (ADR 0027) |
+| AMD-07 | An old History entry removed or rewritten, without an approved `Redacted` entry | AE34 | contract (ADR 0027) |
 | INS-00 | An instance with no declarations file | AE4 | contract |
 | INS-01 | A declaration section missing | AE20 | the TO-DCL rule of that section |
 | INS-02 | A declaration still holding a placeholder | AE20 | the TO-DCL rule of that section |

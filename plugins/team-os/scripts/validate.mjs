@@ -12,11 +12,12 @@ import { normalize } from "../lib/markdown.mjs";
 import { parseArea, toRule, buildIndex, serializeIndex, compareIds } from "../lib/rules.mjs";
 import { checks as standardChecks } from "./checks/standard.mjs";
 import { checks as pluginChecks, readSkill } from "./checks/plugin.mjs";
+import { checks as amendmentChecks } from "./checks/amendments.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_DIR = path.resolve(SCRIPT_DIR, "..");
 
-export const ALL_CHECKS = [...standardChecks, ...pluginChecks];
+export const ALL_CHECKS = [...standardChecks, ...pluginChecks, ...amendmentChecks];
 
 export class UsageError extends Error {}
 
@@ -102,6 +103,9 @@ function resolveBase(root, opts, env) {
       show(file) {
         const r = gitRun(root, ["show", `${sha}:${file}`]);
         return r.ok ? normalize(r.stdout) : null;
+      },
+      list(dir) {
+        return zList(git(root, ["ls-tree", "-r", "-z", "--name-only", sha, "--", dir]));
       },
     },
     note: null,
@@ -269,6 +273,19 @@ function buildContext(root, opts, env) {
     return { dir, areas, index, level: index.level, prefix: index.prefix };
   });
 
+  const baseStandards = new Map();
+  if (base) {
+    for (const s of standards) {
+      const areas = [];
+      for (const f of base.list(s.dir)) {
+        if (!f.endsWith(".md") || f.slice(s.dir.length + 1).includes("/")) continue;
+        const area = parseArea(base.show(f) || "");
+        if (area.isArea) areas.push({ file: f, area });
+      }
+      baseStandards.set(s.dir, { dir: s.dir, areas });
+    }
+  }
+
   const coreRules = new Map();
   const core = standards.find((s) => s.level === "core");
   if (core) {
@@ -302,6 +319,7 @@ function buildContext(root, opts, env) {
     plugins,
     base,
     baseNote: note,
+    baseStandards,
     today: opts.today || today(),
   };
 }

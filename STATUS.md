@@ -116,6 +116,7 @@
   - **The validator's second phase, the plugin, is built:**
     - a plugin that changes without a higher version fails pre-commit and CI;
     - each skill's frontmatter is checked against the open standard and our limits.
+  - **The validator's third phase, amendments, is built:** a rule that changes without its History entry fails pre-commit and CI, as ADR 0027 asks. So does a removed rule, a revived id, an owner's entry without its approver, and History rewritten.
 
 ## Next
 

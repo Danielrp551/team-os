@@ -227,3 +227,55 @@ export function buildIndex(areas) {
 export function serializeIndex(index) {
   return JSON.stringify(index, null, 2) + "\n";
 }
+
+export const HISTORY_VERBS = ["Added", "Edited", "Tightened", "Amended", "Promoted", "Re-frozen", "Retired", "Redacted"];
+const ENTRY_START = new RegExp(`(^|[.;]\\s+|\\n\\s*(?:-\\s+)?)(${HISTORY_VERBS.join("|")})\\s+(\\d{4}-\\d{2}-\\d{2})`, "g");
+
+/**
+ * Splits a History value into entries: { verb, date, text }.
+ * An entry starts at a verb and a date, at the start of the value or after ". ", "; " or a
+ * line break, outside quoted text. `text` has its whitespace collapsed.
+ */
+export function historyEntries(value) {
+  const blanked = value
+    .replace(/"[^"]*"/g, (s) => s.replace(/[^\n]/g, " "))
+    .replace(/«[^»]*»/g, (s) => s.replace(/[^\n]/g, " "));
+  const starts = [];
+  for (const m of blanked.matchAll(ENTRY_START)) starts.push({ at: m.index + m[1].length, verb: m[2], date: m[3] });
+  return starts.map((s, i) => ({
+    verb: s.verb,
+    date: s.date,
+    text: value.slice(s.at, i + 1 < starts.length ? starts[i + 1].at : value.length).replace(/\s+/g, " ").trim(),
+  }));
+}
+
+/** Whether an entry or a Retired line names who approved it. */
+export function hasApprover(text) {
+  return /approved by\s+(?![<{])[^\s.,;)]*\p{L}/iu.test(text);
+}
+
+/**
+ * A block's text for comparison: trailing whitespace removed, trailing blank lines dropped,
+ * and the Exceptions and Debt fields left out, since they change through their own records.
+ */
+export function comparableText(block) {
+  const out = [];
+  let skipping = false;
+  for (const raw of block.text.split("\n")) {
+    const line = raw.replace(/\s+$/, "");
+    const field = line.match(/^- \*\*([^*:]+):\*\*/);
+    if (field) skipping = field[1].trim() === "Exceptions" || field[1].trim() === "Debt";
+    else if (/^#{1,6}\s/.test(line)) skipping = false;
+    if (!skipping) out.push(line);
+  }
+  while (out.length && out[out.length - 1] === "") out.pop();
+  return out.join("\n");
+}
+
+/** The count in a Debt field: 0 for "none", a number for "<count> on YYYY-MM-DD", or null. */
+export function debtCount(value) {
+  if (!value) return null;
+  if (/^none\b/i.test(value.trim())) return 0;
+  const m = value.trim().match(/^(\d+)\b/);
+  return m ? Number(m[1]) : null;
+}

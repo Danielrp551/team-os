@@ -43,7 +43,7 @@ In lowercase, those words carry no normative weight.
 
   ```markdown
   ### TO-OPS-4 · Retired
-  - **Retired:** YYYY-MM-DD (<decision>). <why>. Replaced by <ID>, if any.
+  - **Retired:** YYYY-MM-DD (<decision>), approved by <who>. <why>. Replaced by <ID>, if any.
   ```
 
 ## Strength and state
@@ -148,11 +148,11 @@ The validator is `scripts/validate.mjs` in the plugin: `node ${CLAUDE_PLUGIN_ROO
 - that every rule names one of the four kinds of enforcer, and that a `block` rule has a date and a guard or a hook;
 - tombstones, variants, and prefixes that collide between levels;
 - that `index.json` matches the rule blocks;
-- links and anchors.
+- links and anchors;
+- against a base (`--base`, pre-commit or CI): that no rule or tombstone disappears, no retired id comes back, every change carries a new dated History entry, History only grows, and the entries the owner approves name who approved. A promotion, a demotion, a MUST that becomes a SHOULD and a debt that grows each need their own entry.
 
 It also lists the MUST rules enforced by `review` or `to build`, as the queue of guards to build.
 
 **Still to build:**
-- that no id is reused, and that every change carries its history line;
 - that exceptions match in both directions, and none has expired;
 - that debt files only shrink.

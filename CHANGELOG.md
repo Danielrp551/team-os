@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.24 (2026-12-21)**
+
+- The validator's third phase, amendments (ADR 0027). Against a base, each standard folder is compared rule by rule:
+  - a changed rule needs a new dated History entry, and History only grows, except through an approved `Redacted` entry;
+  - a rule or a tombstone never disappears, and a retired id never comes back;
+  - `Amended`, `Promoted`, `Re-frozen` and `Redacted` entries, and new tombstones, name who approved;
+  - a new rule has an `Added` entry;
+  - a promotion, a demotion, a MUST that becomes a SHOULD and a debt that grows need their own entry.
+- A tombstone's `Retired` line now names who approved, in `rule-format.md` and in `amend-standard`'s classes.
+
 **0.0.23 (2026-12-21)**
 
 - The validator's second phase, the plugin:

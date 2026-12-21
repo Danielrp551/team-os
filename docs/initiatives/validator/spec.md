@@ -83,10 +83,12 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE16 | A rule block whose text differs from the base, beyond whitespace at line ends | Its **History** has no new dated line | It reports it, and the run fails whatever the rule's state (ADR 0027) | |
-| AE17 | A rule block present at the base | It is gone, with no tombstone in its place | It reports it | |
-| AE18 | An id that is a tombstone at the base | It comes back as a rule | It reports it, because an id is never reused | |
-| AE19 | A new history line that starts with `Amended`, `Promoted`, `Re-frozen` or `Retired` | It does not contain `approved by <who>` | It reports it | |
+| AE16 | A rule block whose text differs from the base, beyond whitespace at line ends | Its **History** has no new dated line | It reports it, and the run fails whatever the rule's state (ADR 0027) | `amendments.test.mjs`: the AMD-01 cases |
+| AE17 | A rule block present at the base | It is gone, with no tombstone in its place | It reports it | `amendments.test.mjs`: the AMD-02 cases |
+| AE18 | An id that is a tombstone at the base | It comes back as a rule | It reports it, because an id is never reused | `amendments.test.mjs`: AMD-03 |
+| AE19 | A new History entry `Amended`, `Promoted`, `Re-frozen` or `Redacted`, or a new tombstone | It does not contain `approved by <who>` (for a tombstone, in its `Retired` line) | It reports it | `amendments.test.mjs`: the AMD-04 cases |
+| AE33 | A rule that is new against the base | Its History has no `Added YYYY-MM-DD` entry | It reports it | `amendments.test.mjs`: AMD-05 |
+| AE34 | A change a machine can classify: `warn` to `block`, `block` to `warn`, MUST to SHOULD, a higher debt count; or an old History entry removed or rewritten | The new entry its class needs is missing (`Promoted`, `Amended`, `Re-frozen`, or an approved `Redacted`) | It reports it | `amendments.test.mjs`: AMD-06 and AMD-07 |
 
 **F4. A company instance**
 
@@ -148,3 +150,4 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 |---|---|---|
 | 2026-12-21 | The validator checks the standard's format, builds `index.json`, and checks links and anchors | F1 |
 | 2026-12-21 | It compares with a base, requires a higher version for a changed plugin, and checks skills' frontmatter. The empty plugin scan is a marketplace with no local plugin, not a plugin with no skills | F2 |
+| 2026-12-21 | Against a base, every change to a rule carries its record: new entries, append-only History, approvers, no removed or revived ids, and the four class changes a machine can see | F3 |
