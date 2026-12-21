@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.6 (2026-12-21)**
+
+- An access ladder in the working method: search, read raw, fetch, browser, ask the person. It comes with rules for researching through Claude in Chrome, and every research finding now records how it was read.
+- ADR 0019.
+
 **0.0.5 (2026-12-21)**
 
 - The fourth methodology, `run-analysis`. It covers three kinds of question (why, results, and baseline with forecast) and three sizes (a quick answer, an analysis, a study). It frames the decision, writes a day-one answer and a driver tree, checks the data, tests rival explanations, synthesizes a pyramid with confidence, and communicates answer first. Its references cover framing and the tree, data checks, the pyramid and communication, and model and pilot results.

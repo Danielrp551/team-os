@@ -15,7 +15,7 @@ Acceptance criterion: <what will be true, and how it is checked>
 <trigger → links → symptom, with file:line and the evidence for each link>
 
 ## Research
-<one finding per line: what, source, date consulted → adopt | adapt (what changes) | discard (why)>
+<one finding per line: what, source, date consulted, read via (raw | fetched summary | browser | secondary) → adopt | adapt (what changes) | discard (why)>
 or: No research: <reason, for example "local cause, single fix">
 
 ## Fix

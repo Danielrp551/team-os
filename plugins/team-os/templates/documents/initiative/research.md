@@ -8,9 +8,9 @@ Level {{2 / 3}}, following the working method. Each finding carries its source a
 
 ## Findings
 
-| # | Finding | Source | Consulted | Decision | Why |
-|---|---|---|---|---|---|
-| 1 | {{what was found}} | {{link or reference}} | {{YYYY-MM-DD}} | {{adopt / adapt / discard}} | {{why, and for adapt what changes in our case}} |
+| # | Finding | Source | Consulted | Read via | Decision | Why |
+|---|---|---|---|---|---|---|
+| 1 | {{what was found}} | {{link or reference}} | {{YYYY-MM-DD}} | {{raw / fetched summary / browser / secondary source}} | {{adopt / adapt / discard}} | {{why, and for adapt what changes in our case}} |
 
 ## Answers
 

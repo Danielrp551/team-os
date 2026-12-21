@@ -22,3 +22,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0016](0016-build-systems-with-sized-ceremony-and-a-living-spec.md) | Build systems with sized ceremony, a living spec and vertical phases | 2026-12-21 |
 | [0017](0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) | Reuse the built-in code review, and add conformance, risk lenses and validation | 2026-12-21 |
 | [0018](0018-analyze-with-problem-solving-data-checks-and-a-pyramid.md) | Analyze with structured problem solving, data checks, judgment and a pyramid | 2026-12-21 |
+| [0019](0019-climb-an-access-ladder-and-use-the-browser-for-research.md) | Climb an access ladder, and use the browser for research | 2026-12-21 |

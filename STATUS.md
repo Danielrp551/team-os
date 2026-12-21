@@ -29,6 +29,7 @@
     - Templates: [`templates/documents/analysis/`](plugins/team-os/templates/documents/analysis/).
     - `review-code` gains an analysis lens in mode D.
     - Prior art: [`docs/research/2026-12-21-analysis-prior-art.md`](docs/research/2026-12-21-analysis-prior-art.md).
+  - The working method gains an **access ladder** for research: search, read raw, fetch, browser, ask the person. Its key rule is that no decisive claim rests on a secondary summary when the browser can reach the primary source ([ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md)).
 
 ## Next
 
@@ -54,6 +55,7 @@
 | `when_to_use` is a Claude Code field, outside the Agent Skills standard. Check how Codex and OpenCode handle it | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 | Whether the local `/code-review` honors the `REVIEW.md` exclusions and nit cap on an unprotected default branch. The managed service does not; the local documentation says nothing | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 | What a normal review costs in plan usage. Measure it on the first real reviews | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
+| Each person's setup in "adopt in a repository" must include installing Claude in Chrome, and choosing between keeping it on by default and turning it on per session | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 
 ## Risks
 
