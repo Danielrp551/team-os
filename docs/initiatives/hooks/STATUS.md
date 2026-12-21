@@ -14,10 +14,10 @@
   - TO-TST-8, TO-WRK-1 and TO-WRK-5: warnings for a masked exit status, an edit outside the session's own copy, and finishing without evidence.
 - **Who it is for.** Every person of an adopting company who works with Claude Code, including those who never write code, and the maintainer of the core.
 - **The success criterion** (written before measuring):
-  1. **Every guard above exists in the mod**, and in a real Claude Code session it acts on both shell tools, Bash and PowerShell: each seeded command is refused, asked or warned under its rule id.
+  1. **Every guard in scope exists in the mod** (the three warnings only if the appetite allows, D-1), and in a real Claude Code session it acts on both shell tools, Bash and PowerShell: each seeded command is refused, asked or warned under its rule id.
   2. **No safe command is refused.** Replaying the shell commands of this repository's own sessions through the guards refuses none that is safe; every refusal names a real violation. The corpus stays outside the repository; an invented corpus goes into the tests.
   3. **A guard that breaks refuses.** In a real session, a guard that throws refuses the call.
-  4. **The guards act only where the team-os block is**, except the credential guard, proven in a session outside an adopted repository.
+  4. **The guards act only where the team-os block is**, except what the maintainer decides for other folders (open question 2 of the spec), proven in a session outside an adopted repository.
   5. **They cost nothing noticeable:** each guard decides in under 10 ms per command, on average, over the replay corpus.
   6. **Each rule whose guard is now a hook** changes its `Enforced by` from "to build" to the hook, through `amend-standard`.
 - **Out of scope.**
@@ -27,8 +27,8 @@
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1).
-- **Where it is.** Research done ([`research.md`](research.md)). Next, the spec.
-- **What comes next.** The spec: what each guard refuses, asks and allows, with the git table of the research as its test set. Then the design decisions, one at a time.
+- **Where it is.** The [spec](spec.md) is reviewed by a fresh reader, and the [design](design.md) is a draft. Four decisions wait for the maintainer, one at a time (human checkpoint 2).
+- **What comes next.** D-2 (a command a guard cannot read), D-3 (outside adopted repositories), D-4 (where the standard guard acts) and D-6 (how a person sees the guards are on). Then the phases.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -99,6 +99,7 @@ Detailed after the design.
 | Id | Decision | Approved | Where |
 |---|---|---|---|
 | D-1 | **The frame, size 2, and an appetite of at most 8 hours of work.** The guards that refuse or ask come first; the three warnings only if the time allows. Hours are counted in §6, because a "working session" cannot be checked: the validator had an appetite of two sessions and fit in one stretch of about 4 hours (commits `3d8b9f5` at 08:33 to `cd1f7a6` at 12:37). | «okey entienmd, proced apruebo» (the maintainer, 2026-12-21) | this file |
+| D-5 | **Engineering choices, reported.** Our own reader for the subset of each shell the guards need, with "unreadable" instead of guessing; no vendored parser. One `tool.check` hook with its own `.catch`. Company facts (shared branches, production patterns) copied into `.team-os/adoption.json`, as the prefix and the deny rules already are. Reasons in English (ADR 0009). `git add -u` without a path is refused, because TO-GIT-2 requires an explicit path. Skipping hooks is asked, because TO-GIT-5 allows it when the person asks | resolved by engineering, reported to the maintainer | [design.md](design.md) |
 
 ## §5. Log
 
@@ -109,6 +110,7 @@ Detailed after the design.
 | 2026-12-21 | Frame approved (D-1). Sitting 1 starts. |
 | 2026-12-21 | Diagnosis measured (§1) and what exists mapped (§2), with six research questions. |
 | 2026-12-21 | Research written: the mods API tried on 2.1.354, the git spellings run on 2.45.1, and the two most adopted guards read. A guard fails closed only with its own `.catch`; a hook's ask always goes to a person; a mod that does not load guards nothing. |
+| 2026-12-21 | Spec written, and reviewed by a fresh reader (`review-code`, mode D): 25 findings. The author settled 21 from the documents and the rules; four go to the maintainer as D-2, D-3, D-4 and D-6. Criteria 1 and 4 of §0 reworded to match D-1 and the open questions. Design drafted. |
 
 ## §6. Time spent
 
