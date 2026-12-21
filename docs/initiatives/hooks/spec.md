@@ -109,14 +109,17 @@ The spellings the git guards must catch, and the look-alikes they must leave alo
 | AE15 | The same | The pattern's words appear only as data, as in `echo` or a commit message | Passes | |
 | AE16 | A company's declared patterns | The validator runs on its instance | It fails when a pattern lacks its "must match" or "must not match" example, or when an example gives the wrong answer | |
 
-**The standard (ADR 0027)** [open question 3 decides where]
+**The standard (ADR 0027; D-4, [ADR 0031](../../decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md))**
+
+The standard's header is the line that names a file's level, prefix and owner, such as `Level: core · Prefix: TO · Owner: …`, within its first five lines.
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE17 | An adopted repository | Edit, Write or NotebookEdit targets a file of its standard: under the path its team-os block declares, or a file whose first lines are the header of a standard area or declarations file, or a new file whose content starts with that header | **Asked**, saying that approving there leaves no record, and pointing to `amend-standard` | |
+| AE17 | Any folder | Edit, Write or NotebookEdit targets a file that carries the standard's header, or a new file whose content carries it | **Asked**, saying that approving there leaves no record, and pointing to `amend-standard` | |
+| AE36 | An adopted repository | The target is under the project standard's path that its team-os block declares | **Asked**, as AE17 | |
 | AE18 | The same | The target is the team-os block of `AGENTS.md`, or `.team-os/adoption.json`, the inputs the guards read | **Asked**, as AE17 | |
-| AE19 | The same | A shell command names such a file and is not a known reader. A known reader is `cat`, `head`, `tail`, `less`, `wc`, `diff`, `grep`, `rg`, `sed -n`, `git diff`, `git log`, `git show`, `git blame`, `git status`, `Get-Content` or `Select-String`. A path inside an interpreter's inline code (`node -e`, `python -c`) counts as named | **Asked**, as AE17 | |
-| AE20 | The same | Every command that names such a file is a known reader | Passes | |
+| AE19 | Any folder | A shell command names a file of AE17, AE18 or AE36 and is not a known reader. A known reader is `cat`, `head`, `tail`, `less`, `wc`, `diff`, `grep`, `rg`, `sed -n`, `git diff`, `git log`, `git show`, `git blame`, `git status`, `Get-Content` or `Select-String`. A path inside an interpreter's inline code (`node -e`, `python -c`) counts as named | **Asked**, as AE17 | |
+| AE20 | Any folder | Every command that names such a file is a known reader | Passes | |
 
 **Reading commands**
 
@@ -131,7 +134,7 @@ The spellings the git guards must catch, and the look-alikes they must leave alo
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE25 | A repository that is not adopted, or no repository | Any call | Only the credential guard acts (D-3) | |
+| AE25 | A repository that is not adopted, or no repository | Any call | Only the credential guard and the standard guard act (D-3, D-4) | |
 | AE26 | A session whose folder is not adopted | A command acts on an adopted repository through `cd` or `git -C` | The guards act on that command | |
 | AE27 | A session whose folder is adopted | A command acts on a repository that is not adopted, such as a test repository it creates | The guards of adopted repositories do not act on it | |
 
@@ -144,7 +147,7 @@ A credential file is `.env`, `.env.<anything>` except the look-alikes, `*.pem`, 
 | AE32 | Any folder | A shell command shows a credential file: `cat`, `type`, `head`, `tail`, `less`, `more` or `Get-Content` with it as an argument | **Refused**, naming TO-SEC-1 | |
 | AE33 | Any folder | `git add` names a credential file, or `git add -f` forces one | **Refused**, naming TO-SEC-1 | |
 | AE34 | Any folder | A look-alike, a credential file named only as data (a `grep` pattern, a commit message), `source .env`, or `--env-file .env` | Passes | |
-| AE35 | A folder that is not adopted | The credential guard fails | The call passes. Inside an adopted repository, AE28 refuses | |
+| AE35 | A folder that is not adopted | The credential guard or the standard guard fails | The call passes. Inside an adopted repository, AE28 refuses | |
 
 **When something fails**
 
@@ -188,7 +191,7 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 
 1. ~~A command a guard cannot read (AE24): ask, or pass?~~ Settled: ask (D-2).
 2. ~~Outside adopted repositories: what acts, and does a failure refuse there too?~~ Settled: only a narrow credential guard, which lets a call pass when it fails there (D-3, ADR 0030).
-3. **The standard guard: only in adopted repositories, or wherever a standard file is?** ADR 0027 says "at any level"; ADR 0026 says hooks act only where the block is. The core's and an instance's standard live in repositories without the block. The maintainer decides at design.
+3. ~~The standard guard: only in adopted repositories, or wherever a standard file is?~~ Settled: wherever a file carries the standard's header (D-4, ADR 0031).
 
 ## Changes
 

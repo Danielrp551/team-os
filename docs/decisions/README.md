@@ -33,4 +33,5 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0027](0027-amend-the-standard-through-one-classified-recorded-flow.md) | Amend the standard through one classified, recorded flow | 2026-12-21 |
 | [0028](0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md) | Write the hooks as a mod and the validator in Node, with one shared reader | 2026-12-21 |
 | [0029](0029-record-an-exception-to-a-higher-levels-rule-in-its-marker-and-decision.md) | Record an exception to a higher level's rule in its marker and the decision it names | 2026-12-21 |
-| [0030](0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md) | Outside adopted repositories, guard only credentials, and let a failure pass | 2026-12-21 |
+| [0030](0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md) | Outside adopted repositories, guard only credentials, and let a failure pass (superseded by 0031) | 2026-12-21 |
+| [0031](0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md) | Outside adopted repositories, guard credentials and the standard, and let a failure pass | 2026-12-21 |

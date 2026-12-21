@@ -1,6 +1,6 @@
 # 0030. Outside adopted repositories, guard only credentials, and let a failure pass
 
-- **Status:** accepted
+- **Status:** superseded by [0031](0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md)
 - **Date:** 2026-12-21
 - **Decider:** the maintainer
 - **Supersedes:** none. It narrows [ADR 0028](0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md), which says every guard refuses the call when it fails, for folders that are not adopted.

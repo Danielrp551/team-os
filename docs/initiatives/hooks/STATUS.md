@@ -17,7 +17,7 @@
   1. **Every guard in scope exists in the mod** (the three warnings only if the appetite allows, D-1), and in a real Claude Code session it acts on both shell tools, Bash and PowerShell: each seeded command is refused, asked or warned under its rule id.
   2. **No safe command is refused.** Replaying the shell commands of this repository's own sessions through the guards refuses none that is safe; every refusal names a real violation. The corpus stays outside the repository; an invented corpus goes into the tests.
   3. **A guard that breaks refuses.** In a real session, a guard that throws refuses the call.
-  4. **The guards act only where the team-os block is**, except the credential guard (D-3), proven in a session outside an adopted repository.
+  4. **The guards act only where the team-os block is**, except the credential guard and the standard guard (D-3, D-4), proven in a session outside an adopted repository.
   5. **They cost nothing noticeable:** each guard decides in under 10 ms per command, on average, over the replay corpus.
   6. **Each rule whose guard is now a hook** changes its `Enforced by` from "to build" to the hook, through `amend-standard`.
 - **Out of scope.**
@@ -26,9 +26,9 @@
   - Promoting any rule to `block`, which is its own amendment.
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
-- **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The engineering choices of the design (D-5).
-- **Where it is.** The [spec](spec.md) is reviewed by a fresh reader, and the [design](design.md) is a draft. Two decisions wait for the maintainer, one at a time (human checkpoint 2).
-- **What comes next.** D-4 (where the standard guard acts) and D-6 (how a person sees the guards are on). Then the phases.
+- **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). The engineering choices of the design (D-5).
+- **Where it is.** The [spec](spec.md) is reviewed by a fresh reader, and the [design](design.md) is a draft. One decision waits for the maintainer (human checkpoint 2).
+- **What comes next.** D-6 (how a person sees the guards are on). Then the phases.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -101,6 +101,7 @@ Detailed after the design.
 | D-1 | **The frame, size 2, and an appetite of at most 8 hours of work.** The guards that refuse or ask come first; the three warnings only if the time allows. Hours are counted in §6, because a "working session" cannot be checked: the validator had an appetite of two sessions and fit in one stretch of about 4 hours (commits `3d8b9f5` at 08:33 to `cd1f7a6` at 12:37). | «okey entienmd, proced apruebo» (the maintainer, 2026-12-21) | this file |
 | D-2 | **A command a guard cannot read asks the person** (AE24), saying why. Passing was discarded: the guard would be blind exactly where an agent writes something unusual, such as `git add $FILES`. Refusing was discarded: it stops legitimate commands and breeds the noise that gets guards turned off. The replay keeps unreadable commands under 2% | «vamos con al A» (the maintainer, 2026-12-21) | [spec.md](spec.md) AE24 |
 | D-3 | **Outside adopted repositories, only a narrow credential guard acts, and a failure there lets the call pass** (AE25, AE32 to AE35). It reads arguments, not text, and lets look-alikes pass. Nothing at all was discarded: it breaks ADR 0012 and ADR 0026. Refusing on failure everywhere was discarded: one bug would stop every shell command on the machine | «okey apruebo,procede» (the maintainer, 2026-12-21) | [ADR 0030](../../decisions/0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md) |
+| D-4 | **The standard guard asks wherever a file carries the standard's header**, in any folder, and lets a call pass when it fails outside adopted repositories (AE17 to AE20, AE36). Asking only in adopted repositories was discarded: the company's and the core's standards would rest on a CI check that runs after the edit and does not stop a merge | «vamos por la opcion B» (the maintainer, 2026-12-21) | [ADR 0031](../../decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md), which supersedes ADR 0030 |
 | D-5 | **Engineering choices, reported.** Our own reader for the subset of each shell the guards need, with "unreadable" instead of guessing; no vendored parser. One `tool.check` hook with its own `.catch`. Company facts (shared branches, production patterns) copied into `.team-os/adoption.json`, as the prefix and the deny rules already are. Reasons in English (ADR 0009). `git add -u` without a path is refused, because TO-GIT-2 requires an explicit path. Skipping hooks is asked, because TO-GIT-5 allows it when the person asks | resolved by engineering, reported to the maintainer | [design.md](design.md) |
 
 ## §5. Log

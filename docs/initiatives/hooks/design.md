@@ -72,7 +72,7 @@ TO-DCL-6 already asks a company to declare "the production command patterns that
 ## Patterns used, and why
 
 - **Ports and adapters.** The pure reader decides; the mod only reads the context and answers. So `node --test` covers every decision without Claude Code, and `claude plugin test` covers only the adapter.
-- **Fail closed where the standard applies.** Every registration has its own `.catch`. In an adopted repository it refuses. Outside one, where only the credential guard acts, it lets the call pass ([ADR 0030](../../decisions/0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md)). When the failure happens before the guard knows whether the repository is adopted, it refuses. In the research, a neighbor's `.catch` once answered for a hook without one. We do not rely on that.
+- **Fail closed where the standard applies.** Every registration has its own `.catch`. In an adopted repository it refuses. Outside one, where only the credential and standard guards act, it lets the call pass ([ADR 0031](../../decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md)). When the failure happens before the guard knows whether the repository is adopted, it refuses. In the research, a neighbor's `.catch` once answered for a hook without one. We do not rely on that.
 - **Most restrictive wins,** as in Claude Code's own rules and in Codex.
 - **Look-alikes as tests.** The research's "allow" rows are tests as much as its "refuse" rows.
 
