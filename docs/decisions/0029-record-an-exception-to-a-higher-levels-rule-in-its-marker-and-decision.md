@@ -1,6 +1,6 @@
 # 0029. Record an exception to a higher level's rule in its marker and the decision it names
 
-- **Status:** proposed
+- **Status:** accepted («okey apruebo,procede», 2026-12-21)
 - **Date:** 2026-12-21
 - **Decider:** Daniel Rivas Pareja
 
