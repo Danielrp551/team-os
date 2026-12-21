@@ -26,11 +26,11 @@ The evidence in this area comes from public sources only. A company's own securi
 - **Rule:** Each repository's agent settings MUST deny reading the files that hold credentials, such as `Read(./.env)`, `Read(./**/*.env)` and `Read(./secrets/**)`, plus the patterns the company declares.
 - **Why:** Claude Code's documentation: to block its file tools from reading a file or directory, add a `Read` deny rule for its path, such as `Read(./.env)` or `Read(./secrets/**)` (code.claude.com/docs/en/permissions.md, consulted 2026-12-21).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** to build: the validator checks that the project's `.claude/settings.json` holds the deny rules the company declares
+- **Enforced by:** guard: the validator: REP-05 checks that the project's `.claude/settings.json` holds every deny rule its `.team-os/adoption.json` lists
 - **Applies to:** every repository
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-21 (editorial: its guard exists in the validator).
 
 ### TO-SEC-3 · An exposed credential is rotated first
 

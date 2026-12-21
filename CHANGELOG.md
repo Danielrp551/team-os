@@ -4,6 +4,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Changed
+
+**0.0.27 (2026-12-21)**
+
+- Eleven rules now name their guard instead of "to build": TO-DCL-1 to TO-DCL-10 and TO-SEC-2 are enforced by the validator, through editorial amendments made with `amend-standard`, each with its History entry. TO-DCL-8 is guarded in part. The queue of MUST rules waiting for a guard drops from 38 to 27.
+
 ### Added
 
 **0.0.26 (2026-12-21)**

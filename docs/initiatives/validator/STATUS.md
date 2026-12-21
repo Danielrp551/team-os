@@ -28,7 +28,7 @@
   - D-4: every debt file is checked for growth, expiry and count, without running external guards.
   - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
 - **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 runs on `main` since 2026-12-21; roll back by reverting `6a5631a` and `37ea77c`. F1 to F5 run on `main` since 2026-12-21; each phase rolls back by reverting its commits, named in its DONE.md.
-- **What comes next.** The rules that name the validator are amended to name their guards, through `amend-standard`. Then the initiative is closed (human checkpoint 4). Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
+- **What comes next.** Eleven rules are amended on the branch `amend-validator-guards` (success criterion 4); TO-TST-1 and TO-TST-6 stay "to build" with F6. The maintainer confirms the text, then the merge, then the initiative is closed (human checkpoint 4). Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).

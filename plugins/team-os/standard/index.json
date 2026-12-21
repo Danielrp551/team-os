@@ -264,7 +264,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance and every repository"
     },
     {
@@ -275,7 +275,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance and every repository"
     },
     {
@@ -286,7 +286,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance and every repository"
     },
     {
@@ -297,7 +297,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance and every repository"
     },
     {
@@ -308,7 +308,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every repository with code"
     },
     {
@@ -319,7 +319,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance"
     },
     {
@@ -330,7 +330,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance and every repository with code"
     },
     {
@@ -341,7 +341,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance"
     },
     {
@@ -352,7 +352,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance with LLM features"
     },
     {
@@ -363,7 +363,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every company instance and every repository"
     },
     {
@@ -671,7 +671,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "guard",
       "appliesTo": "every repository"
     },
     {
