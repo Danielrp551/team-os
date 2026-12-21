@@ -155,7 +155,7 @@ A credential file is `.env`, `.env.<anything>` except the look-alikes, `*.pem`, 
 |---|---|---|---|---|
 | AE28 | A guard that fails, or does not answer within Claude Code's hook time limit | Any call it guards in an adopted repository | **Refused**, naming the guard, and saying how to turn team-os off for one folder | |
 | AE29 | A team-os build whose guards would not load, or a guard that would let a call through when it fails | CI runs on the core | CI fails | |
-| AE30 | A person in a session | The guards are on, or off | The person can see which [decision D-6] | |
+| AE30 | A person in a session | The guards are on | A status line under the prompt says `team-os: guards on` in an adopted repository, and `team-os: credentials and standard` elsewhere. When the line is missing, the guards are off, and `adopt-repo`'s guide says so (D-6) | |
 
 **The close**
 

@@ -26,9 +26,9 @@
   - Promoting any rule to `block`, which is its own amendment.
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
-- **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). The engineering choices of the design (D-5).
-- **Where it is.** The [spec](spec.md) is reviewed by a fresh reader, and the [design](design.md) is a draft. One decision waits for the maintainer (human checkpoint 2).
-- **What comes next.** D-6 (how a person sees the guards are on). Then the phases.
+- **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
+- **Where it is.** Spec and design approved (human checkpoint 2). Planning F1.
+- **What comes next.** F1, the skeleton: the reader, the staging guard and the mod, loaded in a real session on both shells.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -92,7 +92,14 @@ The corpus is every shell command of this repository's sessions: the main transc
 
 ## §3. Phases
 
-Detailed after the design.
+| Phase | What it delivers | Criteria | State |
+|---|---|---|---|
+| F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE30, for staging | planning |
+| F2 | Commands carried by other commands; skipping hooks; rewriting branches | AE5 to AE13, AE22 | not started |
+| F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | not started |
+| F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36 | not started |
+| F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | not started |
+| F6 | The warnings of TO-TST-8, TO-WRK-1 and TO-WRK-5, if the appetite allows | to be specified | not started |
 
 ## §4. Decisions
 
@@ -102,6 +109,7 @@ Detailed after the design.
 | D-2 | **A command a guard cannot read asks the person** (AE24), saying why. Passing was discarded: the guard would be blind exactly where an agent writes something unusual, such as `git add $FILES`. Refusing was discarded: it stops legitimate commands and breeds the noise that gets guards turned off. The replay keeps unreadable commands under 2% | «vamos con al A» (the maintainer, 2026-12-21) | [spec.md](spec.md) AE24 |
 | D-3 | **Outside adopted repositories, only a narrow credential guard acts, and a failure there lets the call pass** (AE25, AE32 to AE35). It reads arguments, not text, and lets look-alikes pass. Nothing at all was discarded: it breaks ADR 0012 and ADR 0026. Refusing on failure everywhere was discarded: one bug would stop every shell command on the machine | «okey apruebo,procede» (the maintainer, 2026-12-21) | [ADR 0030](../../decisions/0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md) |
 | D-4 | **The standard guard asks wherever a file carries the standard's header**, in any folder, and lets a call pass when it fails outside adopted repositories (AE17 to AE20, AE36). Asking only in adopted repositories was discarded: the company's and the core's standards would rest on a CI check that runs after the edit and does not stop a merge | «vamos por la opcion B» (the maintainer, 2026-12-21) | [ADR 0031](../../decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md), which supersedes ADR 0030 |
+| D-6 | **A status line shows that the guards are on** (AE30): `team-os: guards on` in an adopted repository, `team-os: credentials and standard` elsewhere. A missing line means the guards are off. Nothing visible was discarded: nobody would notice the guards turning off. A `/team-os` command was left for later: more interface for a question few would ask | «vamos con la ocpion B» (the maintainer, 2026-12-21) | [spec.md](spec.md) AE30 |
 | D-5 | **Engineering choices, reported.** Our own reader for the subset of each shell the guards need, with "unreadable" instead of guessing; no vendored parser. One `tool.check` hook with its own `.catch`. Company facts (shared branches, production patterns) copied into `.team-os/adoption.json`, as the prefix and the deny rules already are. Reasons in English (ADR 0009). `git add -u` without a path is refused, because TO-GIT-2 requires an explicit path. Skipping hooks is asked, because TO-GIT-5 allows it when the person asks | resolved by engineering, reported to the maintainer | [design.md](design.md) |
 
 ## §5. Log
@@ -117,10 +125,11 @@ Detailed after the design.
 
 ## §6. Time spent
 
-The appetite is 8 hours of work. A sitting is one continuous stretch of work on this initiative; its start and end are local time (UTC−5).
+The appetite is 8 hours of work. A sitting is one continuous stretch of work on this initiative; its start and end are local time (UTC−5). A sitting ends when the work waits for the maintainer for more than 15 minutes, and that wait is not counted.
 
 | Sitting | Date | Started | Ended | Hours |
 |---|---|---|---|---|
-| 1 | 2026-12-21 | 16:52 | open | |
+| 1 | 2026-12-21 | 16:52 | 17:53 | 1.0 |
+| 2 | 2026-12-21 | 18:44 | open | |
 
-**Spent:** 0 h of 8 h. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 1.0 h of 8 h, counted at the end of each sitting. A warning goes to the maintainer when 2 hours remain.
