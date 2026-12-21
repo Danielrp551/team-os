@@ -10,6 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const REPO = path.resolve(HERE, "..", "..");
 export const VALIDATOR = path.join(REPO, "plugins", "team-os", "scripts", "validate.mjs");
 export const FIXTURE = path.join(HERE, "fixtures", "core");
+export const INSTANCE = path.join(HERE, "fixtures", "instance");
 export const TODAY = "2026-12-21";
 
 /** The environment for a child run: no GitHub Actions variables leak in from CI. */
@@ -47,9 +48,9 @@ export function replace(dir, rel, from, to) {
  * `seed(dir)` plants the mistake. The indexes are regenerated afterwards unless `reindex` is false,
  * so a seeded mistake does not also show up as a stale index.
  */
-export function makeTree({ seed, reindex = true, remote = "https://github.com/acme-org/acme-core.git", git = true } = {}) {
+export function makeTree({ seed, reindex = true, remote = "https://github.com/acme-org/acme-core.git", git = true, from = FIXTURE } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "team-os-validator-"));
-  fs.cpSync(FIXTURE, dir, { recursive: true });
+  fs.cpSync(from, dir, { recursive: true });
   if (git) {
     execFileSync("git", ["init", "-q"], { cwd: dir });
     if (remote) execFileSync("git", ["remote", "add", "origin", remote], { cwd: dir });

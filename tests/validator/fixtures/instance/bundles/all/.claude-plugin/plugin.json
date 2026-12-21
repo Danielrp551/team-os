@@ -1,0 +1,6 @@
+{
+  "name": "acme-all",
+  "version": "0.1.0",
+  "description": "Every Acme tool, invented for the validator's tests.",
+  "dependencies": ["acme"]
+}

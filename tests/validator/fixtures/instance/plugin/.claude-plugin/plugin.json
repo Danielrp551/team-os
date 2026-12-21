@@ -1,0 +1,6 @@
+{
+  "name": "acme",
+  "version": "0.1.0",
+  "description": "Acme's layer on team-os, invented for the validator's tests.",
+  "dependencies": ["team-os"]
+}

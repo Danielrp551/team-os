@@ -33,7 +33,7 @@ Scope: the choices the team-os core leaves to this company. One section per core
 
 ## TO-DCL-6 · Production
 
-- **Incident runbook:** {{path, from templates/instance/incident-runbook.md}}
+- **Incident runbook:** {{path from the instance root, for example plugin/runbook/incident-runbook.md, made from templates/instance/incident-runbook.md}}
 
 The runbook holds the platforms, deploy and rollback, the incident channel, the severity thresholds, who can lead, and the production command patterns that require authorization.
 

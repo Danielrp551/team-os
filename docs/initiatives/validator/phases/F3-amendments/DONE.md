@@ -3,7 +3,7 @@
 ## Where it runs
 
 - **Branch `validator-f3`, since 2026-12-21:** CI green on Linux (Node 22 and 24) and Windows (Node 22), [run 50844576076](https://github.com/Danielrp551/team-os/actions/runs/50844576076). 113 tests on each runner: about 10 seconds on Linux and 83 on Windows.
-- **On `main`:** after the maintainer approves the merge (human checkpoint 3).
+- **On `main`, since 2026-12-21:** merged as a fast-forward to `37ea77c` with the maintainer's approval («okey apruebo,procede»). The push ran the AMD checks against `c6a2644` and passed ([run 50845192024](https://github.com/Danielrp551/team-os/actions/runs/50845192024)).
 - **Roll back:** revert the merge. The validator goes back to F2, and the plugin to 0.0.23.
 
 ## What changed in behavior

@@ -6,6 +6,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.25 (2026-12-21)**
+
+- The validator's fourth phase, a company instance, detected by `core.lock` or by a marketplace that pins the core:
+  - every declaration the core requires has its section, with the template's fields filled and no `{{placeholder}}` left;
+  - `core.lock` agrees with the marketplace's pinned core, with a full 40-character `sha`;
+  - no plugin depends on the core with a version range;
+  - the declared incident runbook exists and is filled.
+- A declarations file is no longer read as an area of rules, so a new instance does not fail the standard's checks.
+- Findings can take the state of the rule they name, so each declaration warns or blocks on its own.
+- The instance template says the runbook path is from the instance root.
+
 **0.0.24 (2026-12-21)**
 
 - The validator's third phase, amendments (ADR 0027). Against a base, each standard folder is compared rule by rule:

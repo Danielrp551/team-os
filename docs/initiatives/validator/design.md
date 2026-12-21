@@ -124,6 +124,8 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | DEBT-02 | A debt entry past its `until` date | AE29 | contract |
 | DEBT-03 | A debt file whose count differs from the rule's **Debt** | AE29 | contract |
 
+The instance checks INS-01, INS-02 and INS-05 take the state of the TO-DCL rule each finding names. A file with no rule block and at least one `## TO-DCL-<n>` section is a declarations file, not an area ([F4 plan](phases/F4-instance/PLAN.md)).
+
 F6 adds its checks when it is planned.
 
 ## Patterns used, and why

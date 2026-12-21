@@ -3,6 +3,7 @@
 // can use it as well as the validator (ADR 0028). The format is standard/rule-format.md.
 
 import { toLines, fenceFlags } from "./markdown.mjs";
+import { looksLikeDeclarations } from "./declarations.mjs";
 
 export const LEVELS = ["core", "company", "project"];
 
@@ -157,8 +158,9 @@ export function parseArea(text) {
     delete b.body;
   }
 
-  const isArea = header !== null || blocks.length > 0;
-  return { isArea, header, hasSentence, blocks };
+  const isDeclarations = blocks.length === 0 && looksLikeDeclarations(text);
+  const isArea = !isDeclarations && (header !== null || blocks.length > 0);
+  return { isArea, isDeclarations, header, hasSentence, blocks };
 }
 
 /** The rule object the checks, the index and the mod use. */

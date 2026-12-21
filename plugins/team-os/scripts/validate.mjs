@@ -13,11 +13,12 @@ import { parseArea, toRule, buildIndex, serializeIndex, compareIds } from "../li
 import { checks as standardChecks } from "./checks/standard.mjs";
 import { checks as pluginChecks, readSkill } from "./checks/plugin.mjs";
 import { checks as amendmentChecks } from "./checks/amendments.mjs";
+import { checks as instanceChecks } from "./checks/instance.mjs";
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PLUGIN_DIR = path.resolve(SCRIPT_DIR, "..");
 
-export const ALL_CHECKS = [...standardChecks, ...pluginChecks, ...amendmentChecks];
+export const ALL_CHECKS = [...standardChecks, ...pluginChecks, ...amendmentChecks, ...instanceChecks];
 
 export class UsageError extends Error {}
 
@@ -264,13 +265,15 @@ function buildContext(root, opts, env) {
 
   const standards = standardDirs.map((dir) => {
     const areas = [];
+    const declarations = [];
     for (const f of files) {
       if (!f.startsWith(dir + "/") || !f.endsWith(".md") || f.slice(dir.length + 1).includes("/")) continue;
       const area = parseArea(text(f));
       if (area.isArea) areas.push({ file: f, area });
+      else if (area.isDeclarations) declarations.push(f);
     }
     const index = buildIndex(areas.map(({ file, area }) => ({ file: file.slice(dir.length + 1), area })));
-    return { dir, areas, index, level: index.level, prefix: index.prefix };
+    return { dir, areas, declarations, index, level: index.level, prefix: index.prefix };
   });
 
   const baseStandards = new Map();
@@ -320,8 +323,25 @@ function buildContext(root, opts, env) {
     base,
     baseNote: note,
     baseStandards,
+    isInstance: fs.existsSync(path.join(root, "core.lock")) || Boolean(marketplace && Array.isArray(marketplace.plugins) && marketplace.plugins.some((p) => p && p.name === "team-os" && typeof p.source === "object")),
+    declarationsTemplate: readIfExists(path.join(PLUGIN_DIR, "templates", "instance", "declarations.md")),
+    isDir: (rel) => {
+      try {
+        return fs.statSync(path.join(root, rel)).isDirectory();
+      } catch {
+        return false;
+      }
+    },
     today: opts.today || today(),
   };
+}
+
+function readIfExists(file) {
+  try {
+    return normalize(fs.readFileSync(file, "utf8"));
+  } catch {
+    return null;
+  }
 }
 
 /** The 1-based line of the first occurrence of a string, or 1. */
@@ -426,14 +446,18 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
 
   const findings = [];
   for (const check of checks) {
-    const severity = severityOf(check, ctx);
-    for (const f of check.run(ctx)) findings.push({ ...f, severity, scope: check.scope });
+    const severity = check.severityFrom === "finding" ? null : severityOf(check, ctx);
+    for (const f of check.run(ctx)) {
+      const own = severity || (ctx.coreRules.get(f.rule) && ctx.coreRules.get(f.rule).state === "block" ? "error" : "warning");
+      findings.push({ ...f, severity: own, scope: check.scope });
+    }
   }
   findings.sort(compareFindings);
 
   const scopes = [];
   for (const s of ctx.standards) scopes.push({ scope: "standard", path: s.dir });
   for (const p of ctx.plugins) if (p.exists) scopes.push({ scope: "plugin", path: p.dir });
+  if (ctx.isInstance) scopes.push({ scope: "instance", path: "." });
   if (ctx.linkFiles.length) scopes.push({ scope: "links", path: null });
 
   const count = (list) => ({
@@ -450,6 +474,12 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
     if (!p.exists) continue;
     const mine = findings.filter((f) => f.scope === "plugin" && f.file.startsWith(p.dir + "/"));
     summaries.push({ scope: "plugin", path: p.dir, version: p.version, skills: p.skills.length, ...count(mine) });
+  }
+  if (ctx.isInstance) {
+    const decl = ctx._instance;
+    const required = decl ? decl.required.length : 0;
+    const present = decl ? decl.required.filter((r) => decl.parsed.sections.some((s) => s.id === r.id)).length : 0;
+    summaries.push({ scope: "instance", required, present, ...count(findings.filter((f) => f.scope === "instance")) });
   }
   if (ctx.linkFiles.length) {
     summaries.push({ scope: "links", files: ctx.linkFiles.length, remote: ctx.remote, ...count(findings.filter((f) => f.scope === "links")) });
@@ -491,6 +521,7 @@ export function run(opts, checks = ALL_CHECKS, env = process.env) {
   for (const f of findings) out.push(`${f.file}:${f.line}: ${f.severity} ${f.check} ${f.message}`);
   for (const s of summaries) {
     if (s.scope === "standard") out.push(`standard ${s.path}: ${s.rules} rules, ${s.errors} errors, ${s.warnings} warnings`);
+    else if (s.scope === "instance") out.push(`instance: ${s.present} of ${s.required} declarations, ${s.errors} errors, ${s.warnings} warnings`);
     else if (s.scope === "plugin") out.push(`plugin ${s.path}: version ${s.version ?? "none"}, ${s.skills} skills, ${s.errors} errors, ${s.warnings} warnings`);
     else out.push(`links: ${s.files} files, ${s.errors} errors, ${s.warnings} warnings${s.remote ? "" : " (absolute GitHub links not checked: no origin remote)"}`);
   }

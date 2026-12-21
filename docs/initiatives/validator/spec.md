@@ -56,7 +56,7 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 | AE1 | A tree with no problems | The validator runs | It exits 0. It prints the scopes found, and one summary line per scope with its count of problems and warnings | `run.test.mjs`: AE1, and the real repository |
 | AE2 | A tree with a problem | The validator runs | It prints `file:line: error <check id> message` (`warning` for a warning), where the message names the rule block concerned, if there is one. It exits 1 | `run.test.mjs`: AE2; every case in `standard.test.mjs` |
 | AE3 | The same run, inside GitHub Actions | The validator runs | The first 10 problems appear as error annotations and the first 10 warnings as warning annotations, on their file and line. The full list goes to the job summary | `run.test.mjs`: both AE3 tests |
-| AE4 | A scope that is detected but holds nothing to check, such as a standard folder with no rule blocks, or a marketplace with no local plugin | The validator runs | It reports a problem, so an empty scan never passes (TO-TST-3) | `standard.test.mjs`: STD-00; `plugin.test.mjs`: PLG-00 |
+| AE4 | A scope that is detected but holds nothing to check, such as a standard folder with no rule blocks, or a marketplace with no local plugin | The validator runs | It reports a problem, so an empty scan never passes (TO-TST-3) | `standard.test.mjs`: STD-00; `plugin.test.mjs`: PLG-00; `instance.test.mjs`: INS-00 |
 | AE5 | An unknown option, an unreadable file, a base that git cannot resolve, or a crash | The validator runs | It exits 2 with the reason, so a broken run is never read as a clean one | `run.test.mjs`: AE5; `plugin.test.mjs`: an unresolvable `--base` and CI base |
 | AE6 | A check that enforces a rule of the standard (for example the `deny` rules of TO-SEC-2) | The rule is in `warn` | Its violations are warnings and the run still passes. In `block`, they fail the run. Checks of team-os's own formats and records always fail the run | `standard.test.mjs`: the two STD-12 cases in warn and in block |
 
@@ -94,9 +94,9 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE20 | `plugin/standard/declarations.md` with a `## TO-DCL-<n>` section missing, or still holding a `{{` placeholder | The validator runs | It reports each one | |
-| AE21 | `core.lock` | Its `sha` differs from the core's `sha` in the marketplace, or the instance plugin depends on the core with a version range | It reports each one | |
-| AE22 | Production systems declared in TO-DCL-6 | `plugin/runbook/incident-runbook.md` is missing or still holds a `{{` placeholder | It reports it | |
+| AE20 | `plugin/standard/declarations.md` with a `## TO-DCL-<n>` section missing, or still holding a `{{` placeholder | The validator runs | It reports each one | `instance.test.mjs`: the declarations, INS-01 and INS-02 cases |
+| AE21 | `core.lock` | Its `sha` differs from the core's `sha` in the marketplace, or the instance plugin depends on the core with a version range | It reports each one | `instance.test.mjs`: the INS-03 and INS-04 cases |
+| AE22 | Production systems declared in TO-DCL-6 | `plugin/runbook/incident-runbook.md` is missing or still holds a `{{` placeholder | It reports it | `instance.test.mjs`: the INS-05 cases |
 
 **F5. An adopted repository**
 
@@ -151,3 +151,4 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 | 2026-12-21 | The validator checks the standard's format, builds `index.json`, and checks links and anchors | F1 |
 | 2026-12-21 | It compares with a base, requires a higher version for a changed plugin, and checks skills' frontmatter. The empty plugin scan is a marketplace with no local plugin, not a plugin with no skills | F2 |
 | 2026-12-21 | Against a base, every change to a rule carries its record: new entries, append-only History, approvers, no removed or revived ids, and the four class changes a machine can see | F3 |
+| 2026-12-21 | A company instance: declarations, `core.lock`, dependencies on the core, and the runbook. A declarations file is not an area, and a finding can take the state of the rule it names | F4 |

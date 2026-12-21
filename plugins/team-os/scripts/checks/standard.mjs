@@ -25,7 +25,7 @@ const STD00 = {
   severityFrom: "contract",
   run(ctx) {
     return ctx.standards
-      .filter((s) => s.areas.length === 0)
+      .filter((s) => s.areas.length === 0 && s.declarations.length === 0)
       .map((s) => finding("STD-00", s.dir, 1, `the standard folder ${s.dir} holds no area file, so nothing was checked`));
   },
 };

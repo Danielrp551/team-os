@@ -27,8 +27,8 @@
   - D-3: a finding takes the state of the rule it enforces; a finding on a team-os contract always fails.
   - D-4: every debt file is checked for growth, expiry and count, without running external guards.
   - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
-- **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 is built and verified, with CI green on the branch `validator-f3`. It waits for the maintainer's approval to merge (human checkpoint 3).
-- **What comes next.** CI on the branch, then the maintainer's approval to merge F3; then F4, a company instance.
+- **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 runs on `main` since 2026-12-21; roll back by reverting `6a5631a` and `37ea77c`. F4 is built and verified locally, on the branch `validator-f4`.
+- **What comes next.** CI on the branch, then the maintainer's approval to merge F4; then F5, an adopted repository.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).
@@ -87,8 +87,8 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 |---|---|---|---|
 | F1 | The standard: the reader, the runner, the STD checks, `index.json`, and this repository's CI and pre-commit | CI says "87 rules, 0 errors" on Linux and Windows, and a seeded mistake turns it red under its check id | on `main` since 2026-12-21 ([DONE](phases/F1-standard/DONE.md)) |
 | F2 | The plugin: version bump and skill checks | A change to a skill without a version bump turns CI red | on `main` since 2026-12-21 ([DONE](phases/F2-plugin/DONE.md)) |
-| F3 | Amendments: history lines, removed rules, reused ids, approvers | A changed rule without a history line turns CI red | built; waiting for the merge ([DONE](phases/F3-amendments/DONE.md)) |
-| F4 | A company instance: declarations, `core.lock`, the runbook | The checks pass on a clean "Acme" instance and catch each seeded mistake | planned |
+| F3 | Amendments: history lines, removed rules, reused ids, approvers | A changed rule without a history line turns CI red | on `main` since 2026-12-21 ([DONE](phases/F3-amendments/DONE.md)) |
+| F4 | A company instance: declarations, `core.lock`, the runbook | The checks pass on a clean "Acme" instance and catch each seeded mistake | built; waiting for the merge ([DONE](phases/F4-instance/DONE.md)) |
 | F5 | An adopted repository: the block, the files, exceptions, debt, and the pre-commit hook and reusable workflow | The checks run in an "Acme" repository through both entry points | planned |
 | F6 | Work artifacts, if the appetite allows | Detailed when planned | not started |
 
@@ -117,3 +117,6 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 | 2026-12-21 | The first F2 test run failed 2 cases: a test that wrote a folder differing only in case, which Windows merges with the existing one; and an F1 test that simulated GitHub Actions without an event file, which the validator now requires. Both were test fixes | [F2 VERIFICATION](phases/F2-plugin/VERIFICATION.md) |
 | 2026-12-21 | A fresh reader reviewed the F3 plan. Adding an exception or lowering debt would have demanded History entries that `classes.md` does not ask for; a loosening written as "Edited", a promotion without "Promoted", and rewritten History would have passed. Exceptions and Debt left the compared text; AMD-06 and AMD-07 and the criteria AE33 and AE34 were added | [F3 PLAN](phases/F3-amendments/PLAN.md) |
 | 2026-12-21 | In F1, F2 and F3 the code of each phase was written before its tests, not test first as `build-system` asks. Each seeded test is seen to fail without its check, in process, which is the mutation evidence TO-TST-2 asks for. From F4 on, tests come first | [F3 VERIFICATION](phases/F3-amendments/VERIFICATION.md) |
+| 2026-12-21 | Planning F4 found that the instance template's declarations file has a `Level:` line, so F1 would read it as an area and every new instance would fail STD-01 and STD-13. The fixture confirmed it before any code. A declarations file is now told apart from an area | [F4 PLAN](phases/F4-instance/PLAN.md) |
+| 2026-12-21 | A fresh reader reviewed the F4 plan: `{{` in real commands, TO-DCL-9's condition, an instance with only declarations, placeholders in the header, deleted fields, short or placeholder shas and a missing `core.lock` were all mishandled. Each got a definition and a test | [F4 PLAN](phases/F4-instance/PLAN.md) |
+| 2026-12-21 | F4 was built tests first: 14 of 14 failed before the checks existed, then passed. One failure after the code was the test's own: the fixture's README linked to the file the test deleted. Its VERIFICATION.md was written after the code, by mistake; the tests had fixed the bar | [F4 VERIFICATION](phases/F4-instance/VERIFICATION.md) |
