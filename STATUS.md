@@ -14,12 +14,18 @@
   - Methodology 1 accepted, **resolve an issue**: [`resolve-issue`](plugins/team-os/skills/resolve-issue/SKILL.md).
     - The maintainer asked for an explicit research step. It became the shared working method in [`standard/working-method.md`](plugins/team-os/standard/working-method.md) ([ADR 0015](docs/decisions/0015-research-with-judgment-as-a-shared-step.md)).
     - Prior art: [`docs/research/2026-12-21-issue-resolution-prior-art.md`](docs/research/2026-12-21-issue-resolution-prior-art.md).
+  - Methodology 2 accepted, **build a system**: [`build-system`](plugins/team-os/skills/build-system/SKILL.md).
+    - It has three sizes, an initiative folder with fixed English file names, a living spec, vertical phases, and acceptance criteria linked to tests by ID ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
+    - Templates: [`templates/documents/initiative/`](plugins/team-os/templates/documents/initiative/).
+    - Prior art: [`docs/research/2026-12-21-spec-driven-prior-art.md`](docs/research/2026-12-21-spec-driven-prior-art.md).
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): build a system, run an analysis, review code, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
+1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): run an analysis, review code, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
 2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
-3. **Build the validator, the hooks and the CI template.** The validator must fail when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md)).
+3. **Build the validator, the hooks and the CI template.** The validator must fail in two cases:
+   - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
+   - when an acceptance criterion has neither a test nor evidence ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
 4. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
 5. **Then build the first company instance**, outside this repository.
 

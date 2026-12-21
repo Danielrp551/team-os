@@ -6,6 +6,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.3 (2026-12-21)**
+
+- The second methodology, `build-system`. It is spec-driven and test-driven together, with three sizes, an initiative folder, a living spec, vertical phases, and four human checkpoints. Its references cover decisions, spec writing, phases, and the small-feature record.
+- Templates for the initiative folder in `templates/documents/initiative/`.
+- ADR 0016, and the prior-art research for spec-driven development.
+- `resolve-issue` now names `build-system` where it hands work over.
+
 **0.0.2 (2026-12-21)**
 
 - The first methodology, `resolve-issue`. It has eleven steps: analyze, review, research with judgment, propose, fix test-first, verify with evidence, independent review, then deliver and learn. Its references cover the causal chain, the evidence ladder, the pull request record and the data request.

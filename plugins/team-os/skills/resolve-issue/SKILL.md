@@ -28,7 +28,7 @@ It is an issue if it can be stated, done and verified in one pass, with no decis
 
 | If the fix… | Then |
 |---|---|
-| Changes a contract (an API, a data schema, an interface between systems), or needs a choice between real alternatives | It is not an issue. Stop and propose the build-a-system methodology |
+| Changes a contract (an API, a data schema, an interface between systems), or needs a choice between real alternatives | It is not an issue. Stop and propose the `build-system` methodology |
 | Touches a risk surface: security, money, production data, migrations | It is still an issue, but the person approves the short plan (step 5) before you implement it |
 | Reverses a decision that was made on purpose | It is a decision, not a bug. Present it to the person in step 5 |
 
@@ -104,7 +104,7 @@ If the issue went as expected, record nothing.
 | Three fixes have failed | Stop. Tell the person that the approach itself may be wrong, and why |
 | It does not reproduce | Stay at diagnosis and send the data request |
 | No regression test is possible | Use the evidence ladder, and state which level you reached |
-| The fix turns out to change a contract | Stop and propose the build-a-system methodology |
+| The fix turns out to change a contract | Stop and propose the `build-system` methodology |
 
 ## Known traps
 
