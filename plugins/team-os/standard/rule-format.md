@@ -125,6 +125,8 @@ A company or project rule that changes a rule from a higher level declares it un
 
 A new rule needs measured, dated evidence for its **Why**.
 
+The flow that carries any of these changes, from request to release, is the `amend-standard` skill ([ADR 0027](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0027-amend-the-standard-through-one-classified-recorded-flow.md)).
+
 ## The index
 
 The validator generates `index.json` from the rule blocks. It holds, for each rule:

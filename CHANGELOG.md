@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.21 (2026-12-21)**
+
+- The eighth methodology, `amend-standard`: one flow for every change to a rule, at any level.
+  - The change is classified first, in eleven classes, and the class decides the evidence, the approver and the record.
+  - The approval is recorded verbatim.
+  - Each level delivers its own way, and proposals go upward.
+- References for the classes, the records, and delivery.
+- ADR 0027. With it, the eight methodologies of v1 are written.
+
 **0.0.20 (2026-12-21)**
 
 - The seventh methodology, `adopt-repo`, which brings a repository under team-os:

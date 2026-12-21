@@ -30,3 +30,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0024](0024-build-each-company-instance-from-an-inventory-with-role-bundles-and-a-pinned-public-core.md) | Build each company instance from an inventory, with role bundles and a pinned public core | 2026-12-21 |
 | [0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md) | Redact accepted records that hold data that must not be public | 2026-12-21 |
 | [0026](0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md) | Adopt repositories by rescuing first, at two levels, and in fleets | 2026-12-21 |
+| [0027](0027-amend-the-standard-through-one-classified-recorded-flow.md) | Amend the standard through one classified, recorded flow | 2026-12-21 |

@@ -1,7 +1,7 @@
 # Status
 
 **Last update:** 2026-12-21
-**Stage:** the core standard and seven methodologies are written, and the core is public. No company instance exists yet, so nothing reaches a team.
+**Stage:** the core standard and all eight methodologies of v1 are written, and the core is public. No company instance exists yet, so nothing reaches a team.
 
 ## Done
 
@@ -79,6 +79,13 @@
     - `core.lock`, and a CI check for core updates.
 
     It settles ADR 0012's open question: the core is public from the start.
+  - **Methodology 8, `amend-standard`, accepted** ([ADR 0027](docs/decisions/0027-amend-the-standard-through-one-classified-recorded-flow.md)):
+    - eleven classes of change, each with its evidence, approver and record;
+    - the approval recorded verbatim;
+    - delivery by level, and proposals upward without company data;
+    - a hook that asks before any edit to a standard file, and a CI check that turns red without a history line. Both are still to build.
+
+    With it, the eight methodologies of v1 are written.
   - **Methodology 7, `adopt-repo`, accepted** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)):
     - rescue before writing, with a rescue map the lead approves;
     - two levels, basic and full, and a fleet mode that brings a whole set of repositories to the basics in one pass;
@@ -99,12 +106,11 @@
 
 ## Next
 
-1. **Review the last methodology with the maintainer:** amend the standard ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)).
-2. **Build the validator, the hooks, the CI template and the skills export script for Codex and OpenCode** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)). Every hook except the credential one acts only where the team-os block marker is present. The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
+1. **Build the validator, the hooks, the CI template and the skills export script for Codex and OpenCode** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)). Every hook except the credential one acts only where the team-os block marker is present. They include the amendment hook and the CI check of [ADR 0027](docs/decisions/0027-amend-the-standard-through-one-classified-recorded-flow.md). The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
    - when an acceptance criterion has neither a test nor evidence ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
-3. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
-4. **Then build the first company instance**, outside this repository.
+2. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
+3. **Then build the first company instance**, outside this repository.
 
 ## Open questions, to settle when they come up
 
