@@ -3,7 +3,7 @@
 ## Where it runs
 
 - **Branch `validator-f4`, since 2026-12-21:** CI green on Linux (Node 22 and 24) and Windows (Node 22), [run 50848779592](https://github.com/Danielrp551/team-os/actions/runs/50848779592). 127 tests on each runner: 9 to 14 seconds on Linux and 93 on Windows.
-- **On `main`:** after the maintainer approves the merge (human checkpoint 3).
+- **On `main`, since 2026-12-21:** merged as a fast-forward to `09b9d7e` with the maintainer's approval («okey apruebo»). The push ran the validator against `37ea77c` and passed ([run 50849628719](https://github.com/Danielrp551/team-os/actions/runs/50849628719)).
 - **Roll back:** revert the merge. The validator goes back to F3, and the plugin to 0.0.24.
 
 ## What changed in behavior

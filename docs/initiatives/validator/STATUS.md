@@ -27,8 +27,8 @@
   - D-3: a finding takes the state of the rule it enforces; a finding on a team-os contract always fails.
   - D-4: every debt file is checked for growth, expiry and count, without running external guards.
   - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
-- **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 runs on `main` since 2026-12-21; roll back by reverting `6a5631a` and `37ea77c`. F4 is built and verified, with CI green on the branch `validator-f4`. It waits for the maintainer's approval to merge (human checkpoint 3).
-- **What comes next.** CI on the branch, then the maintainer's approval to merge F4; then F5, an adopted repository.
+- **Where it is.** F1 runs on `main` since 2026-12-21. Roll back by reverting `18cf658` and `31d7b9f`. F2 runs on `main` since 2026-12-21; roll back by reverting `7872804` and `c6a2644`. F3 runs on `main` since 2026-12-21; roll back by reverting `6a5631a` and `37ea77c`. F4 runs on `main` since 2026-12-21; roll back by reverting `4bfda8c` and `09b9d7e`.
+- **What comes next.** F5, an adopted repository, with the pre-commit hook and the reusable workflow for company repositories. Then the TO-DCL, TO-SEC-2 and TO-TST rules that name the validator are amended to name their guards.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).
@@ -88,7 +88,7 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 | F1 | The standard: the reader, the runner, the STD checks, `index.json`, and this repository's CI and pre-commit | CI says "87 rules, 0 errors" on Linux and Windows, and a seeded mistake turns it red under its check id | on `main` since 2026-12-21 ([DONE](phases/F1-standard/DONE.md)) |
 | F2 | The plugin: version bump and skill checks | A change to a skill without a version bump turns CI red | on `main` since 2026-12-21 ([DONE](phases/F2-plugin/DONE.md)) |
 | F3 | Amendments: history lines, removed rules, reused ids, approvers | A changed rule without a history line turns CI red | on `main` since 2026-12-21 ([DONE](phases/F3-amendments/DONE.md)) |
-| F4 | A company instance: declarations, `core.lock`, the runbook | The checks pass on a clean "Acme" instance and catch each seeded mistake | built; waiting for the merge ([DONE](phases/F4-instance/DONE.md)) |
+| F4 | A company instance: declarations, `core.lock`, the runbook | The checks pass on a clean "Acme" instance and catch each seeded mistake | on `main` since 2026-12-21 ([DONE](phases/F4-instance/DONE.md)) |
 | F5 | An adopted repository: the block, the files, exceptions, debt, and the pre-commit hook and reusable workflow | The checks run in an "Acme" repository through both entry points | planned |
 | F6 | Work artifacts, if the appetite allows | Detailed when planned | not started |
 
