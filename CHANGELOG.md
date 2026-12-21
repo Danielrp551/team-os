@@ -6,6 +6,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.9 (2026-12-21)**
+
+- The first area of the core standard, WRK (how a session works), with nine rules, all in `warn`:
+  - its own worktree;
+  - read the standard and the status first;
+  - coordinate sessions;
+  - verify the real state, with figures backed by their query;
+  - evidence before "done";
+  - production only with authorization;
+  - behavior decisions one at a time;
+  - safe delegation;
+  - one place for status.
+
 **0.0.8 (2026-12-21)**
 
 - The rule format of the standard (`standard/rule-format.md`):

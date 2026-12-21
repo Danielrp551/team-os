@@ -35,7 +35,7 @@ The rules below follow from six principles:
 
 | Code | Area | File | State |
 |---|---|---|---|
-| WRK | How a session works | `work.md` | to be written |
+| WRK | How a session works | [`work.md`](work.md) | 9 rules, accepted 2026-12-21 |
 | GIT | Git | `git.md` | to be written |
 | COD | Code | `code.md` | to be written |
 | ARC | Architecture and data | `architecture.md` | to be written |

@@ -41,10 +41,13 @@
     - six principles and nine areas.
 
     Files: [`standard/README.md`](plugins/team-os/standard/README.md), [`standard/rule-format.md`](plugins/team-os/standard/rule-format.md), and a [template](plugins/team-os/templates/documents/standard-area.md) for company and project areas.
+  - **Area WRK accepted:** nine rules in [`standard/work.md`](plugins/team-os/standard/work.md).
+    - Six rules are enforced only by review.
+    - Three wait for guards: a worktree hook, a `Stop` hook asking for evidence, and the production-command hook.
 
 ## Next
 
-1. **Write the core base standard, one area at a time,** reviewed with the maintainer: WRK, GIT, COD, ARC, TST, SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)).
+1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: GIT, COD, ARC, TST, SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK is done.
 2. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
 3. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
