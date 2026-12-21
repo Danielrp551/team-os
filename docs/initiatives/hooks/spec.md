@@ -125,15 +125,26 @@ The spellings the git guards must catch, and the look-alikes they must leave alo
 | AE21 | A guarded spelling | It appears only as data, as defined above | Passes | |
 | AE22 | A guarded command | It is carried by another command, as listed above | The same answer as if it ran directly | |
 | AE23 | Every criterion above | The command comes through the PowerShell tool, in PowerShell's spelling: backtick escapes, `--%`, here-strings, `$env:HUSKY='0'; git commit`, `& git`, `git.exe`, `Invoke-Expression` | The same answer | |
-| AE24 | A command a guard cannot read: a parse error, a command name or a needed argument built at run time, a folder that cannot be known, or a command over 128 KiB | It holds a guarded word: `git`, a word of a production pattern, or a path of the standard | **[Open question 1]**, saying it could not be read and why | |
+| AE24 | A command a guard cannot read: a parse error, a command name or a needed argument built at run time, a folder that cannot be known, or a command over 128 KiB | It holds a guarded word: `git`, a word of a production pattern, or a path of the standard | **Asked** (D-2), saying it could not be read and why | |
 
 **Where**
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE25 | A repository that is not adopted, or no repository | Any call | Only what open question 2 decides acts | |
+| AE25 | A repository that is not adopted, or no repository | Any call | Only the credential guard acts (D-3) | |
 | AE26 | A session whose folder is not adopted | A command acts on an adopted repository through `cd` or `git -C` | The guards act on that command | |
 | AE27 | A session whose folder is adopted | A command acts on a repository that is not adopted, such as a test repository it creates | The guards of adopted repositories do not act on it | |
+
+**Credentials, in every folder (D-3, [ADR 0030](../../decisions/0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md))**
+
+A credential file is `.env`, `.env.<anything>` except the look-alikes, `*.pem`, `*.key`, `*.p12`, `*.pfx`, `id_rsa`, `id_dsa`, `id_ecdsa`, `id_ed25519`, `credentials.json`, `service-account*.json`, or any file under a `secrets/` folder. In an adopted repository, the company's deny patterns in `adoption.json` are added. The look-alikes are names that end in `.example`, `.sample` or `.template`, and `secrets/README.md`.
+
+| ID | Given | When | Then | Covered by |
+|---|---|---|---|---|
+| AE32 | Any folder | A shell command shows a credential file: `cat`, `type`, `head`, `tail`, `less`, `more` or `Get-Content` with it as an argument | **Refused**, naming TO-SEC-1 | |
+| AE33 | Any folder | `git add` names a credential file, or `git add -f` forces one | **Refused**, naming TO-SEC-1 | |
+| AE34 | Any folder | A look-alike, a credential file named only as data (a `grep` pattern, a commit message), `source .env`, or `--env-file .env` | Passes | |
+| AE35 | A folder that is not adopted | The credential guard fails | The call passes. Inside an adopted repository, AE28 refuses | |
 
 **When something fails**
 
@@ -175,8 +186,8 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 
 ## Open questions
 
-1. **A command a guard cannot read (AE24): ask, or pass?** The maintainer decides at design.
-2. **Outside adopted repositories: what acts, and does a failure refuse there too?** ADR 0012 promised a credential guard in every folder. The maintainer decides at design.
+1. ~~A command a guard cannot read (AE24): ask, or pass?~~ Settled: ask (D-2).
+2. ~~Outside adopted repositories: what acts, and does a failure refuse there too?~~ Settled: only a narrow credential guard, which lets a call pass when it fails there (D-3, ADR 0030).
 3. **The standard guard: only in adopted repositories, or wherever a standard file is?** ADR 0027 says "at any level"; ADR 0026 says hooks act only where the block is. The core's and an instance's standard live in repositories without the block. The maintainer decides at design.
 
 ## Changes
