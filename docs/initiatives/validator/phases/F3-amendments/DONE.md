@@ -2,7 +2,7 @@
 
 ## Where it runs
 
-- **Branch `validator-f3`:** CI on Linux (Node 22 and 24) and Windows (Node 22). The run is recorded below once it finishes.
+- **Branch `validator-f3`, since 2026-12-21:** CI green on Linux (Node 22 and 24) and Windows (Node 22), [run 50844576076](https://github.com/Danielrp551/team-os/actions/runs/50844576076). 113 tests on each runner: about 10 seconds on Linux and 83 on Windows.
 - **On `main`:** after the maintainer approves the merge (human checkpoint 3).
 - **Roll back:** revert the merge. The validator goes back to F2, and the plugin to 0.0.23.
 

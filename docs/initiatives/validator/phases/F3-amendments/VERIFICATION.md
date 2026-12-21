@@ -26,4 +26,4 @@ Everything runs on this repository and on fixtures in temporary git repositories
 
 ## Result
 
-Passed locally on Windows with Node 24: 25 amendment tests, each seen to fail without its check. The CI run is recorded in [DONE.md](DONE.md).
+Passed locally on Windows with Node 24: 25 amendment tests, each seen to fail without its check. In CI, [run 50844576076](https://github.com/Danielrp551/team-os/actions/runs/50844576076), 113 tests green on all three runners.
