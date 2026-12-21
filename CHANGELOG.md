@@ -6,6 +6,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.11 (2026-12-21)**
+
+- Area COD of the core standard, with nine rules, all in `warn`:
+  - code in English;
+  - names describe the concept;
+  - no market data in the code;
+  - one door for configuration;
+  - no silent errors;
+  - one utility per concept;
+  - escape hatches with a reason;
+  - size limits with a ratchet;
+  - lint and types as a whole-codebase gate.
+
 **0.0.10 (2026-12-21)**
 
 - Area GIT of the core standard, with nine rules, all in `warn`:

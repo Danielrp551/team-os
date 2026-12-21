@@ -47,10 +47,14 @@
   - **Area GIT accepted:** nine rules in [`standard/git.md`](plugins/team-os/standard/git.md).
     - Four wait for cheap guards: a `pre-commit` identity check, and three Claude Code hooks (staging by path, force-push, `--no-verify`).
     - Five are enforced by review.
+  - **Area COD accepted:** nine rules in [`standard/code.md`](plugins/team-os/standard/code.md).
+    - Two have existing lint rules as guards: Ruff, ESLint and typescript-eslint.
+    - Four wait for guards to build.
+    - Three are enforced by review.
 
 ## Next
 
-1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: COD, ARC, TST, SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK and GIT are done.
+1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: ARC, TST, SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT and COD are done.
 2. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
 3. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
