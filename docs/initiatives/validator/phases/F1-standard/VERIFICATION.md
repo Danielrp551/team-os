@@ -26,9 +26,9 @@ Written before implementing, so the bar cannot move once results are in. The evi
 | AE7 to AE10, AE13 | The in-process test that runs each seeded case without its check | local, CI | the id is no longer reported | every seeded case loses its finding without its check | 2 |
 | AE11 | The queue test, and the run on this repository | local, CI | two groups of ids; exit 0 | two queue lines; on this repository 32 MUST rules by review and 38 by to build | 2 |
 | AE12 | The index tests | local, CI | a sorted `index.json`; STD-13 on a stale one | the index is sorted by number (WRK-9 before WRK-10); stale and missing indexes fail | 2 |
-| Speed | The real-repository test asserts the time the validator reports | CI on Linux | under 10 seconds | 424 ms locally; the CI figure is recorded in DONE.md | 3 |
+| Speed | The real-repository test asserts the time the validator reports | CI on Linux | under 10 seconds | 424 ms locally; 38 ms and 54 ms on Linux, 86 ms on Windows, in CI | 3 |
 | The old checker retired | `.github/workflows/validate.yml` and `.pre-commit-config.yaml` run the validator, and the commit routine uses it instead of the scratchpad script | local, CI | the validator in both | both run the validator; the scratchpad checker is no longer used | 2 |
-| Portability | The same suite on both CI runners, and the CRLF test | CI | green on both | the CRLF test passes locally; the CI figures are recorded in DONE.md | 3 |
+| Portability | The same suite on both CI runners, and the CRLF test | CI | green on both | green on Linux with Node 22 and 24, and on Windows with Node 22; the CRLF test passes | 3 |
 | Purity, dependencies, network, determinism, side effects | Their tests | local, CI | green | the scanners catch every planted violation, then pass on the real source; two runs match; no file changes | 2 |
 
 ## Real state after merging
@@ -41,4 +41,4 @@ Written before implementing, so the bar cannot move once results are in. The evi
 
 ## Result
 
-Passed locally on Windows with Node 24: 51 tests in 33 seconds. The CI run on Linux and Windows is recorded in [DONE.md](DONE.md).
+Passed. Locally on Windows with Node 24: 51 tests in 33 seconds. In CI, [run 50834846792](https://github.com/Danielrp551/team-os/actions/runs/50834846792), green on all three runners. The success criterion for F1: 0 problems on the tree, 32 of 32 seeded mistakes caught, and 38 to 86 ms per run.

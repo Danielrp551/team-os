@@ -2,7 +2,9 @@
 
 ## Where it runs
 
-- **Branch `validator-f1`:** CI on Linux (Node 22 and 24) and Windows (Node 22). The run is recorded below once it finishes.
+- **Branch `validator-f1`, since 2026-12-21 15:32 UTC:** CI green on Linux (Node 22 and 24) and Windows (Node 22), [run 50834846792](https://github.com/Danielrp551/team-os/actions/runs/50834846792).
+  - The 51 tests took 4.8 seconds on Linux with Node 24.
+  - The validator on this repository took 38 ms (Linux, Node 22), 54 ms (Linux, Node 24) and 86 ms (Windows): 87 rules, 135 link files, 0 errors.
 - **On `main`:** after the maintainer approves the merge (human checkpoint 3).
 - **Roll back:** revert the merge commit. CI and pre-commit go back to the manifest check and gitleaks, and the plugin goes back to 0.0.21.
 
