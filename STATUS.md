@@ -62,6 +62,9 @@
     - Two have existing guards: gitleaks and Ruff `S608`.
     - Four wait for guards to build.
     - Four are enforced by review.
+  - **Area OPS accepted:** nine rules in [`standard/operations.md`](plugins/team-os/standard/operations.md).
+    - Two wait for guards: a post-deploy check, and a cleanup check.
+    - Seven are enforced by review.
   - **Each company's toolbox and code patterns live in its instance** ([ADR 0022](docs/decisions/0022-keep-each-companys-toolbox-and-patterns-in-its-instance.md)):
     - the instance plugin declares the plugins its people need as dependencies, possibly bundled by role;
     - DCL requires the declaration;
@@ -69,7 +72,7 @@
 
 ## Next
 
-1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT, COD, ARC, TST and SEC are done.
+1. **Write the rest of the core base standard, one area at a time,** reviewed with the maintainer: LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)). WRK, GIT, COD, ARC, TST, SEC and OPS are done.
 2. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
 3. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));

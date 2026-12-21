@@ -6,6 +6,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.15 (2026-12-21)**
+
+- Area OPS of the core standard, with nine rules, all in `warn`:
+  - build once and promote the same artifact;
+  - release without traffic, and roll back by moving traffic;
+  - verify what serves after a deploy;
+  - mass actions count and confirm;
+  - read the infrastructure plan;
+  - interface changes in order;
+  - every alert has a reader;
+  - nothing temporary left behind;
+  - logs with reasons and stable event names.
+
 **0.0.14 (2026-12-21)**
 
 - Area SEC of the core standard, with ten rules, all in `warn`:
