@@ -4,7 +4,7 @@ Everything in this directory reaches the machine of every person who installs te
 
 | Folder | What goes there | State |
 |---|---|---|
-| `standard/` | The core engineering standard: the rule format, the three levels and the generic base | `working-method.md` written; the rest to be written |
+| `standard/` | The core engineering standard: the rule format, the three levels and the generic base | `README.md` (levels, principles, areas), `rule-format.md` and `working-method.md` written; the nine areas to be written |
 | `skills/` | One folder per methodology, with `SKILL.md` and `references/`. A skill *is* its methodology | `resolve-issue`, `build-system`, `review-code`, `run-analysis` and `handle-incident` accepted; the rest one at a time |
 | `agents/` | Subagents | `reviewer` and `validator` (read-only, used by `review-code`) |
 | `hooks/` | `hooks.json` and the deterministic guards: secrets, and editing the standard outside the amendment flow | to be written |

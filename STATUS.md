@@ -35,12 +35,18 @@
     - Ten steps, from declaring to closing the actions. Repairing the damage is a step of its own, and postmortems use systemic causes and contributing factors ([ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md)).
     - Templates: the live [incident record](plugins/team-os/templates/documents/incident/incident.md), the [postmortem](plugins/team-os/templates/documents/postmortem.md) adapted from empresa-os, and the instance's [incident runbook](plugins/team-os/templates/instance/incident-runbook.md).
     - With it, the five methodologies the maintainer asked for at the start are complete.
+  - **The rule format and the shape of the core standard,** accepted ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)):
+    - one block per rule, ids that are never reused, two axes (MUST or SHOULD, and warn or block);
+    - a two-sided debt ratchet, exceptions marked in the code, variants between levels, and amendments by class;
+    - six principles and nine areas.
+
+    Files: [`standard/README.md`](plugins/team-os/standard/README.md), [`standard/rule-format.md`](plugins/team-os/standard/rule-format.md), and a [template](plugins/team-os/templates/documents/standard-area.md) for company and project areas.
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
-2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
-3. **Build the validator, the hooks and the CI template.** The validator must fail in two cases:
+1. **Write the core base standard, one area at a time,** reviewed with the maintainer: WRK, GIT, COD, ARC, TST, SEC, OPS, LLM, DCL ([ADR 0021](docs/decisions/0021-write-each-rule-as-a-block-with-strength-state-and-a-ratchet.md)).
+2. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
+3. **Build the validator, the hooks and the CI template.** The validator carries out the checks listed in [`rule-format.md`](plugins/team-os/standard/rule-format.md), and generates `index.json`. It must also fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
    - when an acceptance criterion has neither a test nor evidence ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
 4. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).

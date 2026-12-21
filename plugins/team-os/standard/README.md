@@ -1,19 +1,48 @@
-# The core engineering standard
+# The team-os engineering standard
 
-## Written so far
+How an engineering team that works through coding agents builds, tests, ships and operates software. It is normative: where it says MUST, that is a requirement for merging.
 
-- [`working-method.md`](working-method.md): the four moves every methodology follows (analyze, review, research, propose), and when and how to research.
+## Three levels
 
-## Still to be written
+| Level | Where it lives | Prefix | Who approves changes |
+|---|---|---|---|
+| **Core** | This folder, inside the team-os plugin | `TO` | The team-os maintainer |
+| **Company** | The company instance, in its plugin's `standard/` folder | Declared by the company | The owner of the company standard |
+| **Project** | The project's repository, at the path its team-os block declares | Declared by the project | The project lead, or the company owner |
 
-See [ADR 0007](../../../docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md). It will contain:
+- Each lower level can add rules, and can declare a variant of a rule above it, with the reason.
+- A stricter variant needs no approval. A looser one needs the owner's approval ([ADR 0014](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0014-one-owner-approves-what-binds.md)).
+- The format every level uses is [`rule-format.md`](rule-format.md).
 
-- **The rule format.** Each rule carries:
-  - an id that is never reused;
-  - the rule, and why it exists, with dated evidence;
-  - who or what enforces it: a guard, a check, or review;
-  - the frozen debt, which may only shrink;
-  - its exceptions and amendments;
-  - its state: *warn* or *block*. A rule warns until it is promoted ([ADR 0014](../../../docs/decisions/0014-one-owner-approves-what-binds.md)).
-- **The three levels:** core, company and project. Each level can add rules and declare its own variant of a rule above it, with the reason.
-- **The generic base,** one file per area: principles, how a session works, git, code, architecture, testing, security, operations, and work with LLMs. Only rules that hold for any engineering team. What is a company's own choice, such as the language of code, is declared by the company.
+## Principles
+
+The rules below follow from six principles:
+
+1. **Measure before asserting.** No figure without the query that produced it, and no "fact" without the real record or the running system.
+2. **One writer and one door per concept.** One table, one column, one normalizer, one clock.
+3. **Data over constants.** Country, currency, time zone, language, brand and tenant come from data, never from a literal in the code.
+4. **New is born in the standard; old is frozen and paid when touched.** Never a mass rename, and never new debt.
+5. **Production is additive and authorized.** Expand before contracting, and act in production only with explicit authorization.
+6. **Without an enforcer, a rule is only a document.** Every MUST names what enforces it.
+
+## How to read it
+
+- **Read the working method** ([`working-method.md`](working-method.md)) once. Every methodology follows it.
+- **Then read the area** that matches the work at hand. Tools and agents can use the generated `index.json` instead of loading every file. The validator will produce it.
+- **When two levels say different things,** the lower level's declared variant applies inside its scope. Anything undeclared follows the level above.
+
+## Areas
+
+| Code | Area | File | State |
+|---|---|---|---|
+| WRK | How a session works | `work.md` | to be written |
+| GIT | Git | `git.md` | to be written |
+| COD | Code | `code.md` | to be written |
+| ARC | Architecture and data | `architecture.md` | to be written |
+| TST | Testing | `testing.md` | to be written |
+| SEC | Security | `security.md` | to be written |
+| OPS | Operations | `operations.md` | to be written |
+| LLM | Products that use LLMs | `llm.md` | to be written |
+| DCL | What each company must declare | `declarations.md` | to be written |
+
+The rules of each area are reviewed with the maintainer, one area at a time, before they are accepted.

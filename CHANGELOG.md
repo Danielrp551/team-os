@@ -6,6 +6,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.8 (2026-12-21)**
+
+- The rule format of the standard (`standard/rule-format.md`):
+  - one block per rule, and ids that are never reused;
+  - MUST or SHOULD, and warn or block, with explicit promotion;
+  - typed enforcers, a two-sided debt ratchet, exceptions marked in the code, variants between levels, amendments by class, and a generated index.
+- The standard's overview (`standard/README.md`): three levels, six principles, nine areas.
+- A template for company and project standard areas.
+- ADR 0021, and the prior-art research on standard formats.
+
 **0.0.7 (2026-12-21)**
 
 - The fifth methodology, `handle-incident`.
