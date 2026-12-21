@@ -18,3 +18,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0012](0012-distribute-through-a-company-marketplace.md) | Distribute through a company marketplace with one user-scope install | 2026-12-20 |
 | [0013](0013-keep-the-core-personal-and-mit.md) | Keep the core personal and MIT, and each instance owned by its company | 2026-12-20 |
 | [0014](0014-one-owner-approves-what-binds.md) | One owner approves what binds; anyone can add a warn-only rule | 2026-12-20 |
+| [0015](0015-research-with-judgment-as-a-shared-step.md) | Research with judgment, as a shared step of every methodology | 2026-12-21 |

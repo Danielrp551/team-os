@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "team-os",
   "displayName": "team-os",
-  "version": "0.0.1",
-  "description": "How an AI-first engineering team works with coding agents: an engineering standard, methodologies as skills, and the hooks and validator that enforce them. Pre-release: no components yet.",
+  "version": "0.0.2",
+  "description": "How an AI-first engineering team works with coding agents: an engineering standard, methodologies as skills, and the hooks and validator that enforce them. Pre-release: one methodology so far (resolve-issue).",
   "author": {
     "name": "Danielrp551",
     "url": "https://github.com/Danielrp551"

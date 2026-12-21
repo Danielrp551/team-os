@@ -1,7 +1,7 @@
 # Status
 
-**Last update:** 2026-12-20
-**Stage:** design decided, repository skeleton in place. Nothing is usable yet.
+**Last update:** 2026-12-21
+**Stage:** design decided. The first methodology is written. Nothing is installable for a team yet.
 
 ## Done
 
@@ -10,10 +10,14 @@
   - Research with sources: [`docs/research/`](docs/research/).
   - Design decisions: [ADR 0001 to 0014](docs/decisions/).
   - Repository skeleton, with pre-commit (gitleaks) and CI.
+- **2026-12-21:**
+  - Methodology 1 accepted, **resolve an issue**: [`resolve-issue`](plugins/team-os/skills/resolve-issue/SKILL.md).
+    - The maintainer asked for an explicit research step. It became the shared working method in [`standard/working-method.md`](plugins/team-os/standard/working-method.md) ([ADR 0015](docs/decisions/0015-research-with-judgment-as-a-shared-step.md)).
+    - Prior art: [`docs/research/2026-12-21-issue-resolution-prior-art.md`](docs/research/2026-12-21-issue-resolution-prior-art.md).
 
 ## Next
 
-1. **Review each methodology with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): resolve an issue, build a system, run an analysis, review code, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
+1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): build a system, run an analysis, review code, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
 2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
 3. **Build the validator, the hooks and the CI template.** The validator must fail when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md)).
 4. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
@@ -29,6 +33,8 @@
 | While this repository is private, no company can receive the core through a marketplace. Either publish it, or ship a temporary copy inside the instance | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
 | Whether `autoUpdate` declared in a project's `.claude/settings.json` is honored | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
 | Whether `claude plugin eval` fits the activation test, to check in the docs | [ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md) |
+| `resolve-issue` depends on things other methodologies still have to define: the team-os block in each repository's `AGENTS.md` (where tickets live, the standard's three levels, the verification policy), the domain sources of an instance, the amend-the-standard flow, and the full reviewer. Revisit it once those exist | [ADR 0015](docs/decisions/0015-research-with-judgment-as-a-shared-step.md) |
+| `when_to_use` is a Claude Code field, outside the Agent Skills standard. Check how Codex and OpenCode handle it | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 
 ## Risks
 

@@ -1,8 +1,12 @@
 # The core engineering standard
 
-To be written ([ADR 0007](../../../docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
+## Written so far
 
-It will contain:
+- [`working-method.md`](working-method.md): the four moves every methodology follows (analyze, review, research, propose), and when and how to research.
+
+## Still to be written
+
+See [ADR 0007](../../../docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md). It will contain:
 
 - **The rule format.** Each rule carries:
   - an id that is never reused;
