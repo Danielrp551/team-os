@@ -6,6 +6,15 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.7 (2026-12-21)**
+
+- The fifth methodology, `handle-incident`.
+  - A person leads and authorizes each production action. The agent investigates read-only, keeps the timeline, proposes containment with exact commands and undo, and drafts the updates and the postmortem.
+  - Three severities and ten steps, including repairing the damage.
+  - Its references cover containment levers, communication and repair.
+- Templates: the live incident record, the postmortem adapted from empresa-os with its origin noted, and the incident runbook of an instance.
+- ADR 0020, and the prior-art research for incident response.
+
 **0.0.6 (2026-12-21)**
 
 - An access ladder in the working method: search, read raw, fetch, browser, ask the person. It comes with rules for researching through Claude in Chrome, and every research finding now records how it was read.

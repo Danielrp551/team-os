@@ -23,3 +23,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0017](0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) | Reuse the built-in code review, and add conformance, risk lenses and validation | 2026-12-21 |
 | [0018](0018-analyze-with-problem-solving-data-checks-and-a-pyramid.md) | Analyze with structured problem solving, data checks, judgment and a pyramid | 2026-12-21 |
 | [0019](0019-climb-an-access-ladder-and-use-the-browser-for-research.md) | Climb an access ladder, and use the browser for research | 2026-12-21 |
+| [0020](0020-a-person-leads-incidents-and-authorizes-every-production-action.md) | A person leads incidents and authorizes every production action | 2026-12-21 |

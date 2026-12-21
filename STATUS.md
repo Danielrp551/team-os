@@ -30,10 +30,15 @@
     - `review-code` gains an analysis lens in mode D.
     - Prior art: [`docs/research/2026-12-21-analysis-prior-art.md`](docs/research/2026-12-21-analysis-prior-art.md).
   - The working method gains an **access ladder** for research: search, read raw, fetch, browser, ask the person. Its key rule is that no decisive claim rests on a secondary summary when the browser can reach the primary source ([ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md)).
+  - Methodology 5 accepted, **handle an incident**: [`handle-incident`](plugins/team-os/skills/handle-incident/SKILL.md).
+    - A person leads and authorizes every production action, and the agent investigates read-only, keeps the timeline, proposes and drafts.
+    - Ten steps, from declaring to closing the actions. Repairing the damage is a step of its own, and postmortems use systemic causes and contributing factors ([ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md)).
+    - Templates: the live [incident record](plugins/team-os/templates/documents/incident/incident.md), the [postmortem](plugins/team-os/templates/documents/postmortem.md) adapted from empresa-os, and the instance's [incident runbook](plugins/team-os/templates/instance/incident-runbook.md).
+    - With it, the five methodologies the maintainer asked for at the start are complete.
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
+1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): amend the standard, adopt team-os in a repository, create a company instance.
 2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
 3. **Build the validator, the hooks and the CI template.** The validator must fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
@@ -56,6 +61,9 @@
 | Whether the local `/code-review` honors the `REVIEW.md` exclusions and nit cap on an unprotected default branch. The managed service does not; the local documentation says nothing | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 | What a normal review costs in plan usage. Measure it on the first real reviews | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 | Each person's setup in "adopt in a repository" must include installing Claude in Chrome, and choosing between keeping it on by default and turning it on per session | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
+| The browser rung was unavailable on 2026-12-21 because the Claude in Chrome extension was not connected. Connect it, then run `/chrome` | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
+| A hook that asks for authorization before the production command patterns an instance's incident runbook lists. Build it with the other hooks | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
+| Propose to empresa-os, from a session in that repository, the same change of "root cause" to "systemic causes and contributing factors" | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
 
 ## Risks
 
