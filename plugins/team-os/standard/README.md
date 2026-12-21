@@ -43,6 +43,6 @@ The rules below follow from six principles:
 | SEC | Security | [`security.md`](security.md) | 10 rules, accepted 2026-12-21 |
 | OPS | Operations | [`operations.md`](operations.md) | 9 rules, accepted 2026-12-21 |
 | LLM | Products that use LLMs | [`llm.md`](llm.md) | 8 rules, accepted 2026-12-21 |
-| DCL | What each company must declare | `declarations.md` | to be written |
+| DCL | What each company and project declares | [`declarations.md`](declarations.md) | 10 declarations, accepted 2026-12-21 |
 
-The rules of each area are reviewed with the maintainer, one area at a time, before they are accepted.
+The rules of each area were reviewed with the maintainer, one area at a time, before they were accepted. The base holds 87 rules, all in `warn` until each is promoted with its guard.

@@ -6,6 +6,22 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.17 (2026-12-21)**
+
+- Area DCL of the core standard: ten declarations each company and project makes, grouped by subject:
+  - the standard;
+  - languages;
+  - git;
+  - where work lives;
+  - the verification policy;
+  - production;
+  - what feeds the guards;
+  - the toolbox;
+  - LLM providers;
+  - review.
+- The company declarations template (`templates/instance/declarations.md`) and the repository's team-os block for `AGENTS.md` (`templates/repo/agents-block.md`).
+- ADR 0023. With DCL, the core base standard is complete: nine areas, 87 rules.
+
 **0.0.16 (2026-12-21)**
 
 - Area LLM of the core standard, with eight rules, all in `warn`:
