@@ -57,3 +57,7 @@ Background coding agents of the kind Stripe, Spotify and Cloudflare built. Why n
 ## How we will know it was wrong
 
 The first teams adopt the methodologies but ignore the standard, or the standard ends up enforced by nothing.
+
+---
+
+Redacted on 2026-12-21 under [ADR 0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md): wording changed to remove data that must not be public. The decision is unchanged.

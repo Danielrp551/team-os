@@ -109,7 +109,7 @@
 | Each person's setup in "adopt in a repository" must include installing Claude in Chrome, and choosing between keeping it on by default and turning it on per session | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | The browser rung was unavailable on 2026-12-21 because the Claude in Chrome extension was not connected. Connect it, then run `/chrome` | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |
 | A hook that asks for authorization before the production command patterns an instance's incident runbook lists. Build it with the other hooks | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
-| **Publishing the core**, decided in ADR 0024. Before it goes public: the accepted records and the git history need a review for data that must not be public | Area SEC review and ADR 0024, 2026-12-21 |
+| **Publishing the core**, decided in ADR 0024. The records were redacted under ADR 0025, and the history was rewritten to match. What remains is the maintainer's approval to change the visibility, after a last scan | ADR 0024 and ADR 0025, 2026-12-21 |
 | Propose to empresa-os, from a session in that repository, the same change of "root cause" to "systemic causes and contributing factors" | [ADR 0020](docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md) |
 
 ## Risks

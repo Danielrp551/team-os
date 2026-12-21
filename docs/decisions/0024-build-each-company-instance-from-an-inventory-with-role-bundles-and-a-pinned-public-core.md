@@ -77,3 +77,7 @@ Why not now: they keep files in sync, but know nothing of plugin marketplaces. T
 ## How we will know it was wrong
 
 The pilot cannot install from the marketplace, or instances fall more than one release behind the core, or people install `all` by default and sessions lose skill descriptions.
+
+---
+
+Redacted on 2026-12-21 under [ADR 0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md): wording changed to remove data that must not be public. The decision is unchanged.

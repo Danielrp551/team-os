@@ -51,3 +51,7 @@ Why not: then it is not a standard. "Remove that rule, it gets in my way" would 
 ## How we will know it was wrong
 
 Warn-only rules pile up unread, or binding changes wait days for the owner.
+
+---
+
+Redacted on 2026-12-21 under [ADR 0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md): wording changed to remove data that must not be public. The decision is unchanged.

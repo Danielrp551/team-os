@@ -76,3 +76,7 @@ Why not: on GitHub Free private repositories the default branch cannot be protec
 ## How we will know it was wrong
 
 Validated findings are routinely declined as wrong, or reviews miss bugs that reach production at a rate the team notices, or review cost becomes a reason to skip reviews.
+
+---
+
+Redacted on 2026-12-21 under [ADR 0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md): wording changed to remove data that must not be public. The decision is unchanged.

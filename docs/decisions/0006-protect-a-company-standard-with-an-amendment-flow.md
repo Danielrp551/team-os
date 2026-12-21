@@ -53,3 +53,7 @@ Why not: when people share an account, permissions separate no one.
 ## How we will know it was wrong
 
 Changes reach the standard without an amendment record and the detection does not flag them, or the flow is bypassed often enough that the record stops being trusted.
+
+---
+
+Redacted on 2026-12-21 under [ADR 0025](0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md): wording changed to remove data that must not be public. The decision is unchanged.

@@ -13,6 +13,7 @@ This repository is the generic core of team-os. [`README.md`](README.md) says wh
 3. **Every decision gets an ADR** in [`docs/decisions/`](docs/decisions/), with the alternatives that were discarded and why.
    - Use the [template](docs/decisions/TEMPLATE.md).
    - An accepted ADR is never edited. A new ADR supersedes it.
+   - The one exception is removing data that must not be public, marked at the end of the record ([ADR 0025](docs/decisions/0025-redact-accepted-records-that-hold-data-that-must-not-be-public.md)).
 4. **`STATUS.md` is the only place for status.** Update it in the same change that moves something forward. This file and the README carry no dated status.
 5. **One source of truth.**
    - When a concept is explained in `plugins/team-os/standard/`, skills link to it and never repeat it.
