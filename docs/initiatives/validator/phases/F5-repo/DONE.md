@@ -2,7 +2,8 @@
 
 ## Where it runs
 
-- **Branch `validator-f5`:** CI on Linux (Node 22 and 24) and Windows (Node 22), and the reusable workflow on this repository. The run is recorded below once it finishes.
+- **Branch `validator-f5`, since 2026-12-21:** CI green on Linux (Node 22 and 24) and Windows (Node 22), and the reusable workflow on this repository, [run 50855339218](https://github.com/Danielrp551/team-os/actions/runs/50855339218). 150 tests on each runner.
+- **Through pre-commit,** pinned to `060940c`, on a throwaway copy of the fixture: it installed Node 24.16.0 and ran, and failed on a seeded mistake.
 - **On `main`:** after the maintainer approves the merge and ADR 0029 (human checkpoint 3).
 - **Roll back:** revert the merge. The validator goes back to F4, the plugin to 0.0.25, and the root `package.json`, `.pre-commit-hooks.yaml` and reusable workflow disappear.
 
