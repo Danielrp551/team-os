@@ -31,6 +31,69 @@
 - **What comes next.** The research questions, answered with sources and with the mods API tried in an isolated configuration. Then the spec.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
+## §1. Measured diagnosis (2026-12-21)
+
+The corpus is every shell command of this repository's sessions: the main transcript and its 23 subagent transcripts, deduplicated by tool-call id. It stays on the maintainer's laptop, because it holds paths and names that must not be public.
+
+| Fact | Figure | How it was measured |
+|---|---|---|
+| Rules whose guard is a hook still to build | 7 | `grep "Enforced by:.*hook"` over `plugins/team-os/standard/*.md`: TO-GIT-2, 4, 5, TO-TST-8, TO-WRK-1, 5, 6 |
+| Shell commands in the corpus | 994, all Bash | a Node script over the transcripts' `tool_use` entries |
+| Edit and Write calls in the corpus | 401 | the same script |
+| Commands with `git add`, `git commit`, `git push` | 57, 47, 49 | regular expressions over the corpus |
+| `git add -A`, `--all` or `.` | 4, all inside throwaway repositories the session built in the scratchpad for tests | the same expressions, then each match read by hand |
+| `--no-verify` | 3: one real, on a throwaway test repository; two only text (a search of git's documentation, and Go source in an experiment) | the same |
+| Force pushes | 1, `--force-with-lease` to `main`, during the history rewrite the maintainer approved | the same |
+| Writes to `plugins/team-os/standard/` | 31 through Edit or Write, 36 through Bash (`node -e … writeFileSync`, `sed -i`) | the script, over Edit and Write paths and Bash commands |
+| Commands with a pipe | 891 of 994; 34 of them set `pipefail` | the same |
+| Blocks by the credential hook of empresa-os | 2, both false positives: a `grep` filter and a counting script that held the folder's name inside a string; neither touched a credentials folder | the hook's message, searched in the transcript |
+| Bash and PowerShell calls across all the maintainer's local sessions | 296,874 Bash and 17,173 PowerShell (5.5%), in 10 and 9 projects | a streaming Node script over every transcript on the laptop |
+
+**What the figures say:**
+- **No rule was broken in this repository.** Every real use of `git add -A` or `--no-verify` happened in a throwaway repository. A guard gated by the session's project folder would refuse them; a guard gated by the folder the command really acts on would not.
+- **Matching the raw command text is not enough.** Two of three `--no-verify` matches were text, not a flag, and both blocks of the credential hook were text inside a string.
+- **An amendment guard on Edit and Write alone misses most edits:** 36 of 67 writes to the standard went through Bash.
+- **A warning on every pipe would fire on 9 commands of 10.** TO-TST-8 needs a narrower target, or it is noise.
+- **PowerShell is a real path,** about one shell call in twenty across the maintainer's projects.
+
+## §2. What already exists
+
+**The credential hook of empresa-os** (`plugins/empresa-os/scripts/proteger-secretos.mjs`, 168 lines, read 2026-12-21), the closest prior art:
+- A `PreToolUse` command hook with the matcher `Bash|PowerShell`, run as `node …`, so it needs Node on the machine.
+- It acts only when the command contains `git add`, `commit`, `stash` or `push`. Then it splits the whole command on spaces and `; | &`, and refuses when any token looks like a credential path. That split is what caught text inside strings.
+- It removes the `-m "…"` message before splitting, so a commit message cannot trigger it.
+- It also runs `git status --porcelain` in the session's folder, to catch a credential file that `git add -A` would sweep in.
+- It **fails open** on its own errors, the opposite of [ADR 0028](../../decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md).
+
+**The validator's pure reader** (`plugins/team-os/lib/`): five modules that import only one another, so a mod can import them. `repo.mjs` already finds the team-os block (`findBlock`, `BEGIN`, `END`), and `declarations.mjs` reads the declarations and the runbook path.
+
+**The contracts the guards read**, all written and accepted:
+
+| Contract | Where | What a guard needs from it |
+|---|---|---|
+| The team-os block of `AGENTS.md` | [block template](../../../plugins/team-os/templates/repo/agents-block.md) | Whether a folder is adopted |
+| The shared branches | [`standard/declarations.md`](../../../plugins/team-os/standard/declarations.md), and «Shared branches» in the [instance template](../../../plugins/team-os/templates/instance/declarations.md) | Which branches TO-GIT-4 protects |
+| The commands that touch production | «Commands that touch production» in the [runbook template](../../../plugins/team-os/templates/instance/incident-runbook.md) | The patterns TO-WRK-6 asks about. Today they are a free list of examples, not a format |
+| The standard's files | `plugins/team-os/standard/`, the company's and the project's standard folders | What the amendment guard watches |
+
+**The mods API, read on 2026-12-21** (code.claude.com/docs/en/plugins/mods, `events.md`):
+- `tool.call` with a matcher such as `{ tool: 'Bash' }` gives `e.command`; returning `{ deny }` refuses the call with no prompt.
+- `tool.check` returns `allow`, `ask` or `deny`, and `$.ui.ask` asks the person a question, which rejects in `claude -p`.
+- A hook that throws or times out is skipped and the call goes on, unless a `.catch` handler refuses it.
+- `turn.complete` fires when a turn ends, which is where TO-WRK-5 would look.
+
+**Questions for research:**
+1. **The mods API, tried on Claude Code 2.1.353 in an isolated configuration:** whether `.catch` refuses for real; whether one matcher covers Bash and PowerShell and what `e.command` holds for each; `tool.call` against `tool.check` for refusing and for asking; what `ask` does in auto mode and in `claude -p`; the time limit; and what a person sees when the mod does not load.
+2. **How a mod reads files:** the session's project folder, the folder a command acts on, and a file of another installed plugin, such as the company's runbook and declarations.
+3. **How to tell a real flag from text:** what Claude Code itself gives a hook about a compound command, and how existing guards parse shell commands, in Bash and PowerShell.
+4. **Every spelling the git guards must catch, and the ones they must leave alone:** for example `git commit -n` skips hooks but `git push -n` is a dry run, a `+` refspec forces a push, and `git -c core.hooksPath=` skips hooks without the flag.
+5. **Existing command guards for coding agents,** from Anthropic and from the community: what they block, how they ask, and how they keep false positives down.
+6. **How to test a mod without a real session,** so each guard can be seen to fail in CI (TO-TST-2).
+
+## §3. Phases
+
+Detailed after the design.
+
 ## §4. Decisions
 
 | Id | Decision | Approved | Where |
@@ -44,6 +107,7 @@
 | 2026-12-21 | Opened. The frame is drafted for the maintainer. |
 | 2026-12-21 | The maintainer asked what "two working sessions" meant. The unit could not be checked, so the appetite became 8 hours of work, counted in §6. |
 | 2026-12-21 | Frame approved (D-1). Sitting 1 starts. |
+| 2026-12-21 | Diagnosis measured (§1) and what exists mapped (§2), with six research questions. |
 
 ## §6. Time spent
 
