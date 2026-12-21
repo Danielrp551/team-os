@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "level": "company",
+  "prefix": "ACME",
+  "rules": [
+    {
+      "id": "ACME-BE-1",
+      "title": "Work in a worktree, and name it after the ticket",
+      "file": "backend.md",
+      "area": "BE",
+      "strength": "MUST",
+      "state": "warn",
+      "since": "2026-12-21",
+      "enforcedBy": "review",
+      "appliesTo": "all backend sessions"
+    }
+  ],
+  "retired": []
+}

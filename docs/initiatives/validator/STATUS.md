@@ -21,8 +21,14 @@
 - **Out of scope.**
   - The hooks: a separate initiative that reuses the reader.
   - The skills export script for Codex and OpenCode.
-- **Decided so far.** D-1: the frame, size 2, and an appetite of at most two working sessions, with F6 only if it fits ([§4](#4-decisions)).
-- **What comes next.** The maintainer decides the design (human checkpoint 2): the approach, where severity comes from, the debt ratchet, and how a company repository runs the validator.
+- **Decided so far** ([§4](#4-decisions)):
+  - D-1: the frame, size 2, and at most two working sessions, with F6 only if it fits.
+  - D-2: a pure reader, one module of checks per scope, one runner.
+  - D-3: a finding takes the state of the rule it enforces; a finding on a team-os contract always fails.
+  - D-4: every debt file is checked for growth, expiry and count, without running external guards.
+  - D-5: company repositories run the validator through pre-commit and a reusable workflow, pinned to the commit in `core.lock`.
+- **Where it is.** F1 is built and verified locally; it waits for CI on Linux and Windows and for the maintainer's approval to merge.
+- **What comes next.** F2, the plugin.
 - **Rules that govern this work.**
   - English for code and documents ([ADR 0009](../../decisions/0009-write-agent-facing-content-in-english.md)).
   - Code lives inside `plugins/team-os/`, so it reaches every laptop ([ADR 0011](../../decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md)).
@@ -75,11 +81,26 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 5. What `claude plugin validate` already checks, so the validator does not repeat it.
 6. Whether `node:test` is stable on Node LTS, and which YAML subset skill frontmatter really uses.
 
+## §3. Phases
+
+| Phase | What | Visible result | State |
+|---|---|---|---|
+| F1 | The standard: the reader, the runner, the STD checks, `index.json`, and this repository's CI and pre-commit | CI says "87 rules, 0 errors" on Linux and Windows, and a seeded mistake turns it red under its check id | built; waiting for the merge ([DONE](phases/F1-standard/DONE.md)) |
+| F2 | The plugin: version bump and skill checks | A change to a skill without a version bump turns CI red | planned |
+| F3 | Amendments: history lines, removed rules, reused ids, approvers | A changed rule without a history line turns CI red | planned |
+| F4 | A company instance: declarations, `core.lock`, the runbook | The checks pass on a clean "Acme" instance and catch each seeded mistake | planned |
+| F5 | An adopted repository: the block, the files, exceptions, debt, and the pre-commit hook and reusable workflow | The checks run in an "Acme" repository through both entry points | planned |
+| F6 | Work artifacts, if the appetite allows | Detailed when planned | not started |
+
 ## §4. Decisions
 
 | ID | Date | Decision | Approved by | State |
 |---|---|---|---|---|
 | D-1 | 2026-12-21 | **The frame, size 2, and an appetite of at most two working sessions.** Six phases: the standard, the plugin, amendments, the instance, an adopted repository, and work artifacts if the appetite allows. If F1 alone takes more than half a session, stop and re-plan. The hooks and the export script are separate | the maintainer: «okey apruebo» | settled |
+| D-2 | 2026-12-21 | **Three layers: a pure reader shared with the mod, one module of checks per scope, and one runner.** Each check has a stable id. Discarded: growing today's checker in one file, which the mod could not reuse; and one file per check, about forty files before anything shows | the maintainer: «okey apruebo,procede» | settled |
+| D-3 | 2026-12-21 | **A finding takes the state of the rule it enforces, and a finding on a team-os contract always fails.** Rule states come from the `index.json` shipped with the pinned core. Discarded: failing on everything from day one, which would make people skip the hook | the maintainer: «okey apruebo,procede» | settled |
+| D-4 | 2026-12-21 | **Every debt file is checked for growth against the base, expired entries, and a count that matches the rule; the stale-entry side only for the validator's own checks.** Discarded: running external guards and parsing their output, another project | the maintainer: «okey apruebo,procede» | settled |
+| D-5 | 2026-12-21 | **pre-commit through a root `package.json` and `.pre-commit-hooks.yaml` with an exact Node version, and CI through a reusable workflow, both pinned to the commit in `core.lock`.** `adoption.json` carries the company's prefix and `deny` rules, and a `Retired` history line names who approved. Discarded: a composite action, which leaves each repository to set up its own checkout and Node | the maintainer: «okey apruebo,procede» | settled |
 
 ## §5. Log
 
@@ -88,3 +109,6 @@ It does not check `Varies`, tombstones, prefixes, the header sentence, exception
 | 2026-12-21 | The initiative folder lives in `docs/initiatives/`, because this repository has no team-os block to say where initiatives go | this file |
 | 2026-12-21 | A fresh reader reviewed the first spec ([`review-code`](../../../plugins/team-os/skills/review-code/SKILL.md), mode D). It found no invocation contract, a gap between `classes.md` and AE14, a hash check that contradicted `adopt-repo`, company facts an adopted repository cannot reach without network, and non-functional requirements that could not be measured. The spec was rewritten: 32 criteria, check ids, an invocation section, and measurable requirements | [`spec.md`](spec.md) |
 | 2026-12-21 | Research answered the six questions ([`research.md`](research.md)). It added two checks (the name format and the 1,024-character description), the root `package.json` that pre-commit requires, Node 22 as the minimum, and a cap of 10 annotations per step | [`research.md`](research.md) |
+| 2026-12-21 | A fresh reader reviewed the F1 plan. It found weak assertions, a stale index that would hide over-firing checks, an undefined index schema and check context, and imprecise check definitions. The plan was rewritten before any code | [F1 PLAN](phases/F1-standard/PLAN.md) |
+| 2026-12-21 | The first test run failed 3 of 36 seeded cases: STD-12 found the collision but its message did not name TO-DCL-1, as AE2 asks. Fixed; 51 of 51 pass | [F1 VERIFICATION](phases/F1-standard/VERIFICATION.md) |
+| 2026-12-21 | The tree writes `guard: <name>` while `rule-format.md` documented `guard <name>`. The document was aligned with the rules, and the validator accepts only the colon form | `plugins/team-os/standard/rule-format.md` |

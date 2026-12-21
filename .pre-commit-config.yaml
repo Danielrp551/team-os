@@ -21,3 +21,13 @@ repos:
       - id: check-merge-conflict
       - id: check-added-large-files
         args: ["--maxkb=1024"]
+
+  # The team-os validator, on the whole repository (docs/initiatives/validator/).
+  - repo: local
+    hooks:
+      - id: team-os-validator
+        name: team-os validator
+        entry: node plugins/team-os/scripts/validate.mjs
+        language: system
+        pass_filenames: false
+        always_run: true

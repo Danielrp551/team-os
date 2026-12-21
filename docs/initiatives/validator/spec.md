@@ -53,24 +53,24 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE1 | A tree with no problems | The validator runs | It exits 0. It prints the scopes found, and one summary line per scope with its count of problems and warnings | |
-| AE2 | A tree with a problem | The validator runs | It prints `file:line: <check id> message`, where the message names the rule block concerned, if there is one. It exits 1 | |
-| AE3 | The same run, inside GitHub Actions | The validator runs | The first 10 problems appear as error annotations and the first 10 warnings as warning annotations, on their file and line. The full list goes to the job summary | |
-| AE4 | A scope that is detected but holds nothing to check, such as a standard folder with no rule blocks or a plugin with no skills | The validator runs | It reports a problem, so an empty scan never passes (TO-TST-3) | |
-| AE5 | An unknown option, an unreadable file, a base that git cannot resolve, or a crash | The validator runs | It exits 2 with the reason, so a broken run is never read as a clean one | |
-| AE6 | A check that enforces a rule of the standard (for example the `deny` rules of TO-SEC-2) | The rule is in `warn` | Its violations are warnings and the run still passes. In `block`, they fail the run. Checks of team-os's own formats and records always fail the run | |
+| AE1 | A tree with no problems | The validator runs | It exits 0. It prints the scopes found, and one summary line per scope with its count of problems and warnings | `run.test.mjs`: AE1, and the real repository |
+| AE2 | A tree with a problem | The validator runs | It prints `file:line: error <check id> message` (`warning` for a warning), where the message names the rule block concerned, if there is one. It exits 1 | `run.test.mjs`: AE2; every case in `standard.test.mjs` |
+| AE3 | The same run, inside GitHub Actions | The validator runs | The first 10 problems appear as error annotations and the first 10 warnings as warning annotations, on their file and line. The full list goes to the job summary | `run.test.mjs`: both AE3 tests |
+| AE4 | A scope that is detected but holds nothing to check, such as a standard folder with no rule blocks or a plugin with no skills | The validator runs | It reports a problem, so an empty scan never passes (TO-TST-3) | `standard.test.mjs`: STD-00 |
+| AE5 | An unknown option, an unreadable file, a base that git cannot resolve, or a crash | The validator runs | It exits 2 with the reason, so a broken run is never read as a clean one | `run.test.mjs`: AE5 |
+| AE6 | A check that enforces a rule of the standard (for example the `deny` rules of TO-SEC-2) | The rule is in `warn` | Its violations are warnings and the run still passes. In `block`, they fail the run. Checks of team-os's own formats and records always fail the run | `standard.test.mjs`: the two STD-12 cases in warn and in block |
 
 **F1. The standard, at any level**
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE7 | An area file without the header sentence of `rule-format.md` | The validator runs | It reports it | |
-| AE8 | A rule block that breaks the format: a missing field; a malformed or repeated id; a lowercase normative word outside bold, code and quotes; a SHOULD in `block`; a `block` state with no date; an `Enforced by` that is none of the four kinds; a `block` rule enforced by `to build` or `review`; a tombstone with no `Retired:` line and date | The validator runs | It reports each one under its own check id | |
-| AE9 | A rule with **Varies** | It names no rule of a higher level, or a rule of the same level | It reports it | |
-| AE10 | A project or company prefix | It equals the core's `TO`, or the prefix of the other level | It reports it | |
-| AE11 | MUST rules enforced by `review` or `to build` | The validator runs | It lists them as the queue of guards to build, in two groups, without failing | |
-| AE12 | A standard folder | The validator runs with `--write-index` | It writes `index.json` in that folder, sorted by id. Without the option, an `index.json` whose content differs from the rule blocks is a problem | |
-| AE13 | A markdown link to a file, or to an anchor, that does not exist: relative, or absolute to this repository's own files on GitHub | The validator runs | It reports it. Other external links are not checked | |
+| AE7 | An area file without the header sentence of `rule-format.md` | The validator runs | It reports it | `standard.test.mjs`: the three STD-01 cases |
+| AE8 | A rule block that breaks the format: a missing field; a malformed or repeated id; a lowercase normative word outside bold, code and quotes; a SHOULD in `block`; a `block` state with no date; an `Enforced by` that is none of the four kinds; a `block` rule enforced by `to build` or `review`; a tombstone with no `Retired:` line and date | The validator runs | It reports each one under its own check id | `standard.test.mjs`: STD-02 to STD-10, and the passing tombstone and date |
+| AE9 | A rule with **Varies** | It names no rule of a higher level, or a rule of the same level | It reports it | `standard.test.mjs`: the four STD-11 cases |
+| AE10 | A project or company prefix | It equals the core's `TO`, or the prefix of the other level | It reports it | `standard.test.mjs`: the three STD-12 cases |
+| AE11 | MUST rules enforced by `review` or `to build` | The validator runs | It lists them as the queue of guards to build, in two groups, without failing | `run.test.mjs`: AE11 |
+| AE12 | A standard folder | The validator runs with `--write-index` | It writes `index.json` in that folder, sorted by id. Without the option, an `index.json` whose content differs from the rule blocks is a problem | `run.test.mjs`: AE12; `standard.test.mjs`: the two STD-13 cases |
+| AE13 | A markdown link to a file, or to an anchor, that does not exist: relative, or absolute to this repository's own files on GitHub | The validator runs | It reports it. Other external links are not checked | `standard.test.mjs`: STD-14 and STD-15 cases |
 
 **F2. The plugin**
 
@@ -146,3 +146,4 @@ Each check has a stable id, such as `STD-03`, listed in `design.md` with the mis
 
 | Date | What changed in behavior | Phase |
 |---|---|---|
+| 2026-12-21 | The validator checks the standard's format, builds `index.json`, and checks links and anchors | F1 |

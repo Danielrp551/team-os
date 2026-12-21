@@ -109,6 +109,10 @@
     - pre-commit and CI back the mod, because each layer can be turned off.
 
     Research: [`docs/research/2026-12-21-hook-and-validator-runtime.md`](docs/research/2026-12-21-hook-and-validator-runtime.md).
+  - **The validator's first phase, the standard, is built** ([initiative](docs/initiatives/validator/STATUS.md)):
+    - it checks the format of the standard at any level, writes `index.json`, and checks links and anchors;
+    - it runs in CI on Linux and Windows and in pre-commit, and replaces the checker that lived outside the repository;
+    - 51 tests: one seeded mistake per check, each seen to fail without its check.
 
 ## Next
 

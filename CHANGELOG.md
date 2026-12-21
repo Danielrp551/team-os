@@ -6,6 +6,17 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.22 (2026-12-21)**
+
+- The validator, first phase: `scripts/validate.mjs`, with no npm dependencies (ADR 0028).
+  - It checks the standard's format at any level: headers, fields, ids, capitals, enforcers, `block` rules, tombstones, variants and prefixes. It also checks links and anchors.
+  - It writes and checks `index.json`, and lists the queue of guards to build.
+  - Each check has a stable id. A finding on a rule takes that rule's state, and a finding on a team-os format is always an error.
+  - Exit codes 0, 1 and 2, JSON output, and GitHub annotations.
+- The reader in `lib/`, pure functions that the hooks will share.
+- `standard/index.json`, generated.
+- `rule-format.md` now writes `guard: <name>` and `hook: <name>`, as every rule already did, and says which checks exist.
+
 **0.0.21 (2026-12-21)**
 
 - The eighth methodology, `amend-standard`: one flow for every change to a rule, at any level.

@@ -28,7 +28,8 @@ This repository is the generic core of team-os. [`README.md`](README.md) says wh
 
 ## Before you commit
 
-- `pre-commit run --all-files` passes.
+- `pre-commit run --all-files` passes. It runs the validator on the whole repository.
+- When you change the validator, its tests pass: `node --test "tests/validator/*.test.mjs"`.
 - Stage files by explicit path. Never `git add -A` or `git add .`.
 - The subject line is in English, in the imperative, and says what changed.
 

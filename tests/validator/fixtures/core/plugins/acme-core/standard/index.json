@@ -1,0 +1,41 @@
+{
+  "schema": 1,
+  "level": "core",
+  "prefix": "TO",
+  "rules": [
+    {
+      "id": "TO-DCL-1",
+      "title": "The standard",
+      "file": "declarations.md",
+      "area": "DCL",
+      "strength": "MUST",
+      "state": "warn",
+      "since": "2026-12-21",
+      "enforcedBy": "to build",
+      "appliesTo": "every company"
+    },
+    {
+      "id": "TO-WRK-1",
+      "title": "Work in a worktree",
+      "file": "work.md",
+      "area": "WRK",
+      "strength": "MUST",
+      "state": "warn",
+      "since": "2026-12-21",
+      "enforcedBy": "review",
+      "appliesTo": "all sessions"
+    },
+    {
+      "id": "TO-WRK-2",
+      "title": "Close with evidence",
+      "file": "work.md",
+      "area": "WRK",
+      "strength": "SHOULD",
+      "state": "warn",
+      "since": "2026-12-21",
+      "enforcedBy": "to build",
+      "appliesTo": "all sessions"
+    }
+  ],
+  "retired": []
+}

@@ -1,0 +1,11 @@
+{
+  "name": "acme-core",
+  "owner": { "name": "Acme" },
+  "plugins": [
+    {
+      "name": "acme-core",
+      "source": "./plugins/acme-core",
+      "description": "A fixture for the team-os validator's tests."
+    }
+  ]
+}

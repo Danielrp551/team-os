@@ -25,7 +25,7 @@ In lowercase, those words carry no normative weight.
 - **Rule:** <the requirement, using MUST / MUST NOT / SHOULD / SHOULD NOT / MAY>
 - **Why:** <the reason, with dated evidence: an incident, a measurement, or a source>
 - **Strength:** MUST / SHOULD · **State:** warn / block (since YYYY-MM-DD)
-- **Enforced by:** guard <name> / hook <name> / to build: <what> / review
+- **Enforced by:** guard: <name> / hook: <name> / to build: <what> / review
 - **Applies to:** <paths, globs or kinds of change, or "all">
 - **Debt:** none / <count> on YYYY-MM-DD, frozen in `.team-os/debt/<ID>.txt`
 - **Exceptions:** none / <file: reason, decision, until>
@@ -69,8 +69,8 @@ These are two separate axes.
 
 | Kind | Meaning |
 |---|---|
-| `guard <name>` | A test, a lint rule, or a CI check that fails on a violation, named so it can be found |
-| `hook <name>` | A Claude Code hook that blocks or asks before the action |
+| `guard: <name>` | A test, a lint rule, or a CI check that fails on a violation, named so it can be found |
+| `hook: <name>` | A Claude Code hook that blocks or asks before the action |
 | `to build: <what>` | The enforcer is decided but does not exist yet |
 | `review` | The discipline of whoever reviews: the weakest kind |
 
@@ -138,12 +138,21 @@ Agents and tools read the index instead of loading every area. Nobody writes it 
 
 ## What the validator checks
 
-These are the checks still to build:
-- Every rule has every required field.
-- Ids are unique, prefixes do not collide, and no id is reused.
-- Normative words appear in capitals.
-- No MUST is enforced by nothing. MUST rules enforced only by `review` are listed, as the queue of guards to build.
-- `block` rules have a guard.
-- Exceptions match in both directions, and none has expired.
-- Debt files only shrink.
-- `index.json` matches the rule blocks.
+The validator is `scripts/validate.mjs` in the plugin: `node ${CLAUDE_PLUGIN_ROOT}/scripts/validate.mjs [<path>]`. Each check has an id, listed in the [validator's design](https://github.com/Danielrp551/team-os/blob/main/docs/initiatives/validator/design.md#the-checks).
+
+**It checks today:**
+- the header of each area file, with its level, its prefix and the BCP 14 sentence;
+- that every rule has every required field;
+- that ids follow the format, match their file's prefix, and are unique;
+- that normative words appear in capitals;
+- that every rule names one of the four kinds of enforcer, and that a `block` rule has a date and a guard or a hook;
+- tombstones, variants, and prefixes that collide between levels;
+- that `index.json` matches the rule blocks;
+- links and anchors.
+
+It also lists the MUST rules enforced by `review` or `to build`, as the queue of guards to build.
+
+**Still to build:**
+- that no id is reused, and that every change carries its history line;
+- that exceptions match in both directions, and none has expired;
+- that debt files only shrink.

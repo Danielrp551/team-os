@@ -1,0 +1,337 @@
+#!/usr/bin/env node
+// The team-os validator: checks the standard, the plugin, an instance and an adopted repository.
+// Usage: node validate.mjs [<path>] [--format text|json] [--write-index] [--today YYYY-MM-DD]
+// Exit codes: 0 no errors, 1 errors, 2 a broken run.
+// Design: docs/initiatives/validator/design.md in the team-os repository.
+
+import fs from "node:fs";
+import path from "node:path";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+import { normalize } from "../lib/markdown.mjs";
+import { parseArea, toRule, buildIndex, serializeIndex, compareIds } from "../lib/rules.mjs";
+import { checks as standardChecks } from "./checks/standard.mjs";
+
+const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const PLUGIN_DIR = path.resolve(SCRIPT_DIR, "..");
+
+export const ALL_CHECKS = [...standardChecks];
+
+export class UsageError extends Error {}
+
+/** Parses command-line arguments into options. Throws UsageError on a bad one. */
+export function parseArgs(argv) {
+  const opts = { path: ".", format: "text", writeIndex: false, today: null };
+  let pathSet = false;
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === "--format") {
+      const v = argv[++i];
+      if (v !== "text" && v !== "json") throw new UsageError(`--format takes text or json, not "${v}"`);
+      opts.format = v;
+    } else if (a === "--write-index") {
+      opts.writeIndex = true;
+    } else if (a === "--today") {
+      const v = argv[++i];
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v || "")) throw new UsageError(`--today takes a date YYYY-MM-DD, not "${v}"`);
+      opts.today = v;
+    } else if (a.startsWith("-")) {
+      throw new UsageError(`unknown option ${a}`);
+    } else if (!pathSet) {
+      opts.path = a;
+      pathSet = true;
+    } else {
+      throw new UsageError(`unexpected argument ${a}`);
+    }
+  }
+  return opts;
+}
+
+const toPosix = (p) => p.split(path.sep).join("/");
+
+function git(root, args) {
+  try {
+    return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  } catch {
+    return null;
+  }
+}
+
+/** The files to check, relative and with forward slashes, sorted. */
+function enumerate(root) {
+  const listed = git(root, ["ls-files", "-z", "--cached", "--others", "--exclude-standard"]);
+  let files;
+  if (listed !== null) {
+    files = listed.split("\0").filter(Boolean).filter((f) => fs.existsSync(path.join(root, f)));
+  } else {
+    files = [];
+    const walk = (dir) => {
+      for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+        if (e.name === ".git" || e.name === "node_modules") continue;
+        const rel = dir ? `${dir}/${e.name}` : e.name;
+        if (e.isDirectory()) walk(rel);
+        else files.push(rel);
+      }
+    };
+    walk("");
+  }
+  return [...new Set(files.map(toPosix))].sort();
+}
+
+/** The GitHub slug of the origin remote, such as owner/repo, or null. */
+function remoteSlug(root) {
+  const url = git(root, ["remote", "get-url", "origin"]);
+  if (!url) return null;
+  const m = url.trim().match(/github\.com[:/]+([^/]+\/[^/]+?)(?:\.git)?\/?$/i);
+  return m ? m[1] : null;
+}
+
+/** An existence test that is case-sensitive on every platform. */
+function makeExists(root) {
+  const listings = new Map();
+  const list = (dir) => {
+    if (!listings.has(dir)) {
+      try {
+        listings.set(dir, new Set(fs.readdirSync(path.join(root, dir))));
+      } catch {
+        listings.set(dir, null);
+      }
+    }
+    return listings.get(dir);
+  };
+  return (rel) => {
+    if (rel === "." || rel === "") return true;
+    const parts = rel.split("/");
+    let dir = "";
+    for (const part of parts) {
+      const names = list(dir);
+      if (!names || !names.has(part)) return false;
+      dir = dir ? `${dir}/${part}` : part;
+    }
+    return true;
+  };
+}
+
+function today() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/** Builds everything the checks read. */
+function buildContext(root, opts) {
+  const files = enumerate(root);
+  const texts = new Map();
+  const text = (rel) => {
+    if (!texts.has(rel)) texts.set(rel, normalize(fs.readFileSync(path.join(root, rel), "utf8")));
+    return texts.get(rel);
+  };
+  const exists = makeExists(root);
+
+  const hasMarketplace = fs.existsSync(path.join(root, ".claude-plugin", "marketplace.json"));
+  if (hasMarketplace) {
+    try {
+      JSON.parse(text(".claude-plugin/marketplace.json"));
+    } catch (e) {
+      throw new UsageError(`.claude-plugin/marketplace.json cannot be parsed: ${e.message}`);
+    }
+  }
+
+  const standardDirs = [];
+  if (hasMarketplace && fs.existsSync(path.join(root, "plugins"))) {
+    for (const e of fs.readdirSync(path.join(root, "plugins"), { withFileTypes: true })) {
+      if (e.isDirectory() && fs.existsSync(path.join(root, "plugins", e.name, "standard"))) standardDirs.push(`plugins/${e.name}/standard`);
+    }
+  }
+  if (fs.existsSync(path.join(root, "plugin", "standard"))) standardDirs.push("plugin/standard");
+  standardDirs.sort();
+
+  const standards = standardDirs.map((dir) => {
+    const areas = [];
+    for (const f of files) {
+      if (!f.startsWith(dir + "/") || !f.endsWith(".md") || f.slice(dir.length + 1).includes("/")) continue;
+      const area = parseArea(text(f));
+      if (area.isArea) areas.push({ file: f, area });
+    }
+    const index = buildIndex(areas.map(({ file, area }) => ({ file: file.slice(dir.length + 1), area })));
+    return { dir, areas, index, level: index.level, prefix: index.prefix };
+  });
+
+  const coreRules = new Map();
+  const core = standards.find((s) => s.level === "core");
+  if (core) {
+    for (const { file, area } of core.areas) {
+      for (const block of area.blocks) {
+        const r = toRule(block, file);
+        if (r.valid && !r.tombstone) coreRules.set(r.id, r);
+      }
+    }
+  } else {
+    const shipped = path.join(PLUGIN_DIR, "standard", "index.json");
+    if (fs.existsSync(shipped)) {
+      for (const r of JSON.parse(fs.readFileSync(shipped, "utf8")).rules || []) coreRules.set(r.id, r);
+    }
+  }
+
+  const linkFiles = hasMarketplace
+    ? files.filter((f) => f.toLowerCase().endsWith(".md"))
+    : files.filter((f) => f.toLowerCase().endsWith(".md") && standardDirs.some((d) => f.startsWith(d + "/")));
+
+  return {
+    root,
+    files,
+    text,
+    exists,
+    standards,
+    coreRules,
+    remote: remoteSlug(root),
+    linkFiles,
+    today: opts.today || today(),
+  };
+}
+
+function severityOf(check, ctx) {
+  if (check.severityFrom === "contract") return "error";
+  const rule = ctx.coreRules.get(check.severityFrom);
+  return rule && rule.state === "block" ? "error" : "warning";
+}
+
+function compareFindings(a, b) {
+  if (a.file !== b.file) return a.file < b.file ? -1 : 1;
+  if (a.line !== b.line) return a.line - b.line;
+  if (a.check !== b.check) return a.check < b.check ? -1 : 1;
+  return a.message < b.message ? -1 : a.message > b.message ? 1 : 0;
+}
+
+/** Escapes a workflow-command message the way @actions/core does. */
+export function escapeData(s) {
+  return String(s).replace(/%/g, "%25").replace(/\r/g, "%0D").replace(/\n/g, "%0A");
+}
+
+/** Escapes a workflow-command property the way @actions/core does. */
+export function escapeProperty(s) {
+  return escapeData(s).replace(/:/g, "%3A").replace(/,/g, "%2C");
+}
+
+/** GitHub annotations for at most 10 errors and 10 warnings, and the full list for the job summary. */
+export function githubOutput(findings) {
+  const lines = [];
+  for (const severity of ["error", "warning"]) {
+    for (const f of findings.filter((x) => x.severity === severity).slice(0, 10)) {
+      lines.push(`::${severity} file=${escapeProperty(f.file)},line=${f.line},title=${escapeProperty(f.check)}::${escapeData(f.message)}`);
+    }
+  }
+  const summary = ["## team-os validator", ""];
+  if (findings.length === 0) summary.push("No problems.");
+  for (const f of findings) summary.push(`- \`${f.file}:${f.line}\` ${f.severity} ${f.check}: ${f.message}`);
+  return { annotations: lines, summary: summary.join("\n") + "\n" };
+}
+
+function readVersion() {
+  try {
+    return JSON.parse(fs.readFileSync(path.join(PLUGIN_DIR, ".claude-plugin", "plugin.json"), "utf8")).version;
+  } catch {
+    return "unknown";
+  }
+}
+
+/**
+ * Runs the validator. Returns { code, stdout, findings, report }.
+ * `checks` defaults to every check; tests pass a subset to see each check matter.
+ */
+export function run(opts, checks = ALL_CHECKS, env = process.env) {
+  const started = Date.now();
+  const root = path.resolve(opts.path);
+  if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new UsageError(`the path ${opts.path} is not a folder`);
+
+  const ctx = buildContext(root, opts);
+
+  if (opts.writeIndex) {
+    for (const s of ctx.standards) {
+      if (s.areas.length) fs.writeFileSync(path.join(root, s.dir, "index.json"), serializeIndex(s.index));
+    }
+  }
+
+  const findings = [];
+  for (const check of checks) {
+    const severity = severityOf(check, ctx);
+    for (const f of check.run(ctx)) findings.push({ ...f, severity, scope: check.scope });
+  }
+  findings.sort(compareFindings);
+
+  const scopes = [];
+  for (const s of ctx.standards) scopes.push({ scope: "standard", path: s.dir });
+  if (ctx.linkFiles.length) scopes.push({ scope: "links", path: null });
+
+  const count = (list) => ({
+    errors: list.filter((f) => f.severity === "error").length,
+    warnings: list.filter((f) => f.severity === "warning").length,
+  });
+
+  const summaries = [];
+  for (const s of ctx.standards) {
+    const mine = findings.filter((f) => f.scope === "standard" && (f.file === s.dir || f.file.startsWith(s.dir + "/")));
+    summaries.push({ scope: "standard", path: s.dir, rules: s.index.rules.length, ...count(mine) });
+  }
+  if (ctx.linkFiles.length) {
+    summaries.push({ scope: "links", files: ctx.linkFiles.length, remote: ctx.remote, ...count(findings.filter((f) => f.scope === "links")) });
+  }
+
+  const queue = ctx.standards.map((s) => ({
+    path: s.dir,
+    review: s.index.rules.filter((r) => r.strength === "MUST" && r.enforcedBy === "review").map((r) => r.id).sort(compareIds),
+    toBuild: s.index.rules.filter((r) => r.strength === "MUST" && r.enforcedBy === "to build").map((r) => r.id).sort(compareIds),
+  }));
+
+  const totals = count(findings);
+  const code = totals.errors > 0 ? 1 : 0;
+  const version = readVersion();
+  const out = [];
+
+  if (opts.format === "json") {
+    const report = {
+      version,
+      scopes,
+      findings: findings.map(({ file, line, severity, check, rule, message }) => ({ file, line, severity, check, rule, message })),
+      summary: { ...totals, scopes: summaries },
+      queue,
+    };
+    out.push(JSON.stringify(report, null, 2));
+    return { code, stdout: out.join("\n") + "\n", findings, report };
+  }
+
+  const scopeText = scopes.map((s) => (s.scope === "links" ? `links (${ctx.linkFiles.length} files)` : `standard (${s.path})`)).join(", ");
+  out.push(`team-os validator ${version} · scopes: ${scopeText || "none"}`);
+  for (const f of findings) out.push(`${f.file}:${f.line}: ${f.severity} ${f.check} ${f.message}`);
+  for (const s of summaries) {
+    if (s.scope === "standard") out.push(`standard ${s.path}: ${s.rules} rules, ${s.errors} errors, ${s.warnings} warnings`);
+    else out.push(`links: ${s.files} files, ${s.errors} errors, ${s.warnings} warnings${s.remote ? "" : " (absolute GitHub links not checked: no origin remote)"}`);
+  }
+  for (const q of queue) {
+    out.push(`queue ${q.path}, MUST enforced by review (${q.review.length}): ${q.review.join(", ") || "none"}`);
+    out.push(`queue ${q.path}, MUST enforced by to build (${q.toBuild.length}): ${q.toBuild.join(", ") || "none"}`);
+  }
+
+  if (env.GITHUB_ACTIONS === "true") {
+    const gh = githubOutput(findings);
+    out.push(...gh.annotations);
+    if (env.GITHUB_STEP_SUMMARY) fs.appendFileSync(env.GITHUB_STEP_SUMMARY, gh.summary);
+  }
+
+  out.push(`done: ${totals.errors} errors, ${totals.warnings} warnings in ${Date.now() - started} ms`);
+  return { code, stdout: out.join("\n") + "\n", findings };
+}
+
+function main() {
+  try {
+    const opts = parseArgs(process.argv.slice(2));
+    const result = run(opts);
+    process.stdout.write(result.stdout);
+    process.exitCode = result.code;
+  } catch (e) {
+    const reason = e instanceof UsageError ? e.message : `internal error: ${e && e.stack ? e.stack : e}`;
+    process.stderr.write(`team-os validator: ${reason}\n`);
+    process.exitCode = 2;
+  }
+}
+
+const invoked = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (invoked) main();

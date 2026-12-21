@@ -24,7 +24,7 @@ One script, with every check written inline, tested by running it on fixture fol
 - **Ties us to:** the check ids and the finding shape below.
 - **Fits our case:** the phases map one to one onto the modules, and the mod imports only the reader.
 
-**Recommendation:** C. **Decided:** pending (§4 of STATUS).
+**Recommendation:** C. **Decided:** D-2, with D-3 to D-5 ([STATUS §4](STATUS.md#4-decisions)).
 
 ## Architecture
 
@@ -136,7 +136,7 @@ F6 adds its checks when it is planned.
 **The finding.** `{ check, file, line, message, rule }`, plus a severity the runner adds. Owner: the runner. Ordering: file, line, check id.
 
 **The output.**
-- **Text, one problem per line:** `file:line: <check id> message`.
+- **Text, one problem per line:** `file:line: error|warning <check id> message`.
 - **Inside GitHub Actions:** the same, plus annotations for the first 10 errors and the first 10 warnings, because GitHub keeps at most 10 of each per step. The full list goes to the job summary.
 - **`--format json`:** the findings as an array, for tools.
 - **The last line:** the counts and the elapsed time.
