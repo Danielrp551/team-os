@@ -20,3 +20,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0014](0014-one-owner-approves-what-binds.md) | One owner approves what binds; anyone can add a warn-only rule | 2026-12-20 |
 | [0015](0015-research-with-judgment-as-a-shared-step.md) | Research with judgment, as a shared step of every methodology | 2026-12-21 |
 | [0016](0016-build-systems-with-sized-ceremony-and-a-living-spec.md) | Build systems with sized ceremony, a living spec and vertical phases | 2026-12-21 |
+| [0017](0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) | Reuse the built-in code review, and add conformance, risk lenses and validation | 2026-12-21 |

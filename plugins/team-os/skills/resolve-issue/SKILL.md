@@ -76,8 +76,8 @@ When in doubt, take the heavier path.
 **7. Verify with evidence.** Re-run the original reproduction, not only the new test, and also the verification the project declares. Check screens in a browser.
 *Done when:* the evidence is attached to the pull request record, with its level on the ladder.
 
-**8. Independent review.** Hand the diff, the acceptance criterion and the applicable standard to a read-only subagent that has not seen this session. Ask it to skip style, report only problems it can show, and validate each finding before reporting it. Fix the critical findings and record the rest.
-*Done when:* no critical finding is open.
+**8. Independent review.** Run `review-code` in mode A, before your own pull request, at the level its risk table gives. The reviewer receives the diff, the acceptance criterion and the applicable standard, but never this session. Fix the blocking findings and record what was done with each one.
+*Done when:* no blocking finding is open.
 
 ### Deliver
 

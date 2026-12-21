@@ -30,7 +30,7 @@ Cover the ones that apply: performance, security, cost, availability, data reten
 
 ## The fresh reader
 
-When the spec seems complete, give it to a subagent that has not seen this session. Ask it what a builder would still need to know, and where two people could read a criterion two different ways.
+When the spec seems complete, review it with `review-code` in mode D, which gives it to a reader that has not seen this session. Ask it what a builder would still need to know, and where two people could read a criterion two different ways.
 - Answer what the code or the documents can answer.
 - Bring to the person only the questions that only the person can answer.
 

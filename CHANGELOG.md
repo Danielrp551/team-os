@@ -6,6 +6,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.4 (2026-12-21)**
+
+- The third methodology, `review-code`, with four modes: your own pull request, someone else's, answering received comments, and a spec or a plan. It uses the built-in `/code-review` for correctness, adds conformance and risk lenses, validates every finding, and has three risk levels. Its references cover finding rules, the report, receiving comments, and reviewing specs and plans.
+- Two read-only subagents, `reviewer` and `validator`.
+- A `REVIEW.md` template for adopting repositories.
+- ADR 0017, and the prior-art research for code review.
+- `resolve-issue` and `build-system` now hand their reviews to `review-code`.
+
 **0.0.3 (2026-12-21)**
 
 - The second methodology, `build-system`. It is spec-driven and test-driven together, with three sizes, an initiative folder, a living spec, vertical phases, and four human checkpoints. Its references cover decisions, spec writing, phases, and the small-feature record.

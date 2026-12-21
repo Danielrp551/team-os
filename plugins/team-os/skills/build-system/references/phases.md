@@ -20,7 +20,7 @@ For each phase, write both documents before you implement it.
   - the risks.
 - **`VERIFICATION.md`:** how each criterion of this phase will be checked, in which environment, and what result counts. Write it before you see any results, so the bar cannot move afterwards.
 
-Then a fresh-context subagent reviews the plan, read-only. Record its findings, and what you changed because of them, in the last section of `PLAN.md`.
+Then review the plan with `review-code` in mode D: a read-only reader with fresh context. Record its findings, and what you changed because of them, in the last section of `PLAN.md`.
 
 ## During the phase
 
@@ -35,7 +35,7 @@ Then a fresh-context subagent reviews the plan, read-only. Record its findings, 
 ## Delivering a phase
 
 1. Fill the evidence column of `VERIFICATION.md`, one row per criterion.
-2. Get an independent review of the diff against the spec.
+2. Review the diff against the spec with `review-code` in mode A.
 3. Open a pull request that links the criteria and the phase documents. A person merges it.
 4. Deploy only with the person's explicit authorization. Verify what is actually serving, not the exit code of the deploy.
 5. Write `DONE.md`: where it runs, since when, how to roll back, what changed in behavior, and what remains.

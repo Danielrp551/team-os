@@ -8,3 +8,4 @@ Dated research behind the decisions. Each file says how it was done, separates f
 | 2026-12-20 | [Which language agent-facing content should use](2026-12-20-instruction-language.md) |
 | 2026-12-21 | [How existing methodologies resolve an issue](2026-12-21-issue-resolution-prior-art.md) |
 | 2026-12-21 | [How spec-driven tools and open methodologies build a system](2026-12-21-spec-driven-prior-art.md) |
+| 2026-12-21 | [How code review is done with agents, and what to reuse](2026-12-21-code-review-prior-art.md) |

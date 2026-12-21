@@ -97,7 +97,7 @@ Write each finding to `research.md` with its decision: adopt, adapt or discard.
 - non-functional requirements, with numbers;
 - what is out of scope.
 
-At most three open questions may remain before design. Then a fresh-context subagent reads the spec and returns its questions. Only the ones the person alone can answer go to the person.
+At most three open questions may remain before design. Then review the spec with `review-code` in mode D, which uses a fresh-context reader. Only the questions the person alone can answer go to the person.
 *Done when:* the spec is complete and the fresh reader found no unanswered gap.
 
 **6. Design with alternatives.** In `design.md`, compare two or three approaches (the minimal, the clean and the pragmatic), with their costs, and recommend one. Then:
@@ -114,7 +114,7 @@ Present each open decision on its own (`references/decisions.md`).
 - Each phase delivers a visible result and can be verified on its own. Never cut it as "first the schema, then the API, then the screen".
 - For a new system, the first phase is a thin skeleton that runs end to end.
 
-For each phase, write `PLAN.md` and `VERIFICATION.md` before any code, and have a fresh-context subagent review the plan.
+For each phase, write `PLAN.md` and `VERIFICATION.md` before any code, and review the plan with `review-code` in mode D.
 *Done when:* the phases table in `STATUS.md` is filled, and the first phase has its plan reviewed and its verification written.
 
 ### Build, one phase at a time
@@ -129,8 +129,8 @@ Once the plan is approved, execution is continuous, and every judgment call is r
 
 *Done when:* every criterion of the phase has its test, and red-green holds.
 
-**9. Verify against `VERIFICATION.md`.** Record evidence for every criterion, in the environment the project's policy allows. Then have a read-only subagent that has not seen this session review the diff against the spec. It skips style and reports only problems it can show.
-*Done when:* every criterion of the phase has evidence, and no critical review finding is open.
+**9. Verify against `VERIFICATION.md`.** Record evidence for every criterion, in the environment the project's policy allows. Then run `review-code` in mode A against the spec, at the level its risk table gives.
+*Done when:* every criterion of the phase has evidence, and no blocking review finding is open.
 
 **10. Deliver the phase.**
 1. Open the pull request, linking the criteria and the phase documents.

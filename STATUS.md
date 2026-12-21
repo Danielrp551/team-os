@@ -18,10 +18,15 @@
     - It has three sizes, an initiative folder with fixed English file names, a living spec, vertical phases, and acceptance criteria linked to tests by ID ([ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)).
     - Templates: [`templates/documents/initiative/`](plugins/team-os/templates/documents/initiative/).
     - Prior art: [`docs/research/2026-12-21-spec-driven-prior-art.md`](docs/research/2026-12-21-spec-driven-prior-art.md).
+  - Methodology 3 accepted, **review code**: [`review-code`](plugins/team-os/skills/review-code/SKILL.md).
+    - It reuses the built-in `/code-review` for correctness, and adds conformance and risk lenses, validation of every finding, three risk levels and four modes.
+    - Two read-only subagents, [`reviewer`](plugins/team-os/agents/reviewer.md) and [`validator`](plugins/team-os/agents/validator.md), and a [`REVIEW.md` template](plugins/team-os/templates/repo/REVIEW.md) ([ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md)).
+    - `resolve-issue` and `build-system` now hand their reviews to it.
+    - Prior art: [`docs/research/2026-12-21-code-review-prior-art.md`](docs/research/2026-12-21-code-review-prior-art.md).
 
 ## Next
 
-1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): run an analysis, review code, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
+1. **Review the remaining methodologies with the maintainer, one at a time** ([ADR 0002](docs/decisions/0002-build-each-methodology-from-practice-and-approve-it-one-by-one.md)): run an analysis, handle an incident, amend the standard, adopt team-os in a repository, create a company instance.
 2. **Write the rule format and the core base standard** ([ADR 0007](docs/decisions/0007-limit-v1-to-standard-methodologies-tools-and-instance-template.md)).
 3. **Build the validator, the hooks and the CI template.** The validator must fail in two cases:
    - when the plugin changes without a version bump ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md));
@@ -41,6 +46,8 @@
 | Whether `claude plugin eval` fits the activation test, to check in the docs | [ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md) |
 | `resolve-issue` depends on things other methodologies still have to define: the team-os block in each repository's `AGENTS.md` (where tickets live, the standard's three levels, the verification policy), the domain sources of an instance, the amend-the-standard flow, and the full reviewer. Revisit it once those exist | [ADR 0015](docs/decisions/0015-research-with-judgment-as-a-shared-step.md) |
 | `when_to_use` is a Claude Code field, outside the Agent Skills standard. Check how Codex and OpenCode handle it | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
+| Whether the local `/code-review` honors the `REVIEW.md` exclusions and nit cap on an unprotected default branch. The managed service does not; the local documentation says nothing | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
+| What a normal review costs in plan usage. Measure it on the first real reviews | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 
 ## Risks
 
