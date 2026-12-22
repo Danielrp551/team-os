@@ -25,6 +25,14 @@ export function codeViolations(text) {
   return bad;
 }
 
+/** The mod reaches nothing outside the session: no process, network or write through $, no fetch (hooks spec). */
+export function modViolations(text) {
+  const bad = [...text.matchAll(/\$\.(process|http|model|agent|fs\.(?:write|remove|rename|copy))\b/g)].map((m) => `$.${m[1]}`);
+  if (/\bfetch\s*\(/.test(text)) bad.push("fetch(");
+  bad.push(...importsOf(text).filter((s) => s !== "claude-code" && s !== "claude-code/testing" && !s.startsWith("../lib/") && !s.startsWith("./")));
+  return bad;
+}
+
 /** A package.json declares no dependency of any kind. */
 export function packageViolations(json) {
   const p = JSON.parse(json);
@@ -41,6 +49,17 @@ test("the scanners catch planted violations", () => {
   assert.deepEqual(codeViolations("const r = await fetch (url);"), ["fetch("]);
   assert.deepEqual(packageViolations('{"name":"x","dependencies":{"yaml":"2"}}'), ["dependencies"]);
   assert.deepEqual(packageViolations('{"name":"x","devDependencies":{}}'), []);
+  assert.deepEqual(modViolations("await $.process.run(['git'])"), ["$.process"]);
+  assert.deepEqual(modViolations("await $.fs.write(p, t)"), ["$.fs.write"]);
+  assert.deepEqual(modViolations("import x from \"node:fs\";"), ["node:fs"]);
+  assert.deepEqual(modViolations("await $.fs.read(p); import { judgeShell } from \"../lib/guards.mjs\";"), []);
+});
+
+test("the mod reaches nothing outside the session", () => {
+  const dir = path.join(PLUGIN, "hooks");
+  const files = fs.readdirSync(dir).filter((f) => /\.tsx?$/.test(f) && !/\.test\.tsx?$/.test(f));
+  assert.ok(files.length > 0, "the mod has a module");
+  for (const f of files) assert.deepEqual(modViolations(fs.readFileSync(path.join(dir, f), "utf8")), [], f);
 });
 
 test("the reader imports nothing from node: or npm", () => {

@@ -35,3 +35,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0029](0029-record-an-exception-to-a-higher-levels-rule-in-its-marker-and-decision.md) | Record an exception to a higher level's rule in its marker and the decision it names | 2026-12-21 |
 | [0030](0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md) | Outside adopted repositories, guard only credentials, and let a failure pass (superseded by 0031) | 2026-12-21 |
 | [0031](0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md) | Outside adopted repositories, guard credentials and the standard, and let a failure pass | 2026-12-21 |
+| [0032](0032-read-shell-commands-with-our-own-reader-of-the-guards-subset.md) | Read shell commands with our own reader of the guards' subset | 2026-12-21 |

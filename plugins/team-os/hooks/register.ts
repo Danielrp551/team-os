@@ -1,0 +1,71 @@
+// The team-os mod: the guards of the standard, before each shell call of a session.
+// The decisions live in the pure reader (../lib); this module only reads the context through $ and answers.
+// See docs/initiatives/hooks/ in the team-os core repository.
+
+import type { Register } from 'claude-code'
+import { judgeShell } from '../lib/guards.mjs'
+import { repoOf, adoptionOf } from '../lib/where.mjs'
+
+const ON = 'team-os: guards on'
+
+const FAILED =
+  'team-os: a guard failed, so this call is refused in a repository that adopted team-os. ' +
+  'Tell the person. To work without team-os in this folder, they can turn the plugin off for it: ' +
+  'add "enabledPlugins": { "team-os@<marketplace>": false } to .claude/settings.local.json, ' +
+  'with the marketplace they installed team-os from.'
+
+type Io = { kind(p: string): Promise<'file' | 'dir' | null>; read(p: string): Promise<string> }
+
+function ioOf($: any): Io {
+  return {
+    async kind(p) {
+      try {
+        const s = await $.fs.stat(p)
+        return s.kind === 'dir' ? 'dir' : 'file'
+      } catch (no: any) {
+        if (/ENOENT/.test(String(no?.message ?? no))) return null
+        throw no
+      }
+    },
+    async read(p) {
+      return await $.fs.read(p)
+    },
+  }
+}
+
+const shellOf = (tool: string) => (tool === 'PowerShell' ? 'powershell' : 'bash')
+
+export const register: Register = on => {
+  on('session.start', async ($, e, next) => {
+    const out = await next(e)
+    try {
+      const io = ioOf($)
+      const adopted = (await adoptionOf(await repoOf(e.cwd, io), io)) === 'adopted'
+      $.ui.status(adopted ? ON : undefined)
+    } catch {
+      // the status line is a sign, not a guard: a failure here leaves it as it was
+    }
+    return out
+  })
+
+  on('tool.check', { tool: ['Bash', 'PowerShell'] }, async ($, e, next) => {
+    const command = String((e.input as { command?: unknown })?.command ?? '')
+    const cwd = await $.session.cwd()
+    const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($))
+    $.ui.status(r.startAdopted ? ON : undefined)
+    if (r.answer === 'refuse') return { decision: 'deny', reason: r.reason }
+    const below = await next(e)
+    if (r.answer === 'ask' && below.decision !== 'deny') return { decision: 'ask', reason: r.reason }
+    return below
+  }).catch(async ($, e, next) => {
+    // Fail closed where the standard applies (ADR 0028, ADR 0031): read the adoption again, on the shortest path.
+    try {
+      const io = ioOf($)
+      const adoption = await adoptionOf(await repoOf(await $.session.cwd(), io), io)
+      if (adoption === 'not') return await next(e)
+    } catch {
+      // the adoption cannot be known: refuse
+    }
+    return { decision: 'deny', reason: FAILED }
+  })
+}

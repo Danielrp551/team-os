@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Added
 
+**0.0.31 (2026-12-21)**
+
+- The team-os mod (`hooks/register.ts`), loaded by Claude Code 2.1.287 or later, and tested on 2.1.354. Before each Bash or PowerShell call it asks the reader, and refuses, asks or lets the call pass. When a guard fails in an adopted repository, the call is refused, with how to turn team-os off for one folder; outside one, the call goes on (ADR 0031). A status line under the prompt reads `team-os: guards on` in an adopted repository.
+- CI checks that the mod loads, that its guard has its failure handler, that it calls nothing outside the session, and that its tests ran and passed.
+
 **0.0.30 (2026-12-21)**
 
 - The reader the hooks use, pure and shared with the validator (`lib/shell.mjs`, `lib/git-args.mjs`, `lib/where.mjs`, `lib/guards.mjs`). It reads Bash and PowerShell commands into simple commands and their arguments: quotes, separators, comments, redirections, heredocs and here-strings, `$( … )`, backticks and process substitutions, PowerShell's blocks, function definitions, and variables assigned earlier in the same command. It knows which repository each command acts on, and whether that repository adopted team-os.

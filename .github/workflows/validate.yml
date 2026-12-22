@@ -71,8 +71,34 @@ jobs:
       - name: The validator's tests
         run: node --test "tests/validator/*.test.mjs"
 
+      - name: The hooks' reader and guards
+        run: node --test "tests/hooks/*.test.mjs"
+
       - name: The validator on this repository
         run: node plugins/team-os/scripts/validate.mjs
+
+  mod:
+    name: The mod loads, fails closed, and passes its tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Pinned, so a new Claude Code changes nothing here until this line moves (hooks initiative, F1).
+      - name: Claude Code 2.1.354
+        run: npm install -g @anthropic-ai/claude-code@2.1.354
+
+      # An empty configuration: no login, no settings, no other plugin.
+      - name: The mod check, and the check's own test
+        env:
+          CLAUDE_CONFIG_DIR: ${{ runner.temp }}/claude-config
+        run: |
+          mkdir -p "$CLAUDE_CONFIG_DIR"
+          node tests/hooks/check-mod.mjs plugins/team-os
+          node --test "tests/hooks/mod/*.test.mjs"
 
   reusable:
     name: The reusable workflow, on this repository
