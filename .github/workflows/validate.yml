@@ -78,8 +78,15 @@ jobs:
         run: node plugins/team-os/scripts/validate.mjs
 
   mod:
-    name: The mod loads, fails closed, and passes its tests
-    runs-on: ubuntu-latest
+    name: The mod loads, fails closed, and passes its tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
 

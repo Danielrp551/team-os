@@ -74,6 +74,7 @@ function readBash(src, errors) {
   let i = 0;
   const pending = []; // heredocs waiting for the next newline: { delim, quoted, strip, cmd }
   const vars = new Map(); // variables assigned a static value earlier in the same command
+  const exported = new Map(); // variables exported earlier in the same command, in the environment of the commands after
 
   /** At a "$": a variable assigned earlier in this command, read as its value. */
   function knownVar() {
@@ -271,8 +272,29 @@ function readBash(src, errors) {
   }
 
   /** One simple command, or a subshell. Returns its steps. */
+  /** Skips an arithmetic ((…)) at i. */
+  function skipArithmetic() {
+    const close = matchParen(src, i + 1);
+    if (close === null) { errors.push("an unclosed arithmetic expression"); i = src.length; return; }
+    i = close + 1;
+  }
+
+  /** Skips a [[ … ]] test at i, after its opening word: it runs nothing but its substitutions. */
+  function skipTest(steps) {
+    for (let k = i; k < src.length; k++) {
+      const c = src[k];
+      if (c === "\\") { k++; continue; }
+      if (c === "\x27") { const e = src.indexOf("\x27", k + 1); if (e < 0) break; k = e; continue; }
+      if (c === "$" && src[k + 1] === "(") { const e = matchParen(src, k + 2); if (e === null) break; steps.push(...readInner(src.slice(k + 2, e))); k = e; continue; }
+      if (src.startsWith("]]", k)) { i = k + 2; return; }
+    }
+    errors.push("an unclosed [[ test");
+    i = src.length;
+  }
+
   function parseCommand(until) {
     skipBlanks();
+    if (src[i] === "(" && src[i + 1] === "(") { skipArithmetic(); return []; }
     if (src[i] === "(") {
       i++;
       const out = [{ kind: "scope", steps: parseList(")") }];
@@ -287,11 +309,13 @@ function readBash(src, errors) {
       return out;
     }
     const cmd = newCmd();
+    for (const [name, value] of exported) cmd.env[name] = value;
     const steps = [];
     let skippingFor = false;
     while (i < src.length) {
       skipBlanks();
       const c = src[i];
+      if (c === "(" && src[i + 1] === "(" && (skippingFor || !cmd.argv.length)) { skipArithmetic(); continue; }
       if ((c === "<" || c === ">") && src[i + 1] === "(") {
         // a process substitution: its commands run, and the word they stand for is dynamic
         i += 2;
@@ -326,6 +350,14 @@ function readBash(src, errors) {
       }
       const w = readWord();
       steps.push(...w.pre);
+      if (w.value.endsWith("=") && src[i] === "(") {
+        // an array: name=( … ). Its elements are data
+        const close = matchParen(src, i + 1);
+        if (close === null) { errors.push("an unclosed array"); i = src.length; break; }
+        w.value += src.slice(i, close + 1);
+        i = close + 1;
+      }
+      if (!cmd.argv.length && !w.dynamic && w.value === "[[") { skipTest(steps); continue; }
       if (!cmd.argv.length) {
         if (skippingFor) continue;
         if (w.assign !== null && w.assign !== undefined) {
@@ -352,7 +384,10 @@ function readBash(src, errors) {
     } else if (DECLARERS.has(cmd.argv[0])) {
       cmd.argv.forEach((a, k) => {
         const m = k > 0 && /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(a);
-        if (m) { if (cmd.dynamic[k]) vars.delete(m[1]); else vars.set(m[1], m[2]); }
+        if (m) {
+          if (cmd.dynamic[k]) vars.delete(m[1]); else vars.set(m[1], m[2]);
+          if (cmd.argv[0] === "export") exported.set(m[1], m[2]);
+        }
       });
     }
     const step = clean(finish(cmd));
@@ -677,6 +712,11 @@ export function readCommand(text, shell) {
   const errors = [];
   if (utf8Length(text) > MAX_TEXT) return { steps: [], errors: ["the command is over 128 KiB"] };
   const src = String(text).replace(/\r\n?/g, "\n");
-  const steps = shell === "powershell" ? readPowerShell(src, errors) : readBash(src, errors);
-  return { steps, errors };
+  try {
+    const steps = shell === "powershell" ? readPowerShell(src, errors) : readBash(src, errors);
+    return { steps, errors };
+  } catch {
+    // the reader itself failed, as on a command nested thousands of levels deep: it is unreadable
+    return { steps: [], errors: ["the command is nested too deeply to read"] };
+  }
 }

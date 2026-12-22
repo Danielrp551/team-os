@@ -45,7 +45,10 @@ const passed = Number((/(\d+) pass/.exec(t.out) ?? [])[1] ?? 0);
 const failed = Number((/(\d+) fail/.exec(t.out) ?? [])[1] ?? 0);
 if (t.status !== 0) problems.push(`claude plugin test exited ${t.status}`);
 if (passed < 1) problems.push("claude plugin test ran no test: the check would pass on nothing");
-if (failed > 0) problems.push(`${failed} test(s) of the mod failed`);
+if (failed > 0) {
+  problems.push(`${failed} test(s) of the mod failed`);
+  for (const l of t.out.split(/\r?\n/).filter((x) => /^\(fail\)|error:|Error:|expected|received/i.test(x.trim())).slice(0, 30)) console.error(`  ${l.trim()}`);
+}
 
 console.log(`registrations: ${hooks.map((l) => l.trim()).join(" · ") || "none"}`);
 console.log(`gating hooks with .catch: ${withCatch.length}, without: ${withoutCatch.length}`);

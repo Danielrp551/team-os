@@ -4,6 +4,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Fixed
+
+**0.0.33 (2026-12-22)**
+
+- From the review of the hooks' first phase:
+  - the status line can no longer refuse a command that concerns no guard, when a file cannot be read;
+  - arrays, arithmetic `(( ))` and `[[ … ]]` tests are read as Bash reads them, and `find` or `xargs` ask only when they run git;
+  - `git stage`, `git add *`, and `git add ./.` from a subfolder are refused like `git add -A`;
+  - a command that runs git through a wrapper (`env`, `sudo`, `timeout`), a shell reading a pipe, or an exported `GIT_DIR` asks, until the next phase reads them;
+  - a reader failure on a command nested too deeply makes it unreadable instead of failing the guard.
+- The mod's tests pass on Linux, and CI runs them on Linux and Windows.
+
 ### Changed
 
 **0.0.32 (2026-12-21)**

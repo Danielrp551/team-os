@@ -95,6 +95,9 @@ function parseSub(argv, from, table) {
 }
 
 /** Reads git's argv: argv[0] is "git". */
+// git stage is git add under another name.
+TABLES.stage = TABLES.add;
+
 export function parseGit(argv) {
   const out = { sub: null, opts: new Set(), paths: [], pathAt: [], words: [], cd: [], cdAt: [], gitDir: null, workTree: null, config: [] };
   let i = 1;

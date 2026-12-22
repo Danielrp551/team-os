@@ -161,3 +161,29 @@ test("a command with no guarded word is decided without reading a file", async (
   assert.equal(concerns("cd x && git add -A"), true);
   assert.equal(concerns("echo github"), false);
 });
+
+test("review of F1: Bash forms that are not commands pass", async () => {
+  await each(
+    [
+      "files=(a b); git add a", "declare -a x=(1 2); git status", "for ((i=0;i<3;i++)); do git log -1; done",
+      "if (( x > 1 )); then git status; fi", "[[ $a =~ ^(a|b)$ ]] && git status", "[[ -n $x && ( $y = 1 ) ]] && git status",
+      "find /home/u/git -name x", "find . -path '*/git/*'", "xargs grep -n git", "sh script.sh", "git commit -a --dry-run",
+    ],
+    "pass",
+  );
+});
+
+test("review of F1: other spellings of staging everything are refused", async () => {
+  await each(["git stage -A", "git stage .", "git add *", "cd src && git add ./.", "time git add -A"], "refuse TO-GIT-2");
+});
+
+test("review of F1: commands F1 cannot follow yet ask", async () => {
+  await each(
+    [
+      "env git add -A", "command git add -A", "sudo git add -A", "nice git add -A", "timeout 5 git add -A",
+      "export GIT_DIR=x && git add -A", "echo 'git add -A' | sh", "find . -name '*.ts' -exec git add {} +", "ls | xargs git add",
+      "git status " + "$(".repeat(5000),
+    ],
+    "ask TO-GIT-2",
+  );
+});

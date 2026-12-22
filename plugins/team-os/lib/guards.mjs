@@ -20,12 +20,15 @@ export const concerns = (text) => GIT_WORD.test(text);
 
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const PWSH = new Set(["powershell", "pwsh"]);
-const EVALUATORS = new Set(["eval", "invoke-expression", "iex", "xargs", "find", "start-process", "saps"]);
+const EVALUATORS = new Set(["eval", "invoke-expression", "iex"]);
+// Programs that run the command after them. F1 does not read past them yet (F2 does): one that runs git asks.
+const WRAPPERS = new Set(["env", "sudo", "doas", "command", "builtin", "exec", "nice", "nohup", "timeout", "stdbuf", "ionice", "chrt", "taskset", "start-process", "saps"]);
+const STDIN = Symbol("stdin");
 
 /** The git subcommands a guard of this phase reads; any other one passes, wherever it runs. */
-const GUARDED_SUBS = new Set(["add", "commit"]);
+const GUARDED_SUBS = new Set(["add", "stage", "commit"]);
 
-const BULK = new Set([".", "./", ":/", ":(top)", "..", "*"]);
+const BULK = new Set([".", "./", ":/", ":(top)", "..", "*", "./*"]);
 
 const refuse = (rule, reason) => ({ answer: "refuse", rule, reason });
 const ask = (rule, reason) => ({ answer: "ask", rule, reason });
@@ -43,7 +46,8 @@ function carriedText(run) {
     const c = args.findIndex((a) => /^-[a-z]*c[a-z]*$/.test(a));
     if (c >= 0) return args.slice(c + 1).join(" ");
     if (run.input !== undefined) return run.input;
-    return null;
+    // no script given: the shell reads its commands from a pipe
+    return args.some((a) => !a.startsWith("-")) ? null : STDIN;
   }
   if (PWSH.has(name)) {
     const c = args.findIndex((a) => /^-(c|command|e|ec|encodedcommand|f|file)$/i.test(a));
@@ -55,16 +59,27 @@ function carriedText(run) {
     const c = args.findIndex((a) => /^\/[ck]$/i.test(a));
     return c >= 0 ? args.slice(c + 1).join(" ") : null;
   }
-  if (EVALUATORS.has(name)) return args.join(" ");
+  if (EVALUATORS.has(name) || WRAPPERS.has(name)) return args.join(" ");
+  if (name === "xargs") {
+    // the program xargs runs is its first word that is not an option
+    const k = args.findIndex((a) => !a.startsWith("-"));
+    return k >= 0 && runsGit(args[k]) ? args.slice(k).join(" ") : null;
+  }
+  if (name === "find") {
+    const k = args.findIndex((a) => /^-(exec|execdir|ok|okdir)$/.test(a));
+    return k >= 0 && runsGit(args[k + 1] ?? "") ? args.slice(k + 1).join(" ") : null;
+  }
   return null;
 }
 
+const runsGit = (word) => word.split(/[\\/]/).pop().replace(/\.(exe|cmd|bat)$/i, "").toLowerCase() === "git" || SHELLS.has(word) || PWSH.has(word);
+
 function judgeStaging(git, run, folder, repo) {
   if (git.sub === "commit") {
-    if (git.opts.has("all")) return refuse("TO-GIT-2", "TO-GIT-2: stage files by explicit path. `git commit -a` stages every tracked change before it commits, including work you did not review, such as another session's. Stage with `git add <path>`, then commit.");
+    if (git.opts.has("all") && !git.opts.has("dry-run")) return refuse("TO-GIT-2", "TO-GIT-2: stage files by explicit path. `git commit -a` stages every tracked change before it commits, including work you did not review, such as another session's. Stage with `git add <path>`, then commit.");
     return PASS;
   }
-  if (git.sub !== "add") return PASS;
+  if (git.sub !== "add" && git.sub !== "stage") return PASS;
   const dry = git.opts.has("dry-run");
   const interactive = git.opts.has("patch") || git.opts.has("interactive") || git.opts.has("edit");
   if (dry || interactive) return PASS;
@@ -74,21 +89,22 @@ function judgeStaging(git, run, folder, repo) {
   if (git.opts.has("all")) return refuse("TO-GIT-2", `TO-GIT-2: stage files by explicit path. \`git add -A\` stages every change in the repository, including files nobody reviewed, such as another session's work. ${STAGE_BY_PATH}`);
   for (let k = 0; k < git.paths.length; k++) {
     const p = git.paths[k];
-    const shellGlob = run.globbed[git.pathAt[k]];
-    const bulk = (BULK.has(p.replace(/\\/g, "/")) && !(p === "*" && shellGlob)) || (repo !== null && folder !== null && samePath(joinPath(folder, p), repo));
+    const target = folder !== null ? joinPath(folder, p) : null;
+    const bulk = BULK.has(p.replace(/\\/g, "/")) || (target !== null && (samePath(target, folder) || (repo !== null && samePath(target, repo))));
     if (bulk) return refuse("TO-GIT-2", `TO-GIT-2: stage files by explicit path. \`git add ${p}\` stages everything under it, including files nobody reviewed. ${STAGE_BY_PATH}`);
   }
   if (git.opts.has("update") && git.paths.length === 0) return refuse("TO-GIT-2", `TO-GIT-2: stage files by explicit path. \`git add -u\` with no path stages every tracked change. ${STAGE_BY_PATH}`);
   return PASS;
 }
 
-/** Judges one simple command at one place. */
-function judgeRun(run, place, startAdopted) {
+/** Judges one simple command at one place. text is the whole command, for a shell that reads a pipe. */
+function judgeRun(run, place, startAdopted, text) {
   const acts = place.adoption === "adopted" || (place.adoption === "unknown" && (place.folder !== null || startAdopted));
   if (!acts) return PASS;
   if (run.dynamic[0]) return GIT_WORD.test(run.argv[0]) ? unreadable("the program's name is built when the command runs") : PASS;
   const carried = carriedText(run);
-  if (carried !== null && GIT_WORD.test(carried)) return unreadable(`it runs a command from a string or a pipe, through ${run.argv[0]}`);
+  if (carried === STDIN && GIT_WORD.test(text)) return unreadable(`${run.argv[0]} runs the commands it reads from a pipe`);
+  if (typeof carried === "string" && GIT_WORD.test(carried)) return unreadable(`it runs a command through ${run.argv[0]}, which this version does not read yet`);
   if (run.argv[0] !== "git") return PASS;
   const git = parseGit(run.argv);
   if (git.unreadable) return unreadable(git.unreadable);
@@ -121,6 +137,6 @@ export async function judgeShell(text, shell, start, rawIo, carried = {}) {
     const anyAdopted = startAdoption !== "not" || placed.some((p) => p.places.some((x) => x.adoption !== "not"));
     if (anyAdopted) keep(unreadable(errors[0]));
   }
-  for (const p of placed) for (const place of p.places) keep(judgeRun(p.run, place, startAdopted));
+  for (const p of placed) for (const place of p.places) keep(judgeRun(p.run, place, startAdopted, text));
   return { ...best, startAdopted };
 }

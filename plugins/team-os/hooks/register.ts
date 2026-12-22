@@ -41,8 +41,8 @@ let shown: string | undefined | null = null
 let shownFor: string | null = null
 const showStatus = ($: any, text: string | undefined) => {
   if (text === shown) return
-  shown = text
   $.ui.status(text)
+  shown = text
 }
 const statusFor = async ($: any, cwd: string, io: Io) => {
   if (cwd === shownFor) return
@@ -66,12 +66,20 @@ export const register: Register = on => {
     const command = String((e.input as { command?: unknown })?.command ?? '')
     const cwd = await $.session.cwd()
     if (!concerns(command)) {
-      await statusFor($, cwd, ioOf($))
+      try {
+        await statusFor($, cwd, ioOf($))
+      } catch {
+        // the status line is a sign, not a guard: a failure here must not refuse a command no guard concerns
+      }
       return next(e)
     }
     const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($))
-    shownFor = cwd
-    showStatus($, r.startAdopted ? ON : undefined)
+    try {
+      showStatus($, r.startAdopted ? ON : undefined)
+      shownFor = cwd
+    } catch {
+      // as above: the status line never decides a call
+    }
     if (r.answer === 'refuse') return { decision: 'deny', reason: r.reason }
     const below = await next(e)
     if (r.answer === 'ask' && below.decision !== 'deny') return { decision: 'ask', reason: r.reason }
