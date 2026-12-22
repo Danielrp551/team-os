@@ -2,11 +2,11 @@
 
 ## Where it runs
 
-- **Branch `hooks-f1`, since 2026-12-22:** version 0.0.33, at `56d751b`. CI green on all eight jobs, [run 50980427269](https://github.com/Danielrp551/team-os/actions/runs/50980427269):
+- **On `main` since 2026-12-22:** version 0.0.34, at `db22f15`, a fast-forward from `4cee9c7` approved by the maintainer («haz esa comprobacion tuporfavor, procede, apruebo»). CI green on all eight jobs, [run 51124060003](https://github.com/Danielrp551/team-os/actions/runs/51124060003), with the validator compared against `4cee9c7`:
   - the reader's and the guards' tests on Linux (Node 22 and 24) and Windows (Node 22);
   - the mod job on Linux and Windows, with Claude Code 2.1.354 in an empty configuration.
-- **On `main`:** after the maintainer approves the merge.
-- **Roll back:** revert the merge. The plugin goes back to 0.0.29, with no mod and no hooks; CI loses the mod job.
+- **Before the merge,** the branch `hooks-f1` was green on the same eight jobs ([run 50980427269](https://github.com/Danielrp551/team-os/actions/runs/50980427269) at 0.0.33, [run 51123346805](https://github.com/Danielrp551/team-os/actions/runs/51123346805) at 0.0.34). The branch is deleted.
+- **Roll back:** revert the seven commits `4cee9c7..db22f15`. The plugin goes back to 0.0.29, with no mod and no hooks; CI loses the mod job.
 
 ## What changed in behavior
 
