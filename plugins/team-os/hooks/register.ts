@@ -3,7 +3,7 @@
 // See docs/initiatives/hooks/ in the team-os core repository.
 
 import type { Register } from 'claude-code'
-import { judgeShell } from '../lib/guards.mjs'
+import { judgeShell, concerns } from '../lib/guards.mjs'
 import { repoOf, adoptionOf } from '../lib/where.mjs'
 
 const ON = 'team-os: guards on'
@@ -35,13 +35,27 @@ function ioOf($: any): Io {
 
 const shellOf = (tool: string) => (tool === 'PowerShell' ? 'powershell' : 'bash')
 
+// The last status line set, so an unchanged one costs no call to the engine,
+// and the folder it was worked out for, so it is read again only when the folder changes.
+let shown: string | undefined | null = null
+let shownFor: string | null = null
+const showStatus = ($: any, text: string | undefined) => {
+  if (text === shown) return
+  shown = text
+  $.ui.status(text)
+}
+const statusFor = async ($: any, cwd: string, io: Io) => {
+  if (cwd === shownFor) return
+  const adopted = (await adoptionOf(await repoOf(cwd, io), io)) === 'adopted'
+  shownFor = cwd
+  showStatus($, adopted ? ON : undefined)
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
     const out = await next(e)
     try {
-      const io = ioOf($)
-      const adopted = (await adoptionOf(await repoOf(e.cwd, io), io)) === 'adopted'
-      $.ui.status(adopted ? ON : undefined)
+      await statusFor($, e.cwd, ioOf($))
     } catch {
       // the status line is a sign, not a guard: a failure here leaves it as it was
     }
@@ -51,8 +65,13 @@ export const register: Register = on => {
   on('tool.check', { tool: ['Bash', 'PowerShell'] }, async ($, e, next) => {
     const command = String((e.input as { command?: unknown })?.command ?? '')
     const cwd = await $.session.cwd()
+    if (!concerns(command)) {
+      await statusFor($, cwd, ioOf($))
+      return next(e)
+    }
     const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($))
-    $.ui.status(r.startAdopted ? ON : undefined)
+    shownFor = cwd
+    showStatus($, r.startAdopted ? ON : undefined)
     if (r.answer === 'refuse') return { decision: 'deny', reason: r.reason }
     const below = await next(e)
     if (r.answer === 'ask' && below.decision !== 'deny') return { decision: 'ask', reason: r.reason }

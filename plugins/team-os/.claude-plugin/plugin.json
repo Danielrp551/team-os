@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "team-os",
   "displayName": "team-os",
-  "version": "0.0.31",
+  "version": "0.0.32",
   "description": "How an AI-first engineering team works with coding agents: an engineering standard, methodologies as skills, and the hooks and validator that enforce them. Pre-release: the core standard (nine areas) and eight methodologies (resolve-issue, build-system, review-code, run-analysis, handle-incident, create-instance, adopt-repo, amend-standard).",
   "author": {
     "name": "Danielrp551",

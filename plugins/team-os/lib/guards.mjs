@@ -5,12 +5,18 @@
 
 import { readCommand } from "./shell.mjs";
 import { parseGit } from "./git-args.mjs";
-import { placeEach, repoOf, adoptionOf, joinPath, samePath } from "./where.mjs";
+import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo } from "./where.mjs";
 
 const RANK = { pass: 0, ask: 1, refuse: 2 };
 
 /** `git` as a word: not inside github, .gitignore, gitleaks or digit. */
 export const GIT_WORD = /(^|[^A-Za-z0-9_.-])git(?![A-Za-z0-9_-])/i;
+
+/**
+ * Whether a command may concern a guard of this phase. A command that holds no guarded word is decided
+ * without reading a file: a quick reject, as the most adopted command guards do (research §4).
+ */
+export const concerns = (text) => GIT_WORD.test(text);
 
 const SHELLS = new Set(["bash", "sh", "zsh", "dash", "ksh"]);
 const PWSH = new Set(["powershell", "pwsh"]);
@@ -96,9 +102,12 @@ function judgeRun(run, place, startAdopted) {
 /**
  * Judges a shell command. shell is "bash" or "powershell"; start is the session's folder.
  * Returns { answer, rule, reason, startAdopted }, the most restrictive answer across the command.
+ * startAdopted is undefined when the command concerns no guard, because nothing was read.
  * carried, when given, keeps the repositories a command creates for the commands after it (the replay).
  */
-export async function judgeShell(text, shell, start, io, carried = {}) {
+export async function judgeShell(text, shell, start, rawIo, carried = {}) {
+  if (!concerns(text)) return { ...PASS, startAdopted: undefined };
+  const io = memoIo(rawIo);
   const startRepo = await repoOf(start, io);
   const startAdoption = await adoptionOf(startRepo, io);
   const startAdopted = startAdoption === "adopted";

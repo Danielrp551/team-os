@@ -9,6 +9,18 @@ import { parseGit } from "./git-args.mjs";
 
 const DRIVE = /^[A-Za-z]:(\/|$)/;
 
+/** An io that asks each path at most once: one call of a guard reads a file once, however many commands name it. */
+export function memoIo(io) {
+  const kinds = new Map();
+  const texts = new Map();
+  const once = (map, fn) => (p) => {
+    const k = pathKey(normalize(p));
+    if (!map.has(k)) map.set(k, fn(p));
+    return map.get(k);
+  };
+  return { kind: once(kinds, (p) => io.kind(p)), read: once(texts, (p) => io.read(p)) };
+}
+
 /** Whether a path is in Windows form: it starts with a drive letter. */
 export const isWindowsForm = (p) => DRIVE.test(String(p).replace(/\\/g, "/"));
 

@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { judgeShell } from "../../plugins/team-os/lib/guards.mjs";
+import { judgeShell, concerns } from "../../plugins/team-os/lib/guards.mjs";
 import { fakeIo, BLOCK } from "./helpers.mjs";
 
 const io = fakeIo({
@@ -143,4 +143,21 @@ test("an unknown folder or a dynamic -C asks only for a subcommand a guard reads
     assert.equal(await answer(t), "pass", t);
   }
   assert.equal(await answer('for r in a b; do git -C "$r" add -A; done'), "ask TO-GIT-2");
+});
+
+test("one call reads each file at most once", async () => {
+  const counting = fakeIo({ "C:/work/repo/.git/": "", "C:/work/repo/AGENTS.md": `${BLOCK}\n` });
+  await judgeShell("git status && git add src/a.ts && git diff; git log", "bash", REPO, counting);
+  const seen = counting.reads.filter((k) => k.endsWith("agents.md"));
+  assert.equal(seen.length, 1, `AGENTS.md read ${seen.length} times`);
+});
+
+test("a command with no guarded word is decided without reading a file", async () => {
+  const counting = fakeIo({ "C:/work/repo/.git/": "", "C:/work/repo/AGENTS.md": `${BLOCK}\n` });
+  const r = await judgeShell("ls -la && npm test | tail -3", "bash", REPO, counting);
+  assert.equal(r.answer, "pass");
+  assert.equal(counting.reads.length, 0);
+  assert.equal(concerns("ls -la"), false);
+  assert.equal(concerns("cd x && git add -A"), true);
+  assert.equal(concerns("echo github"), false);
 });

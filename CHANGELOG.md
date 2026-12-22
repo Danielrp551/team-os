@@ -4,6 +4,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Changed
+
+**0.0.32 (2026-12-21)**
+
+- The mod decides a command with no guarded word without reading a file, reads each file at most once per call, and works out the status line again only when the folder changes. In a real session its own time fell from about 11 ms to 9 ms a call on a sample where most commands ran git, and to 1 ms for a command without git.
+
 ### Added
 
 **0.0.31 (2026-12-21)**
