@@ -20,7 +20,12 @@ const FORBIDDEN = /\$\.(process|http|model|agent|fs\.(write|remove|rename|copy))
 const EXPECTED = "tool.check{tool=Bash|PowerShell}";
 
 const run = (args) => {
-  const r = spawnSync("claude", args, { encoding: "utf8" });
+  let r = spawnSync("claude", args, { encoding: "utf8" });
+  if (r.error && r.error.code === "ENOENT" && process.platform === "win32") {
+    // npm installs claude as claude.cmd on Windows, which Node starts only through a shell
+    const line = ["claude", ...args].map((a) => `"${String(a).replace(/"/g, "")}"`).join(" ");
+    r = spawnSync(line, { encoding: "utf8", shell: true });
+  }
   if (r.error) return { status: null, out: `claude could not be started: ${r.error.message}` };
   return { status: r.status, out: `${r.stdout ?? ""}\n${r.stderr ?? ""}` };
 };
