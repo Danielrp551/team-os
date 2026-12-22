@@ -27,8 +27,8 @@
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
-- **Where it is.** Spec and design approved (human checkpoint 2). Planning F1.
-- **What comes next.** F1, the skeleton: the reader, the staging guard and the mod, loaded in a real session on both shells.
+- **Where it is.** F1, the skeleton, is built and verified on the branch `hooks-f1`, with CI green on Linux and Windows. It waits for the maintainer's merge (human checkpoint 3) and his look at the status line.
+- **What comes next.** The merge of F1, then F2: commands carried by other commands, skipping hooks, and rewriting branches.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -94,7 +94,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 
 | Phase | What it delivers | Criteria | State |
 |---|---|---|---|
-| F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | planning |
+| F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | built; waiting for the merge ([DONE](phases/F1-skeleton/DONE.md)) |
 | F2 | Commands carried by other commands; skipping hooks; rewriting branches | AE5 to AE13, AE22 | not started |
 | F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | not started |
 | F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | not started |
@@ -122,6 +122,10 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-21 | Diagnosis measured (§1) and what exists mapped (§2), with six research questions. |
 | 2026-12-21 | Research written: the mods API tried on 2.1.354, the git spellings run on 2.45.1, and the two most adopted guards read. A guard fails closed only with its own `.catch`; a hook's ask always goes to a person; a mod that does not load guards nothing. |
 | 2026-12-21 | Spec written, and reviewed by a fresh reader (`review-code`, mode D): 25 findings. The author settled 21 from the documents and the rules; four go to the maintainer as D-2, D-3, D-4 and D-6. Criteria 1 and 4 of §0 reworded to match D-1 and the open questions. Design drafted. |
+| 2026-12-21 | F1 planned; a fresh reader found 15 gaps in the plan, and the plan was rewritten. The main one: Claude Code's usual commit, `-m "$(cat <<'EOF' … )"`, would have asked on every commit, so `$( … )` is read in F1. |
+| 2026-12-21 | F1 built test first. The replay of the corpus first asked 24 times (2.41%): known variables, functions, a subshell's redirections and process substitutions were then read, and read-only git commands in an unknown folder pass. It ended at 1 ask, a command bash itself cannot parse. |
+| 2026-12-21 | Judgment call: a quick reject and a per-call file cache were added in F1, not F2, because the real session measured the mod's own time at about 11 ms, over the 10 ms of the spec. After them, 9.1 ms. |
+| 2026-12-22 | The diff reviewed by a fresh reader (`review-code`, mode A): nothing severe, ten findings, all fixed with tests first. CI green on Linux and Windows. F1 waits for the merge. |
 
 ## §6. Time spent
 
@@ -130,6 +134,7 @@ The appetite is 8 hours of work. A sitting is one continuous stretch of work on 
 | Sitting | Date | Started | Ended | Hours |
 |---|---|---|---|---|
 | 1 | 2026-12-21 | 16:52 | 17:53 | 1.0 |
-| 2 | 2026-12-21 | 18:44 | open | |
+| 2 | 2026-12-21 | 18:44 | 19:31 | 0.8 |
+| 3 | 2026-12-22 | 00:15 | open | |
 
-**Spent:** 1.0 h of 8 h, counted at the end of each sitting. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 1.8 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.

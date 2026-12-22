@@ -77,10 +77,10 @@ The spellings the git guards must catch, and the look-alikes they must leave alo
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE1 | An adopted repository | `git add` with `-A` or `--all` in any spelling, with or without a path | **Refused**, naming TO-GIT-2 and `git add <path>` | |
-| AE2 | The same | `git add` whose path is `.`, `./`, `:/`, `:(top)`, `..` or a quoted `*`, or `git add -u` with no path | **Refused**, as AE1 | |
-| AE3 | The same | `git commit -a` in any spelling | **Refused**, naming TO-GIT-2 | |
-| AE4 | The same | `git add src/a.ts`, `git add -u src/`, `git add src/*.ts` expanded by the shell, `git add -p`, `git add -- -A`, `git add -n -A` | Passes | |
+| AE1 | An adopted repository | `git add` with `-A` or `--all` in any spelling, with or without a path | **Refused**, naming TO-GIT-2 and `git add <path>` | `guards.test.mjs` «AE1, AE2»; the real-session run of F1 |
+| AE2 | The same | `git add` whose path is `.`, `./`, `:/`, `:(top)`, `..`, `*` quoted or not, or the folder the command runs in; `git add -u` with no path; any of these through `git stage` | **Refused**, as AE1 | `guards.test.mjs` «AE1, AE2», «review of F1» |
+| AE3 | The same | `git commit -a` in any spelling, unless with `--dry-run` | **Refused**, naming TO-GIT-2 | `guards.test.mjs` «AE3» |
+| AE4 | The same | `git add src/a.ts`, `git add -u src/`, `git add src/*.ts` expanded by the shell, `git add -p`, `git add -- -A`, `git add -n -A` | Passes | `guards.test.mjs` «AE4» |
 
 **Skipping hooks (TO-GIT-5).** The rule allows it when the person asks for that one commit, so the guard asks.
 
@@ -197,3 +197,4 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 
 | Date | What changed in behavior | Phase |
 |---|---|---|
+| 2026-12-22 | In adopted repositories, staging everything is refused in Bash and PowerShell; a command that cannot be read and holds `git` asks, wrappers and pipes into a shell among them until F2; a guard that fails refuses there and lets the call pass elsewhere; the status line shows `team-os: guards on`. `git add *` unquoted and `git stage` are refused too, and `git commit -a --dry-run` passes | F1 |
