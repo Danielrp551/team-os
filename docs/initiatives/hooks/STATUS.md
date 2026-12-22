@@ -27,8 +27,8 @@
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
-- **Where it is.** F1, the skeleton, is built and verified on the branch `hooks-f1`, with CI green on Linux and Windows. It waits for the maintainer's merge (human checkpoint 3) and his look at the status line.
-- **What comes next.** The merge of F1, then F2: commands carried by other commands, skipping hooks, and rewriting branches.
+- **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. **Open question for the maintainer:** what to do about that.
+- **What comes next.** The maintainer's answer on the reason in auto mode's dialog, then F2: commands carried by other commands, skipping hooks, and rewriting branches.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -94,7 +94,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 
 | Phase | What it delivers | Criteria | State |
 |---|---|---|---|
-| F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | built; waiting for the merge ([DONE](phases/F1-skeleton/DONE.md)) |
+| F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | on `main` since 2026-12-22 ([DONE](phases/F1-skeleton/DONE.md)) |
 | F2 | Commands carried by other commands; skipping hooks; rewriting branches | AE5 to AE13, AE22 | not started |
 | F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | not started |
 | F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | not started |
@@ -126,6 +126,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-21 | F1 built test first. The replay of the corpus first asked 24 times (2.41%): known variables, functions, a subshell's redirections and process substitutions were then read, and read-only git commands in an unknown folder pass. It ended at 1 ask, a command bash itself cannot parse. |
 | 2026-12-21 | Judgment call: a quick reject and a per-call file cache were added in F1, not F2, because the real session measured the mod's own time at about 11 ms, over the 10 ms of the spec. After them, 9.1 ms. |
 | 2026-12-22 | The diff reviewed by a fresh reader (`review-code`, mode A): nothing severe, ten findings, all fixed with tests first. CI green on Linux and Windows. F1 waits for the merge. |
+| 2026-12-22 | The maintainer approved the merge and asked for the interactive check to be run for him. It ran on his laptop: `git add -A` refused, the ask reaching the person in auto mode, and the status line in an adopted repository and not in a plain one. It found the plugin's name drawn twice in the status line, fixed in 0.0.34, and the guard's reason missing from auto mode's dialog, an open question. F1 merged. |
 
 ## §6. Time spent
 
@@ -135,6 +136,7 @@ The appetite is 8 hours of work. A sitting is one continuous stretch of work on 
 |---|---|---|---|---|
 | 1 | 2026-12-21 | 16:52 | 17:53 | 1.0 |
 | 2 | 2026-12-21 | 18:44 | 19:31 | 0.8 |
-| 3 | 2026-12-22 | 00:15 | open | |
+| 3 | 2026-12-22 | 00:15 | 00:31 | 0.3 |
+| 4 | 2026-12-22 | 12:07 | open | |
 
-**Spent:** 1.8 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 2.1 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.

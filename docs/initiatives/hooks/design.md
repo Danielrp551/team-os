@@ -100,7 +100,7 @@ TO-DCL-6 already asks a company to declare "the production command patterns that
 
 | Risk | What we do |
 |---|---|
-| A mod that does not load guards nothing, and old builds say nothing | Claude Code 2.1.339 or later, CI that loads the module, and the status line of D-6, set with `$.ui.status` at the session's start and when the folder changes. Its absence is the sign |
+| A mod that does not load guards nothing, and old builds say nothing | Claude Code 2.1.339 or later, CI that loads the module, and the status line of D-6, set with `$.ui.status` at the session's start and when the folder changes. Its absence is the sign. The engine draws it as `⚠ <plugin>: <text>` (seen in 2.1.355), so the text leaves the name out: `guards on` in F1, and F4's line the same way |
 | The reader misses a spelling | "Unreadable" instead of guessing (AE24); the replay corpus; each miss found later becomes a test |
 | A hook's ask cannot be silenced by "always allow" | Intended: one authorization covers one action (TO-WRK-6) |
 | Auto mode's classifier refused a subagent's parser probe that contained guarded words | Tests run under `node --test` in CI. If a local run is refused, the maintainer runs it; it is never worked around |

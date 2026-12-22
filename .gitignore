@@ -23,6 +23,11 @@ CLAUDE.local.md
 .claude/tasks/
 .claude/shell-snapshots/
 
+# === Written by Claude Code while a session loads the plugin from this folder ===
+# The types list the MCP tools connected on that machine; the tsconfig only points to them.
+plugins/team-os/.claude-plugin/types/
+plugins/team-os/tsconfig.json
+
 # === System ===
 .DS_Store
 Thumbs.db

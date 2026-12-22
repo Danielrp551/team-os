@@ -89,7 +89,7 @@ test('outside an adopted repository, staging everything passes', async ($, on) =
 test('the status line is set in an adopted repository', async ($, on) => {
   const status = world(on, { cwd: '/acme/app' })
   await check($, 'git status')
-  expect(status.at(-1)).toBe('team-os: guards on')
+  expect(status.at(-1)).toBe('guards on')
 })
 
 test('the status line is cleared outside an adopted repository', async ($, on) => {

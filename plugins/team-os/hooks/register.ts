@@ -6,7 +6,9 @@ import type { Register } from 'claude-code'
 import { judgeShell, concerns } from '../lib/guards.mjs'
 import { repoOf, adoptionOf } from '../lib/where.mjs'
 
-const ON = 'team-os: guards on'
+// The engine draws a plugin's status line as "⚠ <plugin>: <text>" (seen in Claude Code 2.1.355),
+// so the text leaves the name out and the person reads "team-os: guards on".
+const ON = 'guards on'
 
 const FAILED =
   'team-os: a guard failed, so this call is refused in a repository that adopted team-os. ' +

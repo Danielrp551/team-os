@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Fixed
 
+**0.0.34 (2026-12-22)**
+
+- The status line reads `team-os: guards on` once. Claude Code draws a plugin's line with the plugin's name in front, so the name had shown twice.
+- The types folder and the `tsconfig.json` that Claude Code writes into a plugin loaded with `--plugin-dir` are ignored by git.
+
 **0.0.33 (2026-12-22)**
 
 - From the review of the hooks' first phase:
