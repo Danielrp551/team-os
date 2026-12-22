@@ -4,6 +4,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+
+**0.0.30 (2026-12-21)**
+
+- The reader the hooks use, pure and shared with the validator (`lib/shell.mjs`, `lib/git-args.mjs`, `lib/where.mjs`, `lib/guards.mjs`). It reads Bash and PowerShell commands into simple commands and their arguments: quotes, separators, comments, redirections, heredocs and here-strings, `$( … )`, backticks and process substitutions, PowerShell's blocks, function definitions, and variables assigned earlier in the same command. It knows which repository each command acts on, and whether that repository adopted team-os.
+- The staging guard (TO-GIT-2): in an adopted repository, `git add -A`, `git add .` and its spellings, `git add -u` with no path, and `git commit -a` are refused. A command that cannot be read and holds `git` asks (D-2 of the hooks initiative). The mod that runs it in a session comes in the same phase.
+
 ### Fixed
 
 **0.0.29 (2026-12-21)**

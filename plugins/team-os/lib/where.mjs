@@ -1,0 +1,177 @@
+// Which folder and repository each command acts on, and whether that repository is adopted.
+// Pure: it imports only the reader's own files, and touches files only through the io it is given:
+//   io.kind(path)  -> "file" | "dir" | null
+//   io.read(path)  -> the text, or a throw
+// See docs/initiatives/hooks/phases/F1-skeleton/PLAN.md.
+
+import { findBlock } from "./repo.mjs";
+import { parseGit } from "./git-args.mjs";
+
+const DRIVE = /^[A-Za-z]:(\/|$)/;
+
+/** Whether a path is in Windows form: it starts with a drive letter. */
+export const isWindowsForm = (p) => DRIVE.test(String(p).replace(/\\/g, "/"));
+
+/** The key two paths are compared by: without case only in Windows form. */
+export const pathKey = (p) => (p === null || p === undefined ? null : isWindowsForm(p) ? p.toLowerCase() : p);
+
+export const samePath = (a, b) => a !== null && b !== null && pathKey(normalize(a)) === pathKey(normalize(b));
+
+function normalize(p) {
+  let s = String(p).replace(/\\/g, "/");
+  let root = "";
+  const d = /^([A-Za-z]):(\/|$)/.exec(s);
+  if (d) { root = `${d[1].toUpperCase()}:`; s = s.slice(2); }
+  const absolute = s.startsWith("/");
+  const out = [];
+  for (const part of s.split("/")) {
+    if (part === "" || part === ".") continue;
+    if (part === "..") { if (out.length) out.pop(); continue; }
+    out.push(part);
+  }
+  const body = out.join("/");
+  if (root) return body ? `${root}/${body}` : `${root}/`.replace(/\/$/, "");
+  return absolute ? `/${body}` : body;
+}
+
+/** Joins a relative or absolute path onto a folder. Returns null when the result cannot be known. */
+export function joinPath(base, rel) {
+  if (base === null || base === undefined || rel === null || rel === undefined) return null;
+  let r = String(rel).replace(/\\/g, "/");
+  if (r === "~" || r.startsWith("~/")) return null;
+  if (isWindowsForm(base)) {
+    const m = /^\/(?:cygdrive\/)?([A-Za-z])(\/.*)?$/.exec(r);
+    if (m) r = `${m[1].toUpperCase()}:${m[2] ?? "/"}`;
+    else if (r.startsWith("/")) return null; // a path of Git Bash's own root, such as /tmp
+    if (DRIVE.test(r)) return normalize(r);
+    return normalize(`${base}/${r}`);
+  }
+  return normalize(r.startsWith("/") ? r : `${base}/${r}`);
+}
+
+const parent = (p) => {
+  const n = normalize(p);
+  const k = n.lastIndexOf("/");
+  if (k <= 0) return n.startsWith("/") && n.length > 1 ? "/" : null;
+  const up = n.slice(0, k);
+  return /^[A-Za-z]:$/.test(up) ? up : up;
+};
+
+/** The repository root a folder belongs to: the nearest folder upward that holds .git. */
+export async function repoOf(folder, io, fresh = null) {
+  if (folder === null || folder === undefined) return null;
+  for (let p = normalize(folder); p; ) {
+    if (fresh && fresh.has(pathKey(p))) return p;
+    if (await io.kind(`${p}/.git`)) return p;
+    const up = parent(p);
+    if (!up || up === p) return null;
+    p = up;
+  }
+  return null;
+}
+
+/** "adopted", "not", or "unknown" when AGENTS.md exists but cannot be read. */
+export async function adoptionOf(root, io) {
+  if (root === null || root === undefined) return "not";
+  const file = `${root}/AGENTS.md`;
+  const kind = await io.kind(file);
+  if (kind === null) return "not";
+  if (kind !== "file") return "unknown";
+  let text;
+  try {
+    text = await io.read(file);
+  } catch {
+    return "unknown";
+  }
+  const b = findBlock(text);
+  return b && !b.fenced && b.end !== null ? "adopted" : "not";
+}
+
+const MKDIR = new Set(["mkdir", "md", "new-item", "ni"]);
+
+/** The folders that a mkdir-like command creates. */
+function madeBy(argv, folder) {
+  const name = argv[0];
+  if (!MKDIR.has(name)) return [];
+  if ((name === "new-item" || name === "ni") && !argv.some((a) => /^directory$/i.test(a))) return [];
+  const out = [];
+  for (let k = 1; k < argv.length; k++) {
+    const a = argv[k];
+    if (a.startsWith("-")) { if (/^-(ItemType|Path|Name)$/i.test(a)) { if (/^-(ItemType)$/i.test(a)) k++; } continue; }
+    const p = joinPath(folder, a);
+    if (p) out.push(p);
+  }
+  return out;
+}
+
+/**
+ * Places every simple command of a reader's steps: for each, the folders it acts on, their
+ * repository and its adoption. A cd to a folder that does not exist judges the next commands in
+ * both folders. Returns [{ run, places: [{ folder, repo, adoption }] }]. When carried is given, its
+ * fresh and made sets are shared with the caller, and carried.end receives the folder after the command.
+ */
+export async function placeEach(steps, start, io, carried = {}) {
+  const out = [];
+  const fresh = carried.fresh ?? new Set();
+  const made = carried.made ?? new Set();
+  const exists = async (p) => made.has(pathKey(p)) || fresh.has(pathKey(p)) || (await io.kind(p)) !== null;
+
+  async function walk(list, state) {
+    for (const s of list) {
+      if (s.kind === "scope") {
+        await walk(s.steps, { ...state, stack: [...state.stack] });
+        continue;
+      }
+      if (s.kind === "cd") {
+        let next;
+        if (s.dynamic) next = /^git\s+rev-parse\s+--show-toplevel\s*$/.test(s.sub ?? "") ? await repoOf(state.cwd, io, fresh) : null;
+        else if (s.back) next = state.prev;
+        else if (s.pop) next = state.stack.length ? state.stack.pop() : null;
+        else if (s.to === null) next = null;
+        else next = joinPath(state.cwd, s.to);
+        if (s.push) state.stack.push(state.cwd);
+        state.alt = next !== null && !(await exists(next)) ? state.cwd : null;
+        state.prev = state.cwd;
+        state.cwd = next;
+        continue;
+      }
+      // a run
+      const folders = [state.cwd, ...(state.alt !== null && state.alt !== undefined ? [state.alt] : [])];
+      let targets = folders;
+      let git = null;
+      if (s.argv[0] === "git" && !s.dynamic[0]) {
+        git = parseGit(s.argv);
+        if (git.cd.length) targets = git.cdAt.some((k) => s.dynamic[k]) ? [null] : folders.map((f) => git.cd.reduce((acc, c) => joinPath(acc, c), f));
+        if (s.env.GIT_DIR !== undefined || s.env.GIT_WORK_TREE !== undefined || git.gitDir !== null || git.workTree !== null) targets = [null];
+      }
+      const places = [];
+      for (const f of targets) {
+        const repo = f === null ? null : await repoOf(f, io, fresh);
+        const adoption = f === null ? "unknown" : fresh.has(pathKey(repo)) ? "not" : await adoptionOf(repo, io);
+        places.push({ folder: f, repo, adoption });
+      }
+      out.push({ run: s, places });
+      // what the command leaves behind, for the commands after it
+      for (const f of targets) {
+        if (f === null) continue;
+        for (const p of madeBy(s.argv, f)) made.add(pathKey(p));
+        if (git && git.sub === "init") {
+          const dir = git.words.find((w) => !w.startsWith("-"));
+          const p = joinPath(f, dir ?? ".");
+          if (p) { fresh.add(pathKey(p)); made.add(pathKey(p)); }
+        }
+        if (git && git.sub === "clone") {
+          const plain = git.words.filter((w) => !w.startsWith("-"));
+          const dir = plain[1] ?? (plain[0] ? plain[0].replace(/[\\/]+$/, "").split(/[\\/:]/).pop().replace(/\.git$/, "") : null);
+          const p = dir ? joinPath(f, dir) : null;
+          if (p) { fresh.add(pathKey(p)); made.add(pathKey(p)); }
+        }
+      }
+    }
+  }
+
+  const top = { cwd: start === null ? null : normalize(start), prev: null, stack: [], alt: null };
+  await walk(steps, top);
+  carried.end = top.cwd;
+  return out;
+}

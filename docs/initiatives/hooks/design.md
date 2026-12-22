@@ -20,7 +20,7 @@ The real choice is how a guard reads a command. The research (§4) showed that t
 
 ### C. Pragmatic: our own reader for the subset the guards need
 - One lexer for each shell. Each covers quotes, escapes, separators, comments, heredocs and here-strings, `$(…)` and backticks, `--%`, and the wrappers that carry a command: `bash -c`, `powershell -Command`, `cmd /c`, `env`, `sudo`, `timeout`.
-- Anything outside that subset makes the command "unreadable". The guard then applies AE18 instead of guessing.
+- Anything outside that subset makes the command "unreadable". The guard then applies AE24 instead of guessing.
 - **Cost:** about 500 to 700 lines of our own, with no dependencies.
 - **Ties us to:** keeping the subset honest, with the research's git table, the replay corpus and seeded cases as tests.
 - **Fits our case:** yes. It is small enough to read in one sitting, and "unreadable" makes its gaps visible instead of silent.
@@ -90,8 +90,8 @@ TO-DCL-6 already asks a company to declare "the production command patterns that
   - F1: the reader and the staging guard, loaded in a real session on both shells. This proves the failure handler, the gate and the replay.
   - F2: skipping hooks and rewriting branches.
   - F3: production, with the contract changes and the validator's checks.
-  - F4: the standard.
-  - F5: credentials.
+  - F4: the guards that act in every folder, credentials and the standard.
+  - F5: the close: the amendments, the maintainer's interactive check, and `adopt-repo`'s guide.
   - F6: the warnings, if the appetite allows.
 - **Rollback:** revert the plugin version. A person can also turn the plugin off for one folder in `.claude/settings.local.json` (ADR 0012).
 - No company instance exists yet, so no team is affected until the first one adopts.
@@ -101,7 +101,7 @@ TO-DCL-6 already asks a company to declare "the production command patterns that
 | Risk | What we do |
 |---|---|
 | A mod that does not load guards nothing, and old builds say nothing | Claude Code 2.1.339 or later, CI that loads the module, and the status line of D-6, set with `$.ui.status` at the session's start and when the folder changes. Its absence is the sign |
-| The reader misses a spelling | "Unreadable" instead of guessing (AE18); the replay corpus; each miss found later becomes a test |
+| The reader misses a spelling | "Unreadable" instead of guessing (AE24); the replay corpus; each miss found later becomes a test |
 | A hook's ask cannot be silenced by "always allow" | Intended: one authorization covers one action (TO-WRK-6) |
 | Auto mode's classifier refused a subagent's parser probe that contained guarded words | Tests run under `node --test` in CI. If a local run is refused, the maintainer runs it; it is never worked around |
 | A mod can import files beside it: `lib/*.mjs` from `hooks/register.ts` | Proven first, in F1. If it fails, the reader is bundled into the hooks folder at build time |
