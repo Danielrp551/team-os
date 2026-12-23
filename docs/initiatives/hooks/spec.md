@@ -30,7 +30,7 @@ The six criteria of [`STATUS.md`](STATUS.md) §0, written before measuring. In s
   | Answer | What happens |
   |---|---|
   | **Refuse** | The call does not run. The agent reads the rule id, why, and what to do instead |
-  | **Ask** | The person decides in Claude Code's permission dialog, which shows the rule id and the reason. Auto mode's classifier cannot answer it, and a rule the person saves from the dialog does not silence it: a hook's ask "is a person's … No classifier's allow settles it … a narrower rule the person saves … settles nothing while the hook asks" (type declarations of Claude Code 2.1.353). Where nobody can be asked, as in `claude -p`, it is a refusal |
+  | **Ask** | The first time in the session, the call is refused with the rule, the reason and what to do, because in auto mode the dialog shows Claude Code's own text and the agent never receives an ask's reason (F1's interactive check, 2026-12-22). When the agent repeats the same call, the person decides in Claude Code's permission dialog (D-7, D-8). Auto mode's classifier cannot answer it, and a rule the person saves from the dialog does not silence it: a hook's ask "is a person's … No classifier's allow settles it … a narrower rule the person saves … settles nothing while the hook asks" (type declarations of Claude Code 2.1.353). Where nobody can be asked, as in `claude -p`, it is a refusal |
   | **Pass** | Nothing visible |
 
   When several guards answer one call, the most restrictive answer wins: refuse, then ask, then pass. An ask names every guard that asked.
