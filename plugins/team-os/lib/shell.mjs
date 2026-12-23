@@ -59,9 +59,18 @@ function finish(cmd) {
 const newCmd = () => ({ kind: "run", argv: [], dynamic: [], globbed: [], env: {}, subs: [] });
 
 const clean = (step) => {
-  if (step && step.kind === "run") { delete step.subs; delete step.envDyn; }
+  if (step && step.kind === "run") {
+    // a word that is one whole substitution keeps its text, so a guard can resolve a known one
+    (step.subs ?? []).forEach((s, k) => {
+      if (s && s.length === 1 && step.argv[k] === "") (step.subText ??= {})[k] = s[0];
+    });
+    delete step.subs; delete step.envDyn;
+  }
   return step;
 };
+
+/** A run built by a guard, such as the command after a wrapper, turned into a step as the reader would. */
+export const stepOf = (run) => clean(finish({ ...run, argv: [...run.argv], subs: run.subs ?? [] }));
 
 const DECLARERS = new Set(["export", "local", "declare", "readonly", "typeset"]);
 
@@ -297,7 +306,11 @@ function readBash(src, errors) {
     if (src[i] === "(" && src[i + 1] === "(") { skipArithmetic(); return []; }
     if (src[i] === "(") {
       i++;
+      // a subshell: what it exports ends with it
+      const saved = new Map(exported);
       const out = [{ kind: "scope", steps: parseList(")") }];
+      exported.clear();
+      for (const [k, v] of saved) exported.set(k, v);
       for (;;) {
         skipBlanks();
         const r = /^(\d*)(>>|&>>|&>|>&|<&|>\||<>|>|<)/.exec(src.slice(i, i + 6));
@@ -312,6 +325,7 @@ function readBash(src, errors) {
     for (const [name, value] of exported) cmd.env[name] = value;
     const steps = [];
     let skippingFor = false;
+    let afterTime = false;
     while (i < src.length) {
       skipBlanks();
       const c = src[i];
@@ -365,7 +379,8 @@ function readBash(src, errors) {
           (cmd.envDyn ??= {})[w.assign] = w.dynamic;
           continue;
         }
-        if (!w.dynamic && BASH_RESERVED.has(w.value)) continue;
+        if (!w.dynamic && BASH_RESERVED.has(w.value)) { afterTime = w.value === "time"; continue; }
+        if (afterTime && !w.dynamic && w.value === "-p") { afterTime = false; continue; }
         if (!w.dynamic && (w.value === "for" || w.value === "select" || w.value === "case")) {
           if (w.value === "case") errors.push("a case statement");
           skippingFor = true;
@@ -381,6 +396,8 @@ function readBash(src, errors) {
       for (const [name, value] of Object.entries(cmd.env)) {
         if (cmd.envDyn?.[name]) vars.delete(name); else vars.set(name, value);
       }
+    } else if (cmd.argv[0] === "unset" && !cmd.dynamic[0]) {
+      cmd.argv.slice(1).forEach((a) => { exported.delete(a); vars.delete(a); });
     } else if (DECLARERS.has(cmd.argv[0])) {
       cmd.argv.forEach((a, k) => {
         const m = k > 0 && /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(a);
@@ -707,13 +724,79 @@ function readPowerShell(src, errors) {
   return parseList(null);
 }
 
+/**
+ * cmd.exe, for a string that cmd /c runs (F2). Words split on spaces and tabs; "…" quotes; ^ escapes
+ * outside quotes; &, &&, ||, | and newlines separate commands; parentheses group without a scope, as
+ * in cmd. %NAME% and !NAME! make a word dynamic. A redirection's target is data. `cd /d` drops its /d.
+ */
+function readCmd(src, errors) {
+  const steps = [];
+  let cmd = null;
+  let word = null;
+  let redirect = false;
+  const startWord = () => { if (!word) word = { value: "", dynamic: false }; };
+  const endWord = () => {
+    if (!word) return;
+    if (redirect) redirect = false;
+    else {
+      cmd ??= { kind: "run", argv: [], dynamic: [], globbed: [], env: {}, subs: [] };
+      cmd.argv.push(word.value); cmd.dynamic.push(word.dynamic); cmd.globbed.push(false); cmd.subs.push([]);
+    }
+    word = null;
+  };
+  const endCmd = () => {
+    endWord();
+    if (!cmd) return;
+    if (cmd.argv[0] && cmd.argv[0].startsWith("@") && !cmd.dynamic[0]) cmd.argv[0] = cmd.argv[0].slice(1);
+    if (/^(cd|chdir|pushd)$/i.test(cmd.argv[0] ?? "")) {
+      const keep = cmd.argv.map((w, k) => k === 0 || !/^\/d$/i.test(w));
+      for (const key of ["argv", "dynamic", "globbed", "subs"]) cmd[key] = cmd[key].filter((_, k) => keep[k]);
+    }
+    const step = clean(finish(cmd));
+    if (step) steps.push(step);
+    cmd = null;
+  };
+  let quoted = false;
+  for (let i = 0; i < src.length; i++) {
+    const c = src[i];
+    if (quoted) {
+      if (c === "\"") { quoted = false; continue; }
+      startWord();
+      if ((c === "%" || c === "!") && /^[A-Za-z_][A-Za-z0-9_]*[%!]/.test(src.slice(i + 1))) word.dynamic = true;
+      word.value += c;
+      continue;
+    }
+    if (c === "^") { startWord(); word.value += src[++i] ?? ""; continue; }
+    if (c === "\"") { startWord(); quoted = true; continue; }
+    if (c === " " || c === "\t") { endWord(); continue; }
+    if (c === "&" || c === "|" || c === "\n" || c === "(" || c === ")") {
+      if ((c === "&" || c === "|") && src[i + 1] === c) i++;
+      endCmd();
+      continue;
+    }
+    if (c === ">" || c === "<") {
+      endWord();
+      if (src[i + 1] === ">") i++;
+      if (src[i + 1] === "&") { i += 2; continue; }
+      redirect = true;
+      continue;
+    }
+    startWord();
+    if ((c === "%" || c === "!") && /^[A-Za-z_][A-Za-z0-9_]*[%!]/.test(src.slice(i + 1))) word.dynamic = true;
+    word.value += c;
+  }
+  if (quoted) errors.push("an unclosed quote");
+  endCmd();
+  return steps;
+}
+
 /** Reads one command line of the given shell: "bash" or "powershell". */
 export function readCommand(text, shell) {
   const errors = [];
   if (utf8Length(text) > MAX_TEXT) return { steps: [], errors: ["the command is over 128 KiB"] };
   const src = String(text).replace(/\r\n?/g, "\n");
   try {
-    const steps = shell === "powershell" ? readPowerShell(src, errors) : readBash(src, errors);
+    const steps = shell === "powershell" ? readPowerShell(src, errors) : shell === "cmd" ? readCmd(src, errors) : readBash(src, errors);
     return { steps, errors };
   } catch {
     // the reader itself failed, as on a command nested thousands of levels deep: it is unreadable

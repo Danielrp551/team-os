@@ -4,6 +4,16 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+
+**0.0.35 (2026-12-23)**
+
+- The hooks read commands carried by other commands: `bash -c`, a heredoc to a shell, PowerShell's `-Command` and `-EncodedCommand`, `cmd /c`, `eval`, `Invoke-Expression`, and fourteen wrappers such as `env`, `sudo` and `timeout`.
+- Skipping git hooks asks (TO-GIT-5): `--no-verify`, `git commit -n`, `core.hooksPath` on the command, `HUSKY=0`, `LEFTHOOK=0`, `SKIP=`.
+- Rewriting a branch is refused (TO-GIT-4): a force or a deletion of a shared branch, a force without a lease, `--mirror`, `--prune`, and a forcing push whose branch cannot be known.
+- A call a guard would ask about is refused the first time with the reason and what to do; when the agent repeats it, the person is asked.
+- `company.sharedBranches` in `.team-os/adoption.json`, which `adopt-repo` copies from the instance; the validator errs on a wrong type (REP-09) and warns when it is missing (REP-10).
+
 ### Fixed
 
 **0.0.34 (2026-12-22)**

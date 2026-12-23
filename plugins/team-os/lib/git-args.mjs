@@ -124,3 +124,115 @@ export function parseGit(argv) {
   Object.assign(out, parseSub(argv, i + 1, table));
   return out;
 }
+
+// ---------------------------------------------------------------------------------------------
+// F2: pushes and skipped hooks. See docs/initiatives/hooks/phases/F2-carried-hooks-push/PLAN.md.
+
+const PUSH = {
+  short: { n: "dry-run", d: "delete", f: "force", u: "set-upstream", q: "quiet", v: "verbose", 4: "ipv4", 6: "ipv6" },
+  shortValue: { o: "push-option" },
+  long: [
+    "all", "branches", "mirror", "prune", "dry-run", "porcelain", "delete", "tags", "follow-tags", "no-follow-tags",
+    "signed", "no-signed", "atomic", "no-atomic", "force-with-lease", "no-force-with-lease", "force", "force-if-includes",
+    "no-force-if-includes", "set-upstream", "thin", "no-thin", "quiet", "verbose", "progress", "no-progress",
+    "no-recurse-submodules", "verify", "no-verify", "ipv4", "ipv6",
+  ],
+  // options whose value may only be attached with "="
+  longOptional: ["signed", "force-with-lease", "recurse-submodules"],
+  longValue: ["push-option", "receive-pack", "exec", "repo", "recurse-submodules"],
+};
+
+function resolvePushLong(name) {
+  const all = [...new Set([...PUSH.long, ...PUSH.longValue, ...PUSH.longOptional])];
+  if (all.includes(name)) return name;
+  const found = all.filter((o) => o.startsWith(name));
+  return found.length === 1 ? found[0] : null;
+}
+
+/**
+ * Reads `git push`'s words, after the subcommand. Returns
+ * { opts, remote, refspecs, refspecAt, unreadable } where opts holds canonical option names and
+ * refspecAt the index of each refspec in words.
+ */
+export function parsePush(words) {
+  const opts = new Set();
+  const plain = [];
+  const plainAt = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (w === "-h" || w === "--help") return { opts: new Set(["dry-run"]), remote: null, refspecs: [], refspecAt: [] }; // help runs nothing
+    if (w === "--") { for (let j = i + 1; j < words.length; j++) { plain.push(words[j]); plainAt.push(j); } break; }
+    if (w.startsWith("--")) {
+      const eq = w.indexOf("=");
+      const written = w.slice(2, eq < 0 ? undefined : eq);
+      const name = resolvePushLong(written);
+      if (!name) return { opts, remote: null, refspecs: [], unreadable: `git push's option --${written}` };
+      if (PUSH.longValue.includes(name) && !PUSH.longOptional.includes(name) && eq < 0) i++;
+      opts.add(name);
+      continue;
+    }
+    if (w.startsWith("-") && w.length > 1) {
+      for (let k = 1; k < w.length; k++) {
+        const ch = w[k];
+        if (PUSH.shortValue[ch]) { opts.add(PUSH.shortValue[ch]); if (k === w.length - 1) i++; break; }
+        if (!PUSH.short[ch]) return { opts, remote: null, refspecs: [], unreadable: `git push's option -${ch}` };
+        opts.add(PUSH.short[ch]);
+      }
+      continue;
+    }
+    plain.push(w);
+    plainAt.push(i);
+  }
+  return { opts, remote: plain[0] ?? null, refspecs: plain.slice(1), refspecAt: plainAt.slice(1) };
+}
+
+/**
+ * A refspec's destination: { force, del, dst, wildcard }. dst is null for HEAD, to be read as the current
+ * branch; a destination under refs/heads/ loses that prefix; one under another refs/ keeps it.
+ */
+export function readRefspec(spec) {
+  let s = spec;
+  const force = s.startsWith("+");
+  if (force) s = s.slice(1);
+  const colon = s.indexOf(":");
+  const src = colon < 0 ? s : s.slice(0, colon);
+  let dst = colon < 0 ? s : s.slice(colon + 1);
+  const del = colon >= 0 && src === "";
+  if (dst === "" && colon >= 0) dst = src;
+  const wildcard = s.includes("*");
+  if (/^HEAD$/i.test(dst) || dst === "@") dst = null;
+  else if (dst.startsWith("refs/heads/")) dst = dst.slice(11);
+  return { force, del, dst, wildcard };
+}
+
+const HOOKED = new Set(["commit", "push", "merge", "pull", "rebase", "am"]);
+// Options of merge, pull and rebase whose value is the next word, so a message cannot pass for a flag.
+const HOOK_VALUE = new Set(["-m", "-F", "-s", "-X", "--message", "--file", "--strategy", "--strategy-option", "--onto", "--exec", "-x", "--into-name", "--cleanup"]);
+const AM_SHORT = /^-[skcmqun3i]+$/;
+
+/** Whether this git command skips its hooks, and how: a short text, or null. */
+export function skipsHooks(git, env = {}) {
+  if (!HOOKED.has(git.sub)) return null;
+  const config = [...git.config];
+  const count = Number(env.GIT_CONFIG_COUNT);
+  if (Number.isInteger(count) && count > 0) {
+    for (let n = 0; n < count && n < 100; n++) {
+      if (env[`GIT_CONFIG_KEY_${n}`] !== undefined) config.push(`${env[`GIT_CONFIG_KEY_${n}`]}=${env[`GIT_CONFIG_VALUE_${n}`] ?? ""}`);
+    }
+  }
+  if (config.some((c) => /^core\.hookspath(=|$)/i.test(c))) return "`core.hooksPath` set on the command";
+  if (env.HUSKY === "0") return "`HUSKY=0`";
+  if (env.LEFTHOOK === "0" || /^false$/i.test(env.LEFTHOOK ?? "")) return "`LEFTHOOK` turned off";
+  if (env.SKIP !== undefined && env.SKIP !== "") return "`SKIP=` naming hooks to skip";
+  if (git.sub === "commit") return git.opts.has("no-verify") ? "`--no-verify`" : null;
+  if (git.sub === "push") return git.push && git.push.opts.has("no-verify") ? "`--no-verify`" : null;
+  const words = git.words;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (w === "--") break;
+    if (HOOK_VALUE.has(w)) { i++; continue; }
+    if (w.startsWith("--no-v") && "--no-verify".startsWith(w.split("=")[0])) return "`--no-verify`";
+    if (git.sub === "am" && AM_SHORT.test(w) && w.includes("n")) return "`git am -n`";
+  }
+  return null;
+}

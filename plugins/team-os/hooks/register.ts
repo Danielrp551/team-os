@@ -5,6 +5,7 @@
 import type { Register } from 'claude-code'
 import { judgeShell, concerns } from '../lib/guards.mjs'
 import { repoOf, adoptionOf } from '../lib/where.mjs'
+import { createOnce, callKey, AGAIN } from '../lib/once.mjs'
 
 // The engine draws a plugin's status line as "⚠ <plugin>: <text>" (seen in Claude Code 2.1.355),
 // so the text leaves the name out and the person reads "team-os: guards on".
@@ -36,6 +37,10 @@ function ioOf($: any): Io {
 }
 
 const shellOf = (tool: string) => (tool === 'PowerShell' ? 'powershell' : 'bash')
+
+// The calls this session refused instead of asking (D-7, D-8): in auto mode the dialog shows Claude Code's
+// own text and the agent never receives an ask's reason, so the first time the agent reads why and what to do.
+const seen = createOnce()
 
 // The last status line set, so an unchanged one costs no call to the engine,
 // and the folder it was worked out for, so it is read again only when the folder changes.
@@ -84,7 +89,12 @@ export const register: Register = on => {
     }
     if (r.answer === 'refuse') return { decision: 'deny', reason: r.reason }
     const below = await next(e)
-    if (r.answer === 'ask' && below.decision !== 'deny') return { decision: 'ask', reason: r.reason }
+    if (r.answer === 'ask' && below.decision !== 'deny') {
+      // a query names no call, so it is answered as the person would be asked, and consumes nothing
+      const real = typeof e.tool_use_id === 'string'
+      if (real && !seen(callKey(e.tool, `${e.agentId ?? ''}|${cwd}`, command))) return { decision: 'deny', reason: r.reason + AGAIN }
+      return { decision: 'ask', reason: r.reason }
+    }
     return below
   }).catch(async ($, e, next) => {
     // Fail closed where the standard applies (ADR 0028, ADR 0031): read the adoption again, on the shortest path.

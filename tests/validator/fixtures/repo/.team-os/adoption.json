@@ -11,7 +11,8 @@
       "Read(./**/*.env)",
       "Read(./secrets/**)",
       "Read(./config/*.pem)"
-    ]
+    ],
+    "sharedBranches": ["main", "release/*"]
   },
   "managed": {
     "REVIEW.md": "81782c7ff18aec6ae6a12cfe11256a6af42661dae93034aecf4d9a64b4d4b775"

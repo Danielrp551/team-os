@@ -182,7 +182,24 @@ const REP09 = {
     if (!r) return [];
     if (r.adoptionError) return [finding("REP-09", J, 1, r.adoptionError)];
     if (!r.adoptionDeny) return [finding("REP-09", J, 1, `${J} has no company.deny list, so the deny rules cannot be checked`)];
+    const shared = r.adoptionShared;
+    if (shared !== undefined && !(Array.isArray(shared) && shared.every((s) => typeof s === "string" && s.trim() !== ""))) {
+      return [finding("REP-09", J, 1, `${J}: company.sharedBranches must be a list of branch names and * patterns`)];
+    }
     return [];
+  },
+};
+
+// An adoption written before the hooks knew shared branches: the guard of TO-GIT-4 then knows none.
+const REP10 = {
+  id: "REP-10",
+  scope: "repository",
+  criterion: "AE25",
+  severityFrom: "warning",
+  run(ctx) {
+    const r = ctx.repo;
+    if (!r || r.adoptionError || r.adoptionShared !== undefined) return [];
+    return [finding("REP-10", J, 1, `${J} has no company.sharedBranches, so no branch is guarded as shared (TO-GIT-4); run adopt-repo again to copy them from the instance`)];
   },
 };
 
@@ -349,4 +366,4 @@ const DEBT03 = {
   },
 };
 
-export const checks = [REP01, REP02, REP03, REP04, REP05, REP06, REP07, REP08, REP09, EXC01, EXC02, EXC03, EXC04, EXC05, DEBT01, DEBT02, DEBT03];
+export const checks = [REP01, REP02, REP03, REP04, REP05, REP06, REP07, REP08, REP09, REP10, EXC01, EXC02, EXC03, EXC04, EXC05, DEBT01, DEBT02, DEBT03];

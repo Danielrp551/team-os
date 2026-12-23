@@ -11,6 +11,8 @@ const BLOCK = '<!-- team-os:begin -->\n- **Standard:** core team-os · company a
 const FILES: Record<string, string | 'dir'> = {
   '/acme/app/.git': 'dir',
   '/acme/app/agents.md': BLOCK,
+  '/acme/app/.git/head': 'ref: refs/heads/feature\n',
+  '/acme/app/.team-os/adoption.json': '{"company":{"prefix":"ACME","deny":[],"sharedBranches":["main"]}}',
   '/acme/plain/.git': 'dir',
   '/acme/plain/agents.md': '# no block\n',
   '/acme/broken/.git': 'dir',
@@ -134,4 +136,58 @@ test('a file error refuses a git command, because the adoption cannot be known',
   world(on, { cwd: '/acme/app', statDenied: true })
   const v = await check($, 'git status')
   expect(v.decision).toBe('deny')
+})
+
+// D-7, D-8: a real call that a guard would ask about is refused the first time, with the reason and how to go on;
+// the same call again is asked. A query names no call, so it is asked and consumes nothing.
+
+test('D-7: the first ask of a real call is refused with the reason, and the same call again is asked', async ($, on) => {
+  world(on, { cwd: '/acme/app' })
+  const asked: any[] = []
+  on('classic.PermissionRequest', (_: any, e: any) => {
+    asked.push(e)
+    return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'the test says no' } } }
+  })
+  on('tool.call', () => ({ text: 'ran' }))
+  const first: any = await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x' })
+  expect(String(first.text)).toContain('TO-GIT-5')
+  expect(String(first.text)).toContain('run the same command again')
+  expect(asked.length).toBe(0)
+  await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x' })
+  expect(asked.length).toBe(1)
+})
+
+test('D-7: a changed command, or the same one in a subagent, is refused once again', async ($, on) => {
+  world(on, { cwd: '/acme/app' })
+  const asked: any[] = []
+  on('classic.PermissionRequest', (_: any, e: any) => {
+    asked.push(e)
+    return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'no' } } }
+  })
+  on('tool.call', () => ({ text: 'ran' }))
+  await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x' })
+  const other: any = await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m y' })
+  expect(String(other.text)).toContain('run the same command again')
+  const sub: any = await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x', agentId: 'a1' })
+  expect(String(sub.text)).toContain('run the same command again')
+  expect(asked.length).toBe(0)
+})
+
+test('D-7: a query is asked and does not use up the first refusal', async ($, on) => {
+  world(on, { cwd: '/acme/app' })
+  on('tool.call', () => ({ text: 'ran' }))
+  const q = await check($, 'git commit --no-verify -m x')
+  expect(q.decision).toBe('ask')
+  const first: any = await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x' })
+  expect(String(first.text)).toContain('run the same command again')
+})
+
+test('D-7: a refusal is never turned into an ask, however often it comes', async ($, on) => {
+  world(on, { cwd: '/acme/app' })
+  on('tool.call', () => ({ text: 'ran' }))
+  for (let k = 0; k < 2; k++) {
+    const r: any = await $.tool.call({ tool: 'Bash', command: 'git push -f origin feature' })
+    expect(String(r.text)).toContain('TO-GIT-4')
+    expect(String(r.text)).not.toContain('run the same command again')
+  }
 })

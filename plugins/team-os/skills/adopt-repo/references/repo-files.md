@@ -119,7 +119,8 @@ The adoption's own record, which a later run reads:
   "adopted": "YYYY-MM-DD",
   "company": {
     "prefix": "<the company prefix>",
-    "deny": ["<every deny rule this repository must hold: the core defaults above, and the company's patterns>"]
+    "deny": ["<every deny rule this repository must hold: the core defaults above, and the company's patterns>"],
+    "sharedBranches": ["<each name or * pattern of the instance's «Shared branches» declaration>"]
   },
   "managed": {
     "REVIEW.md": "<sha256>",
@@ -128,7 +129,10 @@ The adoption's own record, which a later run reads:
 }
 ```
 
-- **`company`** carries the company facts the validator needs, so it runs without the private instance: the prefix, for collisions, and the deny rules (TO-SEC-2).
+- **`company`** carries the company facts the validator and the hooks need, so they run without the private instance:
+  - the prefix, for collisions;
+  - the deny rules (TO-SEC-2);
+  - the shared branches, which the hooks guard against a force push or a deletion (TO-GIT-4). `*` matches any text, as in `release/*`. A repository adopted before this field existed gets it when adoption runs again; until then the validator warns (REP-10) and no branch is guarded as shared.
 - **Each hash** is the sha256 of the file's content with line endings normalized to LF, taken after every file adoption writes.
 - **`CLAUDE.md` is not hashed,** because the project may add its own lines below the import. The validator checks its first line instead.
 - **The team-os block in `AGENTS.md`** is managed by its markers, not by a hash, because the rest of that file belongs to the project.

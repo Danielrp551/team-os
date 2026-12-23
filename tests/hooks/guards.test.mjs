@@ -70,7 +70,7 @@ test("AE23: PowerShell gives the same answers", async () => {
 });
 
 test("AE24: a command that cannot be read asks, naming why", async () => {
-  for (const t of ['git commit -m "unclosed', "git add $FILES", "$GIT add -A", 'bash -c "git add -A"', "git --exotic add .", "GIT_DIR=x git add ."]) {
+  for (const t of ['git commit -m "unclosed', "git add $FILES", "$GIT add -A", 'bash -c "git add $F"', "git --exotic add .", "GIT_DIR=x git add ."]) {
     const r = await judgeShell(t, "bash", REPO, io);
     assert.equal(r.answer, "ask", t);
     assert.match(r.reason, /could not be read/, t);
@@ -177,10 +177,13 @@ test("review of F1: other spellings of staging everything are refused", async ()
   await each(["git stage -A", "git stage .", "git add *", "cd src && git add ./.", "time git add -A"], "refuse TO-GIT-2");
 });
 
-test("review of F1: commands F1 cannot follow yet ask", async () => {
+test("review of F1: commands F1 could not follow are read in F2", async () => {
+  await each(["env git add -A", "command git add -A", "sudo git add -A", "nice git add -A", "timeout 5 git add -A"], "refuse TO-GIT-2");
+});
+
+test("review of F1: commands that still cannot be followed ask", async () => {
   await each(
     [
-      "env git add -A", "command git add -A", "sudo git add -A", "nice git add -A", "timeout 5 git add -A",
       "export GIT_DIR=x && git add -A", "echo 'git add -A' | sh", "find . -name '*.ts' -exec git add {} +", "ls | xargs git add",
       "git status " + "$(".repeat(5000),
     ],

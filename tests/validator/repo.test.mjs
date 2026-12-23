@@ -138,6 +138,14 @@ test("REP-09: no adoption record, or an empty deny list", () => {
   expect(repo((d) => edit(d, J, (t) => t.replace(/"deny": \[[\s\S]*?\]/, '"deny": []'))), [["REP-09", J, 1, "error"]]);
 });
 
+test("REP-09: shared branches that are not a list of names; REP-10: an adoption without them warns", () => {
+  for (const bad of ['"main"', '["main", 3]', '[""]']) {
+    expect(repo((d) => replace(d, J, '["main", "release/*"]', bad)), [["REP-09", J, 1, "error"]]);
+  }
+  expect(repo((d) => replace(d, J, ',\n    "sharedBranches": ["main", "release/*"]', "")), [["REP-10", J, 1, "warning"]]);
+  expect(repo((d) => replace(d, J, '["main", "release/*"]', "[]")), []);
+});
+
 // ---- REVIEW.md, .gitignore, managed files (REP-06, REP-07, REP-08) ----
 
 test("REP-06: no REVIEW.md, and REP-08 for the managed file that is gone", () => {

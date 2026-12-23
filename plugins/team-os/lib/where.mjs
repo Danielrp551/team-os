@@ -134,6 +134,11 @@ export async function placeEach(steps, start, io, carried = {}) {
         await walk(s.steps, { ...state, stack: [...state.stack] });
         continue;
       }
+      if (s.kind === "assign") {
+        // a variable set for the commands after it, as PowerShell's $env:NAME=value or cmd's set
+        out.push({ assign: s });
+        continue;
+      }
       if (s.kind === "cd") {
         let next;
         if (s.dynamic) next = /^git\s+rev-parse\s+--show-toplevel\s*$/.test(s.sub ?? "") ? await repoOf(state.cwd, io, fresh) : null;
@@ -186,4 +191,54 @@ export async function placeEach(steps, start, io, carried = {}) {
   await walk(steps, top);
   carried.end = top.cwd;
   return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// F2: the current branch and the shared branches. See docs/initiatives/hooks/phases/F2-carried-hooks-push/PLAN.md.
+
+/** The git dir of a repository: its .git folder, or the folder a .git file names with "gitdir:". */
+async function gitDirOf(repo, io) {
+  const dot = `${repo}/.git`;
+  const kind = await io.kind(dot);
+  if (kind === "dir") return dot;
+  if (kind !== "file") return null;
+  const m = /^gitdir:\s*(.+?)\s*$/m.exec(await io.read(dot));
+  return m ? joinPath(repo, m[1]) : null;
+}
+
+/** The current branch of a repository, from its git dir's HEAD; null when HEAD is detached or unknown. */
+export async function branchOf(repo, io) {
+  if (repo === null || repo === undefined) return null;
+  try {
+    const dir = await gitDirOf(repo, io);
+    if (!dir) return null;
+    const m = /^ref:\s*refs\/heads\/(.+?)\s*$/m.exec(await io.read(`${dir}/HEAD`));
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The shared branches the company declares, from the repository's .team-os/adoption.json.
+ * Returns { patterns, note }: note says why the list is empty when the file or the field is missing.
+ */
+export async function sharedOf(repo, io) {
+  const file = `${repo}/.team-os/adoption.json`;
+  const none = (why) => ({ patterns: [], note: ` (No branch is known to be shared here: ${why}.)` });
+  if (repo === null || repo === undefined || (await io.kind(file)) !== "file") return none(".team-os/adoption.json is missing");
+  let data;
+  try {
+    data = JSON.parse(await io.read(file));
+  } catch {
+    return none(".team-os/adoption.json cannot be read");
+  }
+  const list = data && data.company && data.company.sharedBranches;
+  if (!Array.isArray(list)) return none(".team-os/adoption.json has no company.sharedBranches");
+  return { patterns: list.filter((x) => typeof x === "string" && x !== ""), note: "" };
+}
+
+/** Whether a branch name matches a shared name or a pattern, where * matches any text. */
+export function isShared(branch, patterns) {
+  return patterns.some((p) => new RegExp(`^${p.split("*").map((s) => s.replace(/[.+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(branch));
 }
