@@ -15,7 +15,7 @@
 - **Who it is for.** Every person of an adopting company who works with Claude Code, including those who never write code, and the maintainer of the core.
 - **The success criterion** (written before measuring):
   1. **Every guard in scope exists in the mod** (the three warnings only if the appetite allows, D-1), and in a real Claude Code session it acts on both shell tools, Bash and PowerShell: each seeded command is refused, asked or warned under its rule id.
-  2. **No safe command is refused.** Replaying the shell commands of this repository's own sessions through the guards refuses none that is safe; every refusal names a real violation. The corpus stays outside the repository; an invented corpus goes into the tests.
+  2. **No safe command is refused.** Replaying the shell commands of this repository's own sessions through the guards refuses none that is safe for a violation; every such refusal names a real violation. A command refused only because it could not be read (D-7) counts against the unreadable limit of the spec instead. The corpus stays outside the repository; an invented corpus goes into the tests.
   3. **A guard that breaks refuses.** In a real session, a guard that throws refuses the call.
   4. **The guards act only where the team-os block is**, except the credential guard and the standard guard (D-3, D-4), proven in a session outside an adopted repository.
   5. **They cost nothing noticeable:** each guard decides in under 10 ms per command, on average, over the replay corpus.
@@ -26,9 +26,9 @@
   - Promoting any rule to `block`, which is its own amendment.
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
-- **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
-- **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. **Open question for the maintainer:** what to do about that.
-- **What comes next.** The maintainer's answer on the reason in auto mode's dialog, then F2: commands carried by other commands, skipping hooks, and rewriting branches.
+- **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). In auto mode the dialog hides the guard's reason, so an unreadable command is refused once with the reason and a readable way to write it, and asks only when the same command comes again (D-7). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
+- **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. The maintainer settled it as D-7.
+- **What comes next.** F2: D-7 first, then commands carried by other commands, skipping hooks, and rewriting branches.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -110,6 +110,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | D-3 | **Outside adopted repositories, only a narrow credential guard acts, and a failure there lets the call pass** (AE25, AE32 to AE35). It reads arguments, not text, and lets look-alikes pass. Nothing at all was discarded: it breaks ADR 0012 and ADR 0026. Refusing on failure everywhere was discarded: one bug would stop every shell command on the machine | «okey apruebo,procede» (the maintainer, 2026-12-21) | [ADR 0030](../../decisions/0030-outside-adopted-repositories-guard-only-credentials-and-let-a-failure-pass.md) |
 | D-4 | **The standard guard asks wherever a file carries the standard's header**, in any folder, and lets a call pass when it fails outside adopted repositories (AE17 to AE20, AE36). Asking only in adopted repositories was discarded: the company's and the core's standards would rest on a CI check that runs after the edit and does not stop a merge | «vamos por la opcion B» (the maintainer, 2026-12-21) | [ADR 0031](../../decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md), which supersedes ADR 0030 |
 | D-6 | **A status line shows that the guards are on** (AE30): `team-os: guards on` in an adopted repository, `team-os: credentials and standard` elsewhere. A missing line means the guards are off. Nothing visible was discarded: nobody would notice the guards turning off. A `/team-os` command was left for later: more interface for a question few would ask | «vamos con la ocpion B» (the maintainer, 2026-12-21) | [spec.md](spec.md) AE30 |
+| D-7 | **An unreadable command is refused once, then asked** (AE24, in part supersedes D-2). In auto mode Claude Code's dialog shows its own text, not the guard's reason, and the agent never receives the reason of an ask (F1's interactive check, 2026-12-22). So the first time, the guard refuses with the reason and a readable way to write the command, and the agent usually rewrites it with no one interrupted; when the same command comes again in the session, it asks. Leaving the generic dialog was discarded: people would approve without knowing why. Refusing always was discarded in D-2. **Friction is a design cost:** the person should almost never see a guard, and every guard says how to go on, not only that it stops | «vamos por lo que dices, pero recuerda no queremos generar fricción… si los usuarios sienten fricción, se quejarán y tendremos resistencia al cambio» (the maintainer, 2026-12-23) | [spec.md](spec.md) AE24 |
 | D-5 | **Engineering choices, reported.** Our own reader for the subset of each shell the guards need, with "unreadable" instead of guessing; no vendored parser. One `tool.check` hook with its own `.catch`. Company facts (shared branches, production patterns) copied into `.team-os/adoption.json`, as the prefix and the deny rules already are. Reasons in English (ADR 0009). `git add -u` without a path is refused, because TO-GIT-2 requires an explicit path. Skipping hooks is asked, because TO-GIT-5 allows it when the person asks | resolved by engineering, reported to the maintainer | [design.md](design.md) |
 
 ## §5. Log
@@ -127,6 +128,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-21 | Judgment call: a quick reject and a per-call file cache were added in F1, not F2, because the real session measured the mod's own time at about 11 ms, over the 10 ms of the spec. After them, 9.1 ms. |
 | 2026-12-22 | The diff reviewed by a fresh reader (`review-code`, mode A): nothing severe, ten findings, all fixed with tests first. CI green on Linux and Windows. F1 waits for the merge. |
 | 2026-12-22 | The maintainer approved the merge and asked for the interactive check to be run for him. It ran on his laptop: `git add -A` refused, the ask reaching the person in auto mode, and the status line in an adopted repository and not in a plain one. It found the plugin's name drawn twice in the status line, fixed in 0.0.34, and the guard's reason missing from auto mode's dialog, an open question. F1 merged. |
+| 2026-12-23 | The maintainer asked for the auto-mode question in plainer words, then chose D-7, with a warning that friction brings complaints and resistance to change. |
 
 ## §6. Time spent
 
@@ -137,6 +139,7 @@ The appetite is 8 hours of work. A sitting is one continuous stretch of work on 
 | 1 | 2026-12-21 | 16:52 | 17:53 | 1.0 |
 | 2 | 2026-12-21 | 18:44 | 19:31 | 0.8 |
 | 3 | 2026-12-22 | 00:15 | 00:31 | 0.3 |
-| 4 | 2026-12-22 | 12:07 | open | |
+| 4 | 2026-12-22 | 12:07 | 12:40 | 0.6 |
+| 5 | 2026-12-23 | 14:38 | open | |
 
-**Spent:** 2.1 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 2.7 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.

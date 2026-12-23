@@ -128,7 +128,7 @@ The standard's header is the line that names a file's level, prefix and owner, s
 | AE21 | A guarded spelling | It appears only as data, as defined above | Passes | |
 | AE22 | A guarded command | It is carried by another command, as listed above | The same answer as if it ran directly | |
 | AE23 | Every criterion above | The command comes through the PowerShell tool, in PowerShell's spelling: backtick escapes, `--%`, here-strings, `$env:HUSKY='0'; git commit`, `& git`, `git.exe`, `Invoke-Expression` | The same answer | |
-| AE24 | A command a guard cannot read: a parse error, a command name or a needed argument built at run time, a folder that cannot be known, or a command over 128 KiB | It holds a guarded word: `git`, a word of a production pattern, or a path of the standard | **Asked** (D-2), saying it could not be read and why | |
+| AE24 | A command a guard cannot read: a parse error, a command name or a needed argument built at run time, a folder that cannot be known, or a command over 128 KiB | It holds a guarded word: `git`, a word of a production pattern, or a path of the standard | **Refused** the first time in the session, saying it could not be read, why, and how to write it so it can; **asked** when the same command comes again (D-7) | |
 
 **Where**
 
@@ -169,7 +169,7 @@ A credential file is `.env`, `.env.<anything>` except the look-alikes, `*.pem`, 
 |---|---|---|
 | Speed | Under 10 ms per call on average and under 50 ms at the 99th percentile, the whole decision included: reading the command, the files and the answer | The replay corpus through the reader, timed per call; in a real session, the debug log's time for each `tool.check` |
 | No false refusals | 0 refused or asked calls that the spec says pass | The maintainer replays the corpus at each phase, on his laptop, treating this repository as adopted. Each refusal or ask is read by hand. An ask on a write to the standard is correct. The force push of the history rewrite is a correct refusal: the maintainer would run it himself |
-| Unreadable calls | Under 2% of the corpus's shell commands | The same replay |
+| Unreadable calls | Under 2% of the corpus's shell commands. Each one is a refusal under D-7, so this limit is friction: F1 measured 1 in 994 | The same replay |
 | Input size | Up to 128 KiB read in full, the limit cc-safety-net uses (research §4) | A test with a longer command |
 | Same verdict on every machine | Personal git settings, locale and time zone change no answer (TO-TST-10) | The tests run on Linux and Windows |
 | Network, processes, writes | None from a guard | `claude plugin validate` lists every `$` call the mod makes; a test fails if it lists one that reaches the network, starts a process or writes a file |
@@ -189,7 +189,7 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 
 ## Open questions
 
-1. ~~A command a guard cannot read (AE24): ask, or pass?~~ Settled: ask (D-2).
+1. ~~A command a guard cannot read (AE24): ask, or pass?~~ Settled: ask (D-2), refused once first so the reason reaches the agent (D-7).
 2. ~~Outside adopted repositories: what acts, and does a failure refuse there too?~~ Settled: only a narrow credential guard, which lets a call pass when it fails there (D-3, ADR 0030).
 3. ~~The standard guard: only in adopted repositories, or wherever a standard file is?~~ Settled: wherever a file carries the standard's header (D-4, ADR 0031).
 
