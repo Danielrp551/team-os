@@ -375,7 +375,8 @@ function readBash(src, errors) {
       if (!cmd.argv.length) {
         if (skippingFor) continue;
         if (w.assign !== null && w.assign !== undefined) {
-          cmd.env[w.assign] = w.value.slice(w.assign.length + 1);
+          // a value built at run time is marked, so a guard knows it may be anything
+          cmd.env[w.assign] = w.dynamic ? "\u0001" : w.value.slice(w.assign.length + 1);
           (cmd.envDyn ??= {})[w.assign] = w.dynamic;
           continue;
         }
@@ -403,7 +404,10 @@ function readBash(src, errors) {
         const m = k > 0 && /^([A-Za-z_][A-Za-z0-9_]*)=(.*)$/s.exec(a);
         if (m) {
           if (cmd.dynamic[k]) vars.delete(m[1]); else vars.set(m[1], m[2]);
-          if (cmd.argv[0] === "export") exported.set(m[1], m[2]);
+          if (cmd.argv[0] === "export") exported.set(m[1], cmd.dynamic[k] ? "\u0001" : m[2]);
+        } else if (k > 0 && cmd.argv[0] === "export" && /^[A-Za-z_][A-Za-z0-9_]*$/.test(a) && vars.has(a)) {
+          // export NAME, after NAME=value: the value goes to the commands after it
+          exported.set(a, vars.get(a));
         }
       });
     }

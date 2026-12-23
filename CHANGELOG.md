@@ -4,6 +4,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Fixed
+
+**0.0.38 (2026-12-23)**
+
+- From the review of the hooks' third phase:
+  - a command that changes folder no longer makes every command count as possible production: it is read in full, watching only the programs the patterns name;
+  - production patterns are matched in one pass, so a pattern with many `*` cannot stall a long command;
+  - an assignment built at run time, or exported after it was set, may select production;
+  - `npx vercel@latest`, runner options before `exec`, shell options before a script, `source`, and `pwsh -File` are seen through;
+  - only the program's name ignores case, as in Claude Code; a trailing ` *` matches the command alone only when it is the only wildcard;
+  - many run-time words, a run-time program name and `xargs` ask only when the written words agree with a pattern;
+  - INS-06 reads numbered items, items over two lines, and fences.
+
 ### Added
 
 **0.0.37 (2026-12-23)**

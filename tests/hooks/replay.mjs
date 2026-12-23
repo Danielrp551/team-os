@@ -70,7 +70,7 @@ for (const [n, c] of lines.entries()) {
   const shell = c.tool === "PowerShell" ? "powershell" : "bash";
   const t0 = performance.now();
   const moves = /(^|[;&|({\s])(cd|pushd|chdir|set-location|sl|push-location)(\s|$)|\benv\s+(-[a-zA-Z]*C|--chdir)/i.test(c.command);
-  const r = await judgeShell(c.command, shell, cwd, io, carried, moves && programs.length ? ["*"] : programs);
+  const r = await judgeShell(c.command, shell, cwd, io, carried, programs, { readAll: moves });
   const ms = performance.now() - t0;
   if (n >= 50) times.push(ms);
   counts[r.answer]++;

@@ -245,11 +245,18 @@ const INS06 = {
     if (head < 0) return [finding("INS-06", target, 1, "the runbook has no «Commands that touch production» section, so the hooks guard no production command", "TO-DCL-6")];
     const out = [];
     let items = 0;
-    for (let k = head + 1; k < lines.length && !/^#{1,2}\s/.test(lines[k]); k++) {
+    let fenced = false;
+    for (let k = head + 1; k < lines.length; k++) {
       const l = lines[k];
-      if (!/^\s*[-*]\s/.test(l) || l.includes("{{")) continue;
+      if (/^\s*(```|~~~)/.test(l)) { fenced = !fenced; continue; }
+      if (fenced) continue;
+      if (/^#{1,2}\s/.test(l)) break;
+      if (!/^\s*([-*]|\d+[.)])\s/.test(l) || l.includes("{{")) continue;
+      // an item may go on over the indented lines after it
+      let item = l;
+      while (k + 1 < lines.length && /^\s{2,}\S/.test(lines[k + 1]) && !/^\s*([-*]|\d+[.)])\s/.test(lines[k + 1])) item += ` ${lines[k + 1].trim()}`, k++;
       items++;
-      for (const why of productionProblems(l)) out.push(finding("INS-06", target, k + 1, why, "TO-DCL-6"));
+      for (const why of productionProblems(item)) out.push(finding("INS-06", target, lines.indexOf(l) + 1, why, "TO-DCL-6"));
     }
     if (!items) out.push(finding("INS-06", target, head + 1, "the section lists no production pattern, so the hooks guard no production command", "TO-DCL-6"));
     return out;

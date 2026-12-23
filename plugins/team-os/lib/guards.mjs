@@ -8,8 +8,7 @@
 import { readCommand, stepOf } from "./shell.mjs";
 import { parseGit, parsePush, readRefspec, skipsHooks } from "./git-args.mjs";
 import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo, pathKey, branchOf, sharedOf, isShared, productionOf } from "./where.mjs";
-import { matchesRun, runnerTarget } from "./production.mjs";
-import { programName } from "./shell.mjs";
+import { judgeForms } from "./production.mjs";
 
 const RANK = { pass: 0, ask: 1, refuse: 2 };
 
@@ -445,25 +444,15 @@ async function judgeProduction(run, place, ctx) {
   // in a folder that cannot be known, the session repository's patterns stand in
   const entries = await productionOf(place.repo ?? (place.folder === null ? ctx.startRepo : null), ctx.io);
   if (!entries.length) return PASS;
-  // what a command runs for this guard: itself, a package runner's target, a shell's script
-  const forms = [{ argv: run.argv, dynamic: run.dynamic }];
-  const target = runnerTarget(run.argv, run.dynamic);
-  if (target) forms.push(target);
-  if (SHELLS.has(run.argv[0]) && run.argv[1] && !run.argv[1].startsWith("-")) forms.push({ argv: run.argv.slice(1), dynamic: run.dynamic.slice(1) });
+  // a program whose name is built at run time is unknown only when the text names a production program
+  const nameUnknown = run.dynamic[0] && !ctx.watchOnly(ctx.text);
   const yes = [];
   const maybe = [];
   for (const e of entries) {
-    let best = "no";
-    for (const f of forms) {
-      const r = run.appended
-        ? // what xargs or find add at run time may be anything: the program alone decides
-          e.compiled.program === "*" || programName(f.argv[0] ?? "") === e.compiled.program ? (matchesRun(e.compiled, f.argv, f.dynamic, run.env) === "yes" ? "yes" : "maybe") : "no"
-        : matchesRun(e.compiled, f.argv, f.dynamic, run.env);
-      if (r === "yes") { best = "yes"; break; }
-      if (r === "maybe") best = "maybe";
-    }
+    // what a command runs for this guard: itself, a package runner's target, a script's; what xargs adds may be anything
+    const best = judgeForms(e.compiled, run.argv, run.dynamic, run.env, run.appended);
     if (best === "yes") yes.push(e.pattern);
-    else if (best === "maybe") maybe.push(e.pattern);
+    else if (best === "maybe" && !nameUnknown) maybe.push(e.pattern);
   }
   const named = (list) => list.map((p) => `\`${p}\``).join(", ");
   if (yes.length) {
@@ -559,9 +548,12 @@ async function judgeRun(run, place, ctx) {
  * Returns { answer, rule, reason, startAdopted }, the most restrictive answer across the command.
  * startAdopted is undefined when the command concerns no guard, because nothing was read.
  * carried, when given, keeps the repositories a command creates for the commands after it (the replay).
+ * programs are the production programs of the session's repository, which the quick reject and the
+ * unreadable cases watch; readAll skips the quick reject.
  */
-export async function judgeShell(text, shell, start, rawIo, carried = {}, programs = []) {
-  if (!concerns(text, programs)) return { ...PASS, startAdopted: undefined };
+export async function judgeShell(text, shell, start, rawIo, carried = {}, programs = [], { readAll = false } = {}) {
+  // readAll: the command changes folder, so the session's programs may not be the ones that matter
+  if (!readAll && !concerns(text, programs)) return { ...PASS, startAdopted: undefined };
   const watchOnly = (t) => mentions(t, programs);
   const watch = (t) => GIT_WORD.test(t) || watchOnly(t);
   const io = memoIo(rawIo);

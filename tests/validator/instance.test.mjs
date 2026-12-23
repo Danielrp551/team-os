@@ -199,3 +199,10 @@ test("INS-06: a runbook without the section, or a section with no pattern", () =
   expect(instance((d) => replace(d, R, "## Commands that touch production", "## Comandos de producción")), [["INS-06", R, 1, "warning"]]);
   expect(instance((d) => edit(d, R, (t) => t.replace(/(## Commands that touch production\n\n)[\s\S]*?(\n## |$)/, "$1Nothing here yet.\n$2"))), [["INS-06", R, 20, "warning"]]);
 });
+
+test("INS-06: a numbered list, an item that goes on over the next line, and a fence with a # comment", () => {
+  const first = "- `Bash(acmectl deploy * --env prod*)` · matches `acmectl deploy api --env prod` · not `acmectl deploy api --env staging`";
+  expect(instance((d) => replace(d, R, first, "1. `Bash(acmectl deploy * --env prod*)`\n   · matches `acmectl deploy api --env prod` · not `acmectl deploy api --env staging`")), []);
+  expect(instance((d) => replace(d, R, first, "```sh\n# an example\nacmectl deploy api --env prod\n```\n\n" + first)), []);
+  expect(instance((d) => replace(d, R, first, "1. `Bash(acmectl deploy *)` · matches `acmectl deploy api` · not `acmectl deploy api`")), [["INS-06", R, 22, "warning"]]);
+});

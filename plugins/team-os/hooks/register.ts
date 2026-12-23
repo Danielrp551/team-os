@@ -46,12 +46,13 @@ const seen = createOnce()
 // The production programs of the session folder's repository, for the quick reject (F3). Read again when
 // adoption.json's modification time changes; a missing file is looked for again on every call. A command
 // that changes folder is read in full, because it may reach another repository's patterns.
-const MOVES = /(^|[;&|({\s])(cd|pushd|chdir|set-location|sl|push-location)(\s|$)|\benv\s+(-[a-zA-Z]*C|--chdir)/i
+const MOVES = /(^|[;&|({\s'"`])(cd|pushd|chdir|set-location|sl|push-location)(\s|$)|\benv\s+(-[a-zA-Z]*C|--chdir)/i
 let repoFor: { cwd: string; repo: string | null } | null = null
 let programsFor: { file: string; mtime: number | null; programs: string[] } | null = null
 async function programsOfCwd($: any, cwd: string, io: Io): Promise<string[]> {
   try {
-    if (!repoFor || repoFor.cwd !== cwd) repoFor = { cwd, repo: await repoOf(cwd, io) }
+    // a folder with no repository is looked at again on every call, as a git init may make one
+    if (!repoFor || repoFor.cwd !== cwd || !repoFor.repo) repoFor = { cwd, repo: await repoOf(cwd, io) }
     if (!repoFor.repo) return []
     const file = `${repoFor.repo}/.team-os/adoption.json`
     let mtime: number | null = null
@@ -109,8 +110,9 @@ export const register: Register = on => {
   on('tool.check', { tool: ['Bash', 'PowerShell'] }, async ($, e, next) => {
     const command = String((e.input as { command?: unknown })?.command ?? '')
     const cwd = await $.session.cwd()
-    const programs = MOVES.test(command) ? ['*'] : await programsOfCwd($, cwd, ioOf($))
-    if (!concerns(command, programs)) {
+    const programs = await programsOfCwd($, cwd, ioOf($))
+    const readAll = MOVES.test(command)
+    if (!readAll && !concerns(command, programs)) {
       try {
         await statusFor($, cwd, ioOf($))
       } catch {
@@ -118,7 +120,7 @@ export const register: Register = on => {
       }
       return next(e)
     }
-    const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($), {}, programs)
+    const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($), {}, programs, { readAll })
     try {
       showStatus($, r.startAdopted ? ON : undefined)
       shownFor = cwd

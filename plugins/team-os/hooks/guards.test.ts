@@ -210,7 +210,7 @@ test('D-7: under an engine deny, the repeated call stays a deny and nobody is as
   on('tool.call', () => ({ result: { text: 'ran' } }))
   for (let k = 0; k < 2; k++) {
     const r: any = await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x' })
-    expect(String(r.text)).not.toBe('ran')
+    expect(JSON.stringify(r)).not.toContain('ran')
   }
   expect(asked.length).toBe(0)
 })
@@ -245,6 +245,8 @@ test('F3: a malformed adoption.json refuses nothing', async ($, on) => {
   world(on, { cwd: '/acme/odd' })
   expect((await check($, 'ls -la')).decision).toBe('allow')
   expect((await check($, 'acmectl deploy api --env prod')).decision).toBe('allow')
+  // a cd reads the command in full, so the malformed file is really read
+  expect((await check($, 'cd /acme/odd && acmectl deploy api --env prod')).decision).toBe('allow')
 })
 
 test('F3: an edited adoption.json is read again', async ($, on) => {

@@ -108,3 +108,12 @@ test("review of F3: quotes in a pattern are removed, as the shell removes them f
 test("review of F3: a PowerShell example is read as PowerShell", () => {
   assert.deepEqual(checkExamples(parseItem("- `PowerShell(acmectl deploy * C:\\prod*)` · matches `acmectl deploy api C:\\prod\\api` · not `acmectl deploy api C:\\dev`")), []);
 });
+
+test("review of F3: what xargs adds is open, but the written words still rule a pattern out", async () => {
+  const { matchesAppended } = await import("../../plugins/team-os/lib/production.mjs");
+  const p = compile("Bash(acmectl deploy * --env prod*)");
+  assert.equal(matchesAppended(p, ["acmectl", "deploy"], [false, false]), "maybe");
+  assert.equal(matchesAppended(p, ["acmectl"], [false]), "maybe");
+  assert.equal(matchesAppended(p, ["acmectl", "status"], [false, false]), "no");
+  assert.equal(matchesAppended(p, ["terraform", "fmt"], [false, false]), "no");
+});
