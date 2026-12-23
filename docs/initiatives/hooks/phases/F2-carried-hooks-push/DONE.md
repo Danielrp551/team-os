@@ -2,8 +2,9 @@
 
 ## Where it runs
 
-- **On the branch `hooks-f2`,** version 0.0.36, waiting for the maintainer to approve the merge.
-- **Roll back:** revert the phase's commits. The plugin goes back to 0.0.34, F1's guards only.
+- **On `main` since 2026-12-23:** version 0.0.36, at `44bb4cb`, a fast-forward from `5daa401` approved by the maintainer («apruebo,rpcoede»). CI green on all eight jobs, [run 51438652163](https://github.com/Danielrp551/team-os/actions/runs/51438652163).
+- **Before the merge,** the branch was green on the same jobs ([run 51428959392](https://github.com/Danielrp551/team-os/actions/runs/51428959392) at 0.0.35, [run 51431858100](https://github.com/Danielrp551/team-os/actions/runs/51431858100) at 0.0.36), and is deleted.
+- **Roll back:** revert the four commits `5daa401..44bb4cb`. The plugin goes back to 0.0.34, F1's guards only.
 
 ## What changed in behavior
 
