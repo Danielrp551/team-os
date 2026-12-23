@@ -86,20 +86,20 @@ The spellings the git guards must catch, and the look-alikes they must leave alo
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE5 | An adopted repository | `git commit`, `push`, `merge`, `pull`, `rebase` or `am` skips hooks for that command: `--no-verify` in any spelling, `git commit -n`, `git am -n`, `-c core.hooksPath=…` on that command, `HUSKY=0`, `LEFTHOOK=0`, or `SKIP=` with a value | **Asked**, naming TO-GIT-5 | |
-| AE6 | The same | `git push -n`, `git merge -n`, `git commit --no-post-rewrite`, `HUSKY=1`, an empty `SKIP=`, or `git config core.hooksPath .githooks` | Passes | |
+| AE5 | An adopted repository | `git commit`, `push`, `merge`, `pull`, `rebase` or `am` skips hooks for that command: `--no-verify` in any spelling, `git commit -n`, `git am -n`, `-c core.hooksPath=…` on that command, `HUSKY=0`, `LEFTHOOK=0`, or `SKIP=` with a value | **Asked**, naming TO-GIT-5 | `guards-f2.test.mjs` «AE5»; the real-session runs of F2 |
+| AE6 | The same | `git push -n`, `git merge -n`, `git commit --no-post-rewrite`, `HUSKY=1`, an empty `SKIP=`, or `git config core.hooksPath .githooks` | Passes | `guards-f2.test.mjs` «AE6» |
 
 **Rewriting a branch (TO-GIT-4).** Shared branches are the names and `*` patterns the company declares, on any remote.
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE7 | A push whose destination is a shared branch | It forces in any spelling, a lease included, or deletes the branch | **Refused**, naming TO-GIT-4 | |
-| AE8 | A push whose destination is not shared | It forces without a lease: `-f`, `--force`, a `+` refspec, or a lease together with `--force` | **Refused**, naming `--force-with-lease` | |
-| AE9 | The same | `--force-with-lease`, with or without an expected value or `--force-if-includes` | Passes | |
-| AE10 | Any push in an adopted repository | `--mirror`, or a force with `--all`, `--tags` or a wildcard refspec | **Refused**, naming TO-GIT-4 | |
-| AE11 | A push with several refspecs | One of them is refused | The whole push is refused | |
-| AE12 | A push with no refspec, or `HEAD` | The guard judges it | The destination is the current branch of the repository the push acts on, and a `src:dst` refspec is judged by `dst` | |
-| AE13 | A forcing push | The branch cannot be known: detached HEAD, or a `git switch` or `git checkout` earlier in the same command | **Refused**, asking to name the branch in the refspec | |
+| AE7 | A push whose destination is a shared branch | It forces in any spelling, a lease included, or deletes the branch | **Refused**, naming TO-GIT-4 | `guards-f2.test.mjs` «AE7»; the real-session runs of F2 |
+| AE8 | A push whose destination is not shared | It forces without a lease: `-f`, `--force`, a `+` refspec, or a lease together with `--force` | **Refused**, naming `--force-with-lease` | `guards-f2.test.mjs` «AE8» |
+| AE9 | The same | `--force-with-lease`, with or without an expected value or `--force-if-includes` | Passes | `guards-f2.test.mjs` «AE9»; the real-session run of F2 |
+| AE10 | Any push in an adopted repository | `--mirror`, or a force with `--all`, `--tags` or a wildcard refspec | **Refused**, naming TO-GIT-4 | `guards-f2.test.mjs` «AE10» |
+| AE11 | A push with several refspecs | One of them is refused | The whole push is refused | `guards-f2.test.mjs` «AE11» |
+| AE12 | A push with no refspec, or `HEAD` | The guard judges it | The destination is the current branch of the repository the push acts on, and a `src:dst` refspec is judged by `dst` | `guards-f2.test.mjs` «AE12, AE13» |
+| AE13 | A forcing push | The branch cannot be known: detached HEAD, or a `git switch` or `git checkout` earlier in the same command | **Refused**, asking to name the branch in the refspec | `guards-f2.test.mjs` «AE12, AE13» |
 
 **Production (TO-WRK-6)**
 
@@ -126,9 +126,9 @@ The standard's header is the line that names a file's level, prefix and owner, s
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
 | AE21 | A guarded spelling | It appears only as data, as defined above | Passes | |
-| AE22 | A guarded command | It is carried by another command, as listed above | The same answer as if it ran directly | |
-| AE23 | Every criterion above | The command comes through the PowerShell tool, in PowerShell's spelling: backtick escapes, `--%`, here-strings, `$env:HUSKY='0'; git commit`, `& git`, `git.exe`, `Invoke-Expression` | The same answer | |
-| AE24 | A command a guard cannot read: a parse error, a command name or a needed argument built at run time, a folder that cannot be known, or a command over 128 KiB | It holds a guarded word: `git`, a word of a production pattern, or a path of the standard | **Refused** the first time in the session, saying it could not be read, why, and how to write it so it can; **asked** when the same command comes again (D-7) | |
+| AE22 | A guarded command | It is carried by another command, as listed above | The same answer as if it ran directly | `guards-f2.test.mjs` «AE22», four tests; the real-session run of F2 |
+| AE23 | Every criterion above | The command comes through the PowerShell tool, in PowerShell's spelling: backtick escapes, `--%`, here-strings, `$env:HUSKY='0'; git commit`, `& git`, `git.exe`, `Invoke-Expression` | The same answer | `guards.test.mjs` «AE23»; `guards-f2.test.mjs` «AE23» and the PowerShell rows of «AE5» |
+| AE24 | A command a guard cannot read: a parse error, a command name or a needed argument built at run time, a folder that cannot be known, or a command over 128 KiB | It holds a guarded word: `git`, a word of a production pattern, or a path of the standard | **Refused** the first time in the session, saying it could not be read, why, and how to write it so it can; **asked** when the same command comes again (D-7) | `guards.test.mjs` «AE24»; `guards-f2.test.mjs` «AE24»; `hooks/guards.test.ts` «D-7» |
 
 **Where**
 
@@ -184,6 +184,7 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 - The skills export script, and F6 of the validator.
 - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - Git aliases, wrapper scripts (`make`, `npm run`, `./deploy.sh`), commands written to a file and run from it, and commands for another machine. They are accepted risk.
+- With `push.default` set to `upstream` or `matching`, a bare forcing push is judged against the current branch. Accepted risk: the default is `simple`, which pushes the current branch.
 - Sessions where Claude Code runs no mods: Desktop over WSL or SSH, `disableAllHooks`, and builds before 2.1.287. pre-commit and CI still cover them.
 - The warnings of TO-TST-8, TO-WRK-1 and TO-WRK-5, unless the appetite allows (D-1). TO-TST-8 fires on 9 commands in 10 as written, so it needs a narrower target first.
 
@@ -198,3 +199,4 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 | Date | What changed in behavior | Phase |
 |---|---|---|
 | 2026-12-22 | In adopted repositories, staging everything is refused in Bash and PowerShell; a command that cannot be read and holds `git` asks, wrappers and pipes into a shell among them until F2; a guard that fails refuses there and lets the call pass elsewhere; the status line shows `team-os: guards on`. `git add *` unquoted and `git stage` are refused too, and `git commit -a --dry-run` passes | F1 |
+| 2026-12-23 | In adopted repositories: a first ask is refused with the reason and what to do, and the same call again asks (D-7, D-8); commands carried by shells, PowerShell, cmd, evaluators and wrappers are read as if direct; skipping hooks asks; a force or deletion of a shared branch, a force without a lease, `--mirror` and `--prune` are refused; shared branches come from `adoption.json` | F2 |

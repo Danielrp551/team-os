@@ -28,7 +28,7 @@
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). In auto mode the dialog hides the guard's reason, so an unreadable command is refused once with the reason and a readable way to write it, and asks only when the same command comes again (D-7). Every other ask of team-os works the same way: refused once with the reason and what to do, asked when the agent repeats the command (D-8). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
 - **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. The maintainer settled it as D-7.
-- **What comes next.** F2: D-7 and D-8 first, then commands carried by other commands, skipping hooks, and rewriting branches.
+- **What comes next.** F2 is built and verified on the branch `hooks-f2` (0.0.35), with CI green; a fresh reader reviews its diff, then the maintainer approves the merge. Then F3, production.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -95,7 +95,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | Phase | What it delivers | Criteria | State |
 |---|---|---|---|
 | F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | on `main` since 2026-12-22 ([DONE](phases/F1-skeleton/DONE.md)) |
-| F2 | Commands carried by other commands; skipping hooks; rewriting branches | AE5 to AE13, AE22 | not started |
+| F2 | Commands carried by other commands; skipping hooks; rewriting branches; refuse once, then ask (D-7, D-8) | AE5 to AE13, AE22 | built and verified on `hooks-f2` ([PLAN](phases/F2-carried-hooks-push/PLAN.md), [VERIFICATION](phases/F2-carried-hooks-push/VERIFICATION.md), [DONE](phases/F2-carried-hooks-push/DONE.md)) |
 | F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | not started |
 | F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | not started |
 | F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | not started |
@@ -131,6 +131,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-22 | The maintainer approved the merge and asked for the interactive check to be run for him. It ran on his laptop: `git add -A` refused, the ask reaching the person in auto mode, and the status line in an adopted repository and not in a plain one. It found the plugin's name drawn twice in the status line, fixed in 0.0.34, and the guard's reason missing from auto mode's dialog, an open question. F1 merged. |
 | 2026-12-23 | The maintainer asked for the auto-mode question in plainer words, then chose D-7, with a warning that friction brings complaints and resistance to change. |
 | 2026-12-23 | The maintainer chose D-8, and asked to move as fast as the weekly limit allows. |
+| 2026-12-23 | F2 planned; a fresh reader found 13 gaps in the plan, all taken into the design, the main one an encoded PowerShell command that would have passed unread. F2 built, its 21 mutations each caught, the replay of 1,464 commands with no refusal, and real sessions in Bash and PowerShell. CI green on the branch. |
 
 ## §6. Time spent
 

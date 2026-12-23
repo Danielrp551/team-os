@@ -146,3 +146,23 @@ It lands as three commits, reviewed in order:
 | A forced push to a branch that is not shared is refused when the agent did not name a lease | The reason names `--force-with-lease`, which the agent can run at once. This is the rule, not friction to remove |
 | The push table misses an option | An unknown option is unreadable, so it is refused once, then asked; never passed silently |
 | cmd's reader is small | Anything it does not know makes the word data or the command unreadable |
+
+## Independent review of this plan (2026-12-23, read-only)
+
+A fresh reader found 13 gaps before any code. Each changed the design as follows; where the design above says otherwise, this section wins.
+
+| Finding | What changed |
+|---|---|
+| `powershell -EncodedCommand` passes the quick reject, which looks only for `git`; Windows PowerShell's positional command was not read | The quick reject also lets an encoded PowerShell command through; the positional command is read for `powershell` and treated as a script file for `pwsh` |
+| Re-reading a wrapper's joined words reads a commit message as commands | A wrapper slices its words and keeps their quoting; only real script strings are read again |
+| More guarded subcommands in an unknown folder refuse `git -C "$r" pull` in a loop | An unknown folder makes a command unreadable only for staging, or for a push that forces or deletes |
+| `@`, `heads/main`, a lease with a `+` refspec, `--prune`, `:` and `+:` were misjudged | Each is read as git does, and `--prune` is refused like `--mirror` |
+| `cmd //c`, `cd /d`, `set X=0&&` | Read |
+| A skipped-hook variable on a command that runs no hook asked; a subshell's `export` leaked; `unset` was ignored | Only the hooked subcommands read them; the reader keeps a subshell's exports inside it and honors `unset` |
+| `time -p`, `sudo X=1`, `$env:PATH=…` holding `git`, `command -v`, `sudo -l`, `env -S` | Read; the ones that run nothing pass |
+| `bash -c -- 'x'`, `-Eeuc`, `iex -Command` | The script is the first word after the options |
+| `eval "cd x"` moves the folder, `bash -c` must not | Carried commands are expanded into steps before folders are worked out: evaluators in place, shells in their own scope |
+| A branch change by `git rebase a b` or `gh pr checkout`; `git checkout -- file` is not one; `"$(git branch --show-current)"` | Read; the substitution counts as the current branch |
+| In `claude -p` "run it again" invites a loop; a subagent shares the key; a query uses up the refusal | The refusal says to stop if refused again; the key holds the agent id; only a real call (with a `tool_use_id`) uses up the refusal |
+| An old `adoption.json` has no shared branches, silently | REP-10 warns; `adopt-repo` copies them when it runs again; a wrong type guards nothing and says so |
+| F1's tests expected asks for commands F2 reads; an adapter test passed without trying a second call | Updated; the adapter's tests repeat the call |
