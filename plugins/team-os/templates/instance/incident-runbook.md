@@ -25,9 +25,11 @@ The company's own part of `handle-incident`. Keep it current: an untested lever,
 
 ## Commands that touch production
 
-These patterns are what a team-os hook will ask authorization for:
+Each pattern is one a team-os hook asks authorization for, in Claude Code's permission shape, with a command it must match and one of the same program it must not. `*` matches any text; a trailing ` *` or `:*` also matches the command alone. Assignments before the program, as in `AWS_PROFILE=prod aws *`, match the command's environment. The validator checks both examples (INS-06), and `adopt-repo` copies the patterns into each repository.
 
-- {{for example: `gcloud run services update-traffic * --project <prod>`}}
+- {{for example: `Bash(gcloud run services update-traffic * --project acme-prod*)` · matches `gcloud run services update-traffic api --to-latest --project acme-prod` · not `gcloud run services update-traffic api --project acme-dev`}}
+
+Write one pattern for each order of flags people use (`kubectl --context prod apply`, `kubectl apply --context prod`), and one for each command that switches to production for the commands after it, such as `kubectl config use-context prod*` or `terraform workspace select prod*`. Name the program: a pattern that starts with `*` also matches its words written as data, such as a commit message.
 
 ## Where to look first
 

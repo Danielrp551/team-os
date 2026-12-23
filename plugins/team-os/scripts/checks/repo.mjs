@@ -12,6 +12,7 @@ import { BLOCK_LINES, markers, debtEntries, exceptionFiles } from "../../lib/rep
 const A = "AGENTS.md";
 const S = ".claude/settings.json";
 const J = ".team-os/adoption.json";
+import { entryProblems } from "../../lib/production.mjs";
 const finding = (check, file, line, message, rule = null) => ({ check, file, line, message, rule });
 const normDeny = (r) => String(r).trim().replace(/^Read\(\.\//, "Read(");
 
@@ -186,6 +187,12 @@ const REP09 = {
     if (shared !== undefined && !(Array.isArray(shared) && shared.every((s) => typeof s === "string" && s.trim() !== ""))) {
       return [finding("REP-09", J, 1, `${J}: company.sharedBranches must be a list of branch names and * patterns`)];
     }
+    const production = r.adoptionProduction;
+    if (production !== undefined) {
+      if (!Array.isArray(production)) return [finding("REP-09", J, 1, `${J}: company.production must be a list of patterns with their examples`)];
+      const problems = production.flatMap((e) => entryProblems(e));
+      if (problems.length) return [finding("REP-09", J, 1, `${J}: company.production: ${problems.join("; ")}`)];
+    }
     return [];
   },
 };
@@ -198,8 +205,12 @@ const REP10 = {
   severityFrom: "warning",
   run(ctx) {
     const r = ctx.repo;
-    if (!r || r.adoptionError || r.adoptionShared !== undefined) return [];
-    return [finding("REP-10", J, 1, `${J} has no company.sharedBranches, so no branch is guarded as shared (TO-GIT-4); run adopt-repo again to copy them from the instance`)];
+    if (!r || r.adoptionError) return [];
+    const missing = [];
+    if (r.adoptionShared === undefined) missing.push("company.sharedBranches, so no branch is guarded as shared (TO-GIT-4)");
+    if (r.adoptionProduction === undefined) missing.push("company.production, so no production command is guarded (TO-WRK-6)");
+    if (!missing.length) return [];
+    return [finding("REP-10", J, 1, `${J} has no ${missing.join(", and no ")}; run adopt-repo again to copy them from the instance`)];
   },
 };
 

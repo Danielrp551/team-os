@@ -181,3 +181,21 @@ test("each INS-01 finding takes the state of its own rule, and JSON carries the 
   const report = JSON.parse(runCli([dir, "--today", TODAY, "--format", "json"]).stdout);
   assert.deepEqual(report.findings.filter((f) => f.check === "INS-01").map((f) => [f.rule, f.severity]), [["TO-DCL-2", "error"], ["TO-DCL-3", "warning"]]);
 });
+
+// ---- INS-06: the production patterns of the runbook (hooks F3, AE16) ----
+
+test("INS-06: an item without the pattern shape, an example that answers wrong, a wildcard program, an example of another program", () => {
+  const P = "## Commands that touch production";
+  const first = "- `Bash(acmectl deploy * --env prod*)` · matches `acmectl deploy api --env prod` · not `acmectl deploy api --env staging`";
+  expect(instance((d) => replace(d, R, first, "- `acmectl deploy --env prod`")), [["INS-06", R, lineIn(instance(() => {}), R, P) + 2, "warning"]]);
+  expect(instance((d) => replace(d, R, "not `acmectl deploy api --env staging`", "not `acmectl deploy api --env prod`")), [["INS-06", R, 22, "warning"]]);
+  expect(instance((d) => replace(d, R, "matches `acmectl deploy api --env prod`", "matches `acmectl deploy api --env staging`")), [["INS-06", R, 22, "warning"]]);
+  const wild = expect(instance((d) => replace(d, R, "Bash(acmectl deploy * --env prod*)", "Bash(* --env prod*)")), [["INS-06", R, 22, "warning"]]);
+  assert.match(wild.stdout, /starts with a \*/);
+  expect(instance((d) => replace(d, R, "not `acmectl deploy api --env staging`", "not `ls`")), [["INS-06", R, 22, "warning"]]);
+});
+
+test("INS-06: a runbook without the section, or a section with no pattern", () => {
+  expect(instance((d) => replace(d, R, "## Commands that touch production", "## Comandos de producción")), [["INS-06", R, 1, "warning"]]);
+  expect(instance((d) => edit(d, R, (t) => t.replace(/(## Commands that touch production\n\n)[\s\S]*?(\n## |$)/, "$1Nothing here yet.\n$2"))), [["INS-06", R, 20, "warning"]]);
+});

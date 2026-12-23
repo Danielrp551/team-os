@@ -6,6 +6,7 @@ import type { Register } from 'claude-code'
 import { judgeShell, concerns } from '../lib/guards.mjs'
 import { repoOf, adoptionOf } from '../lib/where.mjs'
 import { createOnce, callKey, AGAIN } from '../lib/once.mjs'
+import { programsOf } from '../lib/production.mjs'
 
 // The engine draws a plugin's status line as "⚠ <plugin>: <text>" (seen in Claude Code 2.1.355),
 // so the text leaves the name out and the person reads "team-os: guards on".
@@ -42,6 +43,42 @@ const shellOf = (tool: string) => (tool === 'PowerShell' ? 'powershell' : 'bash'
 // own text and the agent never receives an ask's reason, so the first time the agent reads why and what to do.
 const seen = createOnce()
 
+// The production programs of the session folder's repository, for the quick reject (F3). Read again when
+// adoption.json's modification time changes; a missing file is looked for again on every call. A command
+// that changes folder is read in full, because it may reach another repository's patterns.
+const MOVES = /(^|[;&|({\s])(cd|pushd|chdir|set-location|sl|push-location)(\s|$)|\benv\s+(-[a-zA-Z]*C|--chdir)/i
+let repoFor: { cwd: string; repo: string | null } | null = null
+let programsFor: { file: string; mtime: number | null; programs: string[] } | null = null
+async function programsOfCwd($: any, cwd: string, io: Io): Promise<string[]> {
+  try {
+    if (!repoFor || repoFor.cwd !== cwd) repoFor = { cwd, repo: await repoOf(cwd, io) }
+    if (!repoFor.repo) return []
+    const file = `${repoFor.repo}/.team-os/adoption.json`
+    let mtime: number | null = null
+    try {
+      mtime = Number((await $.fs.stat(file)).mtimeMs ?? 0)
+    } catch {
+      mtime = null
+    }
+    if (programsFor && programsFor.file === file && programsFor.mtime === mtime) return programsFor.programs
+    let programs: string[] = []
+    if (mtime !== null) {
+      try {
+        const list = JSON.parse(await $.fs.read(file))?.company?.production
+        if (Array.isArray(list)) {
+          programs = programsOf(list.map((x: any) => x?.pattern).filter((p: any) => typeof p === 'string' && /^(Bash|PowerShell)\(.+\)$/s.test(p)))
+        }
+      } catch {
+        programs = [] // a malformed file guards no production; the validator reports it (REP-09)
+      }
+    }
+    programsFor = { file, mtime, programs }
+    return programs
+  } catch {
+    return [] // never fail here: a file error never refuses a command no guard concerns (F1)
+  }
+}
+
 // The last status line set, so an unchanged one costs no call to the engine,
 // and the folder it was worked out for, so it is read again only when the folder changes.
 let shown: string | undefined | null = null
@@ -72,7 +109,8 @@ export const register: Register = on => {
   on('tool.check', { tool: ['Bash', 'PowerShell'] }, async ($, e, next) => {
     const command = String((e.input as { command?: unknown })?.command ?? '')
     const cwd = await $.session.cwd()
-    if (!concerns(command)) {
+    const programs = MOVES.test(command) ? ['*'] : await programsOfCwd($, cwd, ioOf($))
+    if (!concerns(command, programs)) {
       try {
         await statusFor($, cwd, ioOf($))
       } catch {
@@ -80,7 +118,7 @@ export const register: Register = on => {
       }
       return next(e)
     }
-    const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($))
+    const r = await judgeShell(command, shellOf(e.tool), cwd, ioOf($), {}, programs)
     try {
       showStatus($, r.startAdopted ? ON : undefined)
       shownFor = cwd

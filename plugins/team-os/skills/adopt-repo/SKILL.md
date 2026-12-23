@@ -45,7 +45,7 @@ The files and their content are in [`references/repo-files.md`](references/repo-
 
 **⏸ Checkpoint 1.** The project lead approves the inventory and the rescue map. In fleet mode, one approval covers the plan for the whole set ([`references/fleet.md`](references/fleet.md)).
 
-**4. Write the files** of the chosen level, from [`references/repo-files.md`](references/repo-files.md) and the templates in `${CLAUDE_PLUGIN_ROOT}/templates/repo/`. Merge into existing files as the map says. Record what you manage in `.team-os/adoption.json`, with the company facts the guards and the validator read: the prefix, the deny rules, and the shared branches the instance declares.
+**4. Write the files** of the chosen level, from [`references/repo-files.md`](references/repo-files.md) and the templates in `${CLAUDE_PLUGIN_ROOT}/templates/repo/`. Merge into existing files as the map says. Record what you manage in `.team-os/adoption.json`, with the company facts the guards and the validator read: the prefix, the deny rules, the shared branches the instance declares, and the production patterns of its runbook.
 
 **5. Measure the debt, at full level.** Run the guards that already exist, such as the lint rules of TO-COD-5, TO-COD-7 and TO-SEC-7, and record how many violations there are today. Do not freeze them: the freeze happens when a rule is promoted to `block` (`${CLAUDE_PLUGIN_ROOT}/standard/rule-format.md`, section "Debt").
 

@@ -4,6 +4,13 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+
+**0.0.37 (2026-12-23)**
+
+- A command that matches one of the company's production patterns asks first, naming TO-WRK-6 and the pattern; under D-8, the first time it is refused so the agent explains what it changes and how to roll it back. It reads through wrappers, carried shells, package runners (`npx`, `pnpm dlx`) and a shell running a script.
+- Production patterns use Claude Code's `Bash(…)` shape, with an example each must match and one it must not. The runbook template shows the format; the validator checks the runbook (INS-06) and each repository's `company.production` (REP-09, REP-10).
+
 ### Fixed
 
 **0.0.36 (2026-12-23)**

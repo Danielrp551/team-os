@@ -12,7 +12,10 @@
       "Read(./secrets/**)",
       "Read(./config/*.pem)"
     ],
-    "sharedBranches": ["main", "release/*"]
+    "sharedBranches": ["main", "release/*"],
+    "production": [
+      { "pattern": "Bash(acmectl deploy * --env prod*)", "matches": "acmectl deploy api --env prod", "notMatches": "acmectl deploy api --env staging" }
+    ]
   },
   "managed": {
     "REVIEW.md": "81782c7ff18aec6ae6a12cfe11256a6af42661dae93034aecf4d9a64b4d4b775"

@@ -253,3 +253,11 @@ test("DEBT-03: a wrong count, and a debt file that names no known rule; a core r
 test("STD-12: a project prefix equal to the company's", () => {
   expect(repo((d) => replace(d, J, '"prefix": "ACME"', '"prefix": "SHOP"')), [["STD-12", API, 3, "warning"]]);
 });
+
+test("REP-09: production patterns of the wrong shape, or whose examples answer wrong; REP-10 names each missing field", () => {
+  expect(repo((d) => replace(d, J, '"pattern": "Bash(acmectl deploy * --env prod*)"', '"pattern": "acmectl deploy"')), [["REP-09", J, 1, "error"]]);
+  expect(repo((d) => replace(d, J, '"notMatches": "acmectl deploy api --env staging"', '"notMatches": "acmectl deploy api --env prod"')), [["REP-09", J, 1, "error"]]);
+  expect(repo((d) => replace(d, J, '"production": [', '"production": [ 3,')), [["REP-09", J, 1, "error"]]);
+  const r = expect(repo((d) => edit(d, J, (t) => t.replace(/,\n    "production": \[[\s\S]*?\n    \]/, ""))), [["REP-10", J, 1, "warning"]]);
+  assert.match(r.stdout, /company\.production/);
+});

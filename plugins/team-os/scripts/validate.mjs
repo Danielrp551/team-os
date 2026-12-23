@@ -419,6 +419,7 @@ function readRepo(root, files, text, exists) {
     adoptionError,
     adoptionDeny: deny,
     adoptionShared: adoption && adoption.company ? adoption.company.sharedBranches : undefined,
+    adoptionProduction: adoption && adoption.company ? adoption.company.production : undefined,
     markerFiles,
     ...ignoreAsker(root),
   };

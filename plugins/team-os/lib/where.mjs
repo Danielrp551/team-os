@@ -6,6 +6,7 @@
 
 import { findBlock } from "./repo.mjs";
 import { parseGit } from "./git-args.mjs";
+import { compile } from "./production.mjs";
 
 const DRIVE = /^[A-Za-z]:(\/|$)/;
 
@@ -224,18 +225,36 @@ export async function branchOf(repo, io) {
  * Returns { patterns, note }: note says why the list is empty when the file or the field is missing.
  */
 export async function sharedOf(repo, io) {
-  const file = `${repo}/.team-os/adoption.json`;
   const none = (why) => ({ patterns: [], note: ` (No branch is known to be shared here: ${why}.)` });
-  if (repo === null || repo === undefined || (await io.kind(file)) !== "file") return none(".team-os/adoption.json is missing");
-  let data;
-  try {
-    data = JSON.parse(await io.read(file));
-  } catch {
-    return none(".team-os/adoption.json cannot be read");
-  }
+  const { data, why } = await adoptionData(repo, io);
+  if (why) return none(why);
   const list = data && data.company && data.company.sharedBranches;
   if (!Array.isArray(list)) return none(".team-os/adoption.json has no company.sharedBranches");
   return { patterns: list.filter((x) => typeof x === "string" && x !== ""), note: "" };
+}
+
+/** A repository's .team-os/adoption.json: { data }, or { why } it cannot be had. Read once per call through io. */
+async function adoptionData(repo, io) {
+  const file = `${repo}/.team-os/adoption.json`;
+  if (repo === null || repo === undefined || (await io.kind(file)) !== "file") return { why: ".team-os/adoption.json is missing" };
+  try {
+    return { data: JSON.parse(await io.read(file)) };
+  } catch {
+    return { why: ".team-os/adoption.json cannot be read" };
+  }
+}
+
+/** The production patterns the company declares, from adoption.json: [{ pattern, compiled }]. A malformed entry is left out. */
+export async function productionOf(repo, io) {
+  const { data } = await adoptionData(repo, io);
+  const list = data && data.company && data.company.production;
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const e of list) {
+    const pattern = e && typeof e.pattern === "string" ? e.pattern : null;
+    if (pattern && /^(Bash|PowerShell)\(.+\)$/s.test(pattern)) out.push({ pattern, compiled: compile(pattern) });
+  }
+  return out;
 }
 
 /** Whether a branch name matches a shared name or a pattern, where * matches any text. */

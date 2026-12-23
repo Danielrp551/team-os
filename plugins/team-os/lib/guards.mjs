@@ -7,7 +7,9 @@
 
 import { readCommand, stepOf } from "./shell.mjs";
 import { parseGit, parsePush, readRefspec, skipsHooks } from "./git-args.mjs";
-import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo, pathKey, branchOf, sharedOf, isShared } from "./where.mjs";
+import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo, pathKey, branchOf, sharedOf, isShared, productionOf } from "./where.mjs";
+import { matchesRun, runnerTarget } from "./production.mjs";
+import { programName } from "./shell.mjs";
 
 const RANK = { pass: 0, ask: 1, refuse: 2 };
 
@@ -20,7 +22,14 @@ const ENCODED = /(^|[^A-Za-z0-9_-])(powershell|pwsh)(\.exe)?["']?\s[\s\S]*?[-/](
  * Whether a command may concern a guard. A command that holds no guarded word is decided without
  * reading a file: a quick reject, as the most adopted command guards do (research §4).
  */
-export const concerns = (text) => GIT_WORD.test(text) || ENCODED.test(text);
+export const concerns = (text, programs = []) => GIT_WORD.test(text) || ENCODED.test(text) || mentions(text, programs);
+
+/** Whether a text holds one of the production programs as a word; "*" means any text may. */
+export function mentions(text, programs) {
+  if (!programs.length) return false;
+  if (programs.includes("*")) return true;
+  return programs.some((p) => new RegExp(`(^|[^A-Za-z0-9_.-])${p.replace(/[.+?^${}()|[\]\\]/g, "\\$&")}(\\.exe)?(?![A-Za-z0-9_-])`, "i").test(text));
+}
 
 const refuse = (rule, reason) => ({ answer: "refuse", rule, reason });
 const ask = (rule, reason) => ({ answer: "ask", rule, reason });
@@ -36,7 +45,9 @@ const most = (a, b) => {
 
 const READABLE = "Write it so it can be read: spell out values instead of variables, and run git directly rather than through another program.";
 const unreadable = (why, rule = "TO-GIT-2") =>
-  ask(rule, `${rule}: this command could not be read (${why}), so team-os cannot tell what git would do. ${READABLE}`);
+  rule === "TO-WRK-6"
+    ? ask(rule, `${rule}: this command could not be read (${why}), so team-os cannot tell whether it touches production. Write it with its values spelled out, or tell the person what it may change before it runs.`)
+    : ask(rule, `${rule}: this command could not be read (${why}), so team-os cannot tell what git would do. ${READABLE}`);
 
 const STAGE_BY_PATH = "Name each file you changed: `git add <path>`.";
 
@@ -156,7 +167,7 @@ function carriedBy(run) {
     return run.appended ? { none: true } : { stdin: true };
   }
   if (name === "start-process" || name === "saps" || name === "start") {
-    return GIT_WORD.test(args.join(" ")) ? { why: `${name} runs git with arguments team-os does not read` } : null;
+    return args.length ? { why: `${name} runs a program with arguments team-os does not read` } : null;
   }
   if (PWSH.has(name)) {
     for (let k = 0; k < args.length; k++) {
@@ -266,10 +277,10 @@ function applyAssigns(steps, env = {}) {
 }
 
 /** Expands every carried command into the steps it runs, at most MAX_DEPTH levels deep. */
-function expand(steps, depth) {
+function expand(steps, depth, watch = (t) => GIT_WORD.test(t)) {
   const out = [];
   for (const s of steps) {
-    if (s.kind === "scope") { out.push({ kind: "scope", steps: expand(s.steps, depth) }); continue; }
+    if (s.kind === "scope") { out.push({ kind: "scope", steps: expand(s.steps, depth, watch) }); continue; }
     if (s.kind !== "run") { out.push(s); continue; }
     const assign = /^\$env:([A-Za-z_][A-Za-z0-9_]*)=(.*)$/is.exec(s.argv.length === 1 ? s.argv[0] : "");
     if (assign) { out.push({ kind: "assign", name: assign[1], value: assign[2] }); continue; }
@@ -281,7 +292,7 @@ function expand(steps, depth) {
     if (s.dynamic[0]) { out.push(s); continue; }
     const c = carriedBy(s);
     if (!c || c.script !== undefined || c.none) { out.push(s); continue; }
-    const holdsGit = GIT_WORD.test(s.argv.join(" ")) || (c.text !== undefined && GIT_WORD.test(c.text)) || ENCODED.test(s.argv.join(" "));
+    const holdsGit = watch(s.argv.join(" ")) || (c.text !== undefined && watch(c.text)) || ENCODED.test(s.argv.join(" "));
     if (c.why) { out.push(holdsGit ? marked(s, c.why) : s); continue; }
     if (c.stdin) { out.push({ ...s, stdin: true }); continue; }
     if (depth >= MAX_DEPTH) { out.push(holdsGit ? marked(s, `it carries commands more than ${MAX_DEPTH} levels deep`) : s); continue; }
@@ -295,12 +306,12 @@ function expand(steps, depth) {
       if (w.split !== null) {
         const r = readCommand(`${w.split} ${s.argv.slice(w.at).join(" ")}`, "bash");
         if (r.errors.length) { out.push(holdsGit ? marked(s, r.errors[0]) : s); continue; }
-        inner.push(...withEnv(expand(r.steps, depth + 1), { ...s.env, ...w.env }));
+        inner.push(...withEnv(expand(r.steps, depth + 1, watch), { ...s.env, ...w.env }));
       } else {
         const run = stepOf({ ...sub(s, w.at), env: { ...s.env, ...w.env } });
         if (!run) continue;
         if (c.wrapper.appended && run.kind === "run") run.appended = true;
-        inner.push(...expand([run], depth + 1));
+        inner.push(...expand([run], depth + 1, watch));
       }
       out.push({ kind: "scope", steps: inner });
       continue;
@@ -309,14 +320,14 @@ function expand(steps, depth) {
       const run = stepOf(sub(s, c.slice[0], c.slice[1] - 1));
       if (!run) continue;
       if (run.kind === "run") run.appended = true;
-      out.push({ kind: "scope", steps: expand([run], depth + 1) });
+      out.push({ kind: "scope", steps: expand([run], depth + 1, watch) });
       continue;
     }
     const text = c.text ?? s.argv[c.textAt];
     if (c.textAt !== undefined && s.dynamic[c.textAt]) { out.push(holdsGit ? marked(s, `the script ${s.argv[0]} runs is built when the command runs`) : s); continue; }
     const r = readCommand(text, c.shell);
-    if (r.errors.length) { out.push(GIT_WORD.test(text) ? marked(s, r.errors[0]) : s); continue; }
-    const inner = withEnv(expand(r.steps, depth + 1), s.env);
+    if (r.errors.length) { out.push(watch(text) ? marked(s, r.errors[0]) : s); continue; }
+    const inner = withEnv(expand(r.steps, depth + 1, watch), s.env);
     if (c.inline) out.push(...inner);
     else out.push({ kind: "scope", steps: inner });
   }
@@ -427,6 +438,41 @@ async function judgePush(git, run, place, ctx) {
   return hidden ?? PASS;
 }
 
+// ------------------------------------------------------------------------------------------------
+// Production (TO-WRK-6, ADR 0020)
+
+async function judgeProduction(run, place, ctx) {
+  // in a folder that cannot be known, the session repository's patterns stand in
+  const entries = await productionOf(place.repo ?? (place.folder === null ? ctx.startRepo : null), ctx.io);
+  if (!entries.length) return PASS;
+  // what a command runs for this guard: itself, a package runner's target, a shell's script
+  const forms = [{ argv: run.argv, dynamic: run.dynamic }];
+  const target = runnerTarget(run.argv, run.dynamic);
+  if (target) forms.push(target);
+  if (SHELLS.has(run.argv[0]) && run.argv[1] && !run.argv[1].startsWith("-")) forms.push({ argv: run.argv.slice(1), dynamic: run.dynamic.slice(1) });
+  const yes = [];
+  const maybe = [];
+  for (const e of entries) {
+    let best = "no";
+    for (const f of forms) {
+      const r = run.appended
+        ? // what xargs or find add at run time may be anything: the program alone decides
+          e.compiled.program === "*" || programName(f.argv[0] ?? "") === e.compiled.program ? (matchesRun(e.compiled, f.argv, f.dynamic, run.env) === "yes" ? "yes" : "maybe") : "no"
+        : matchesRun(e.compiled, f.argv, f.dynamic, run.env);
+      if (r === "yes") { best = "yes"; break; }
+      if (r === "maybe") best = "maybe";
+    }
+    if (best === "yes") yes.push(e.pattern);
+    else if (best === "maybe") maybe.push(e.pattern);
+  }
+  const named = (list) => list.map((p) => `\`${p}\``).join(", ");
+  if (yes.length) {
+    return ask("TO-WRK-6", `TO-WRK-6: this command touches production, as the company's runbook declares (${named(yes)}). A person authorizes every production action. Tell the person what it changes and how to roll it back.`);
+  }
+  if (maybe.length) return unreadable(`a word is built when it runs, and it may touch production as ${named(maybe)} declares`, "TO-WRK-6");
+  return PASS;
+}
+
 /** The git subcommands a guard reads. Any other one passes, wherever it runs. */
 const STAGING = new Set(["add", "stage", "commit"]);
 
@@ -495,14 +541,15 @@ async function noteMoves(run, places, ctx) {
 async function judgeRun(run, place, ctx) {
   const acts = place.adoption === "adopted" || (place.adoption === "unknown" && (place.folder !== null || ctx.startAdopted));
   if (!acts) return PASS;
-  if (run.unreadable) return unreadable(run.unreadable);
-  if (run.dynamic[0]) return GIT_WORD.test(run.argv[0]) ? unreadable("the program's name is built when the command runs") : PASS;
-  if (run.stdin) return GIT_WORD.test(ctx.text) && INTO_SHELL.test(ctx.text) ? unreadable(`${run.argv[0]} runs the commands it reads from a pipe`) : PASS;
-  if (run.argv[0] !== "git") return PASS;
+  if (run.unreadable) return unreadable(run.unreadable, GIT_WORD.test(run.argv.join(" ")) || !ctx.watchOnly(run.argv.join(" ")) ? "TO-GIT-2" : "TO-WRK-6");
+  const prod = await judgeProduction(run, place, ctx);
+  if (run.dynamic[0]) return most(prod, GIT_WORD.test(run.argv[0]) ? unreadable("the program's name is built when the command runs") : PASS);
+  if (run.stdin) return most(prod, (GIT_WORD.test(ctx.text) || ctx.watchOnly(ctx.text)) && INTO_SHELL.test(ctx.text) ? unreadable(`${run.argv[0]} runs the commands it reads from a pipe`, GIT_WORD.test(ctx.text) ? "TO-GIT-2" : "TO-WRK-6") : PASS);
+  if (run.argv[0] !== "git") return prod;
   const git = parseGit(run.argv);
-  if (git.unreadable) return unreadable(git.unreadable);
+  if (git.unreadable) return most(prod, unreadable(git.unreadable));
   const env = run.env;
-  const r = await judgeGit(git, run, place, env, ctx);
+  const r = most(prod, await judgeGit(git, run, place, env, ctx));
   if (r.answer !== "pass" && place.adoption === "unknown") return { ...r, reason: `${r.reason} (AGENTS.md exists here but could not be read.)` };
   return r;
 }
@@ -513,21 +560,23 @@ async function judgeRun(run, place, ctx) {
  * startAdopted is undefined when the command concerns no guard, because nothing was read.
  * carried, when given, keeps the repositories a command creates for the commands after it (the replay).
  */
-export async function judgeShell(text, shell, start, rawIo, carried = {}) {
-  if (!concerns(text)) return { ...PASS, startAdopted: undefined };
+export async function judgeShell(text, shell, start, rawIo, carried = {}, programs = []) {
+  if (!concerns(text, programs)) return { ...PASS, startAdopted: undefined };
+  const watchOnly = (t) => mentions(t, programs);
+  const watch = (t) => GIT_WORD.test(t) || watchOnly(t);
   const io = memoIo(rawIo);
   const startRepo = await repoOf(start, io);
   const startAdoption = await adoptionOf(startRepo, io);
   const startAdopted = startAdoption === "adopted";
   const { steps, errors } = readCommand(text, shell);
-  const placed = await placeEach(applyAssigns(expand(steps, 0)), start, io, carried);
+  const placed = await placeEach(applyAssigns(expand(steps, 0, watch)), start, io, carried);
   let best = PASS;
   const keep = (r) => { best = most(best, r); };
-  if (errors.length && GIT_WORD.test(text)) {
+  if (errors.length && watch(text)) {
     const anyAdopted = startAdoption !== "not" || placed.some((p) => (p.places ?? []).some((x) => x.adoption !== "not"));
-    if (anyAdopted) keep(unreadable(errors[0]));
+    if (anyAdopted) keep(unreadable(errors[0], GIT_WORD.test(text) ? "TO-GIT-2" : "TO-WRK-6"));
   }
-  const ctx = { startAdopted, text, io, moved: new Set() };
+  const ctx = { startAdopted, startRepo, text, io, moved: new Set(), watchOnly };
   for (const p of placed) {
     if (p.assign) continue;
     for (const place of p.places) keep(await judgeRun(p.run, place, ctx));

@@ -6,6 +6,7 @@
 import path from "node:path";
 import { parseId } from "../../lib/rules.mjs";
 import { placeholderLines, parseDeclarations, parseLock, repoSlug, runbookPath } from "../../lib/declarations.mjs";
+import { productionProblems } from "../../lib/production.mjs";
 
 export const DECLARATIONS = "plugin/standard/declarations.md";
 const LOCK = "core.lock";
@@ -214,4 +215,45 @@ const INS05 = {
   },
 };
 
-export const checks = [INS00, INS01, INS02, INS03, INS04, INS05];
+/** The runbook's path inside the instance, as INS-05 resolves it, or null when INS-05 reports it. */
+function runbookFile(ctx, i) {
+  const s = i.parsed.sections.find((x) => x.id === "TO-DCL-6");
+  const field = s && s.fields.find((f) => f.name === "Incident runbook");
+  if (!field || !field.value) return null;
+  const r = runbookPath(field.value);
+  if (r.kind !== "path") return null;
+  const rel = r.link ? path.posix.join(path.posix.dirname(DECLARATIONS), r.path) : r.path;
+  const target = path.posix.normalize(rel).replace(/\/$/, "");
+  if (target.startsWith("..") || path.posix.isAbsolute(r.path) || !ctx.exists(target) || ctx.isDir(target)) return null;
+  return target;
+}
+
+// The runbook's production patterns, which the hooks ask about (hooks F3, AE16): each in Claude Code's
+// Bash(…) shape, with an example it must match and one it must not, that answer right.
+const INS06 = {
+  id: "INS-06",
+  scope: "instance",
+  criterion: "AE22",
+  severityFrom: "finding",
+  run(ctx) {
+    const i = instance(ctx);
+    if (!i || !i.hasDeclarations) return [];
+    const target = runbookFile(ctx, i);
+    if (!target) return [];
+    const lines = ctx.text(target).replace(/\r\n?/g, "\n").split("\n");
+    const head = lines.findIndex((l) => /^##\s+Commands that touch production\s*$/.test(l));
+    if (head < 0) return [finding("INS-06", target, 1, "the runbook has no «Commands that touch production» section, so the hooks guard no production command", "TO-DCL-6")];
+    const out = [];
+    let items = 0;
+    for (let k = head + 1; k < lines.length && !/^#{1,2}\s/.test(lines[k]); k++) {
+      const l = lines[k];
+      if (!/^\s*[-*]\s/.test(l) || l.includes("{{")) continue;
+      items++;
+      for (const why of productionProblems(l)) out.push(finding("INS-06", target, k + 1, why, "TO-DCL-6"));
+    }
+    if (!items) out.push(finding("INS-06", target, head + 1, "the section lists no production pattern, so the hooks guard no production command", "TO-DCL-6"));
+    return out;
+  },
+};
+
+export const checks = [INS00, INS01, INS02, INS03, INS04, INS05, INS06];

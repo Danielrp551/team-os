@@ -19,4 +19,5 @@ Invented for the validator's tests.
 
 ## Commands that touch production
 
-- `acmectl deploy --env prod`
+- `Bash(acmectl deploy * --env prod*)` · matches `acmectl deploy api --env prod` · not `acmectl deploy api --env staging`
+- `Bash(acmectl db migrate:*)` · matches `acmectl db migrate --to 42` · not `acmectl db status`
