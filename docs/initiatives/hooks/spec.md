@@ -105,9 +105,9 @@ The spellings the git guards must catch, and the look-alikes they must leave alo
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE14 | The repository's company declares production command patterns | A simple command matches one: Claude Code's `Bash(…)` shape, where `*` matches any text, compared with the command's arguments joined by single spaces, the program's name without its path or `.exe` | **Asked**, every time, naming TO-WRK-6 and every pattern that matched | |
-| AE15 | The same | The pattern's words appear only as data, as in `echo` or a commit message | Passes | |
-| AE16 | A company's declared patterns | The validator runs on its instance | It fails when a pattern lacks its "must match" or "must not match" example, or when an example gives the wrong answer | |
+| AE14 | The repository's company declares production command patterns | A simple command matches one: Claude Code's `Bash(…)` shape, where `*` matches any text, compared with the command's arguments joined by single spaces, the program's name without its path or `.exe` | **Asked**, naming TO-WRK-6 and every pattern that matched; under D-8, refused first so the agent explains what it changes and how to roll it back, and asked each time the agent repeats it | `production.test.mjs`; `guards-f3.test.mjs` «AE14»; `hooks/guards.test.ts` «F3»; the real-session run of F3 |
+| AE15 | The same | The pattern's words appear only as data, as in `echo` or a commit message | Passes | `guards-f3.test.mjs` «AE15»; the real-session run of F3 |
+| AE16 | A company's declared patterns | The validator runs on its instance | It fails when a pattern lacks its "must match" or "must not match" example, or when an example gives the wrong answer | `instance.test.mjs` «INS-06»; `repo.test.mjs` «REP-09 … REP-10» |
 
 **The standard (ADR 0027; D-4, [ADR 0031](../../decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md))**
 
@@ -200,3 +200,4 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 |---|---|---|
 | 2026-12-22 | In adopted repositories, staging everything is refused in Bash and PowerShell; a command that cannot be read and holds `git` asks, wrappers and pipes into a shell among them until F2; a guard that fails refuses there and lets the call pass elsewhere; the status line shows `team-os: guards on`. `git add *` unquoted and `git stage` are refused too, and `git commit -a --dry-run` passes | F1 |
 | 2026-12-23 | In adopted repositories: a first ask is refused with the reason and what to do, and the same call again asks (D-7, D-8); commands carried by shells, PowerShell, cmd, evaluators and wrappers are read as if direct; skipping hooks asks; a force or deletion of a shared branch, a force without a lease, `--mirror` and `--prune` are refused; shared branches come from `adoption.json` | F2 |
+| 2026-12-23 | In adopted repositories, a command that matches one of the company's production patterns asks under TO-WRK-6, refused once first (D-8); it reads through wrappers, carried shells, package runners and a shell running a script; the validator checks the patterns in the runbook (INS-06) and in `adoption.json` (REP-09, REP-10) | F3 |

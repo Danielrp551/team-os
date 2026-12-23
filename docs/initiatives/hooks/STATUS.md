@@ -28,7 +28,7 @@
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). In auto mode the dialog hides the guard's reason, so an unreadable command is refused once with the reason and a readable way to write it, and asks only when the same command comes again (D-7). Every other ask of team-os works the same way: refused once with the reason and what to do, asked when the agent repeats the command (D-8). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
 - **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. The maintainer settled it as D-7.
-- **What comes next.** F3, production commands. F2 is on `main` since 2026-12-23, as 0.0.36.
+- **What comes next.** F3, production commands, is built and verified on the branch `hooks-f3` (0.0.38), with CI green; a fresh reader reviewed its diff and all 11 findings are fixed. It waits for the maintainer to approve the merge. F2 is on `main` since 2026-12-23, as 0.0.36.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -96,7 +96,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 |---|---|---|---|
 | F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | on `main` since 2026-12-22 ([DONE](phases/F1-skeleton/DONE.md)) |
 | F2 | Commands carried by other commands; skipping hooks; rewriting branches; refuse once, then ask (D-7, D-8) | AE5 to AE13, AE22 | on `main` since 2026-12-23 ([PLAN](phases/F2-carried-hooks-push/PLAN.md), [VERIFICATION](phases/F2-carried-hooks-push/VERIFICATION.md), [DONE](phases/F2-carried-hooks-push/DONE.md)) |
-| F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | not started |
+| F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | built and verified on `hooks-f3` ([PLAN](phases/F3-production/PLAN.md), [VERIFICATION](phases/F3-production/VERIFICATION.md), [DONE](phases/F3-production/DONE.md)) |
 | F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | not started |
 | F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | not started |
 | F6 | The warnings of TO-TST-8, TO-WRK-1 and TO-WRK-5, if the appetite allows | to be specified | not started |
@@ -134,6 +134,8 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-23 | F2 planned; a fresh reader found 13 gaps in the plan, all taken into the design, the main one an encoded PowerShell command that would have passed unread. F2 built, its 21 mutations each caught, the replay of 1,464 commands with no refusal, and real sessions in Bash and PowerShell. CI green on the branch. |
 | 2026-12-23 | The diff reviewed by a fresh reader who fuzzed the guards: 12 findings, the main one `bash -euo pipefail -c 'git add -A'` passing every guard; all fixed test first, and 32 mutations each caught. |
 | 2026-12-23 | The maintainer approved the merge. F2 on `main` as 0.0.36, CI green. |
+| 2026-12-23 | F3 planned; a fresh reader, who also read Claude Code's permissions page, found 11 gaps, all taken into the design and tested first. F3 built: 23 mutations caught, the replay with eight invented production patterns without a false ask, and a real session. CI green on the branch. |
+| 2026-12-23 | The diff reviewed by a fresh reader who fuzzed it: 11 findings, the worst a `cd` making every command possible production and a match that took 28 seconds; all fixed with tests, 39 mutations caught. Reading every `cd` in full costs about 3 ms more per command, within the spec. |
 
 ## §6. Time spent
 
@@ -145,6 +147,6 @@ The appetite is 8 hours of work. A sitting is one continuous stretch of work on 
 | 2 | 2026-12-21 | 18:44 | 19:31 | 0.8 |
 | 3 | 2026-12-22 | 00:15 | 00:31 | 0.3 |
 | 4 | 2026-12-22 | 12:07 | 12:40 | 0.6 |
-| 5 | 2026-12-23 | 14:38 | open | |
+| 5 | 2026-12-23 | 14:38 | 17:55 | 3.3 |
 
-**Spent:** 2.7 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 6.0 h of 8 h, counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.
