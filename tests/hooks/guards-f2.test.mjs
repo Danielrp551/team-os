@@ -236,3 +236,81 @@ test("AE23: PowerShell's spelling of pushes", async () => {
 test("nothing of F2 acts outside an adopted repository", async () => {
   await each(["git push -f origin main", "git commit --no-verify -m x", 'bash -c "git add -A"'], "pass", { start: "C:/work/plain" });
 });
+
+// ---------------------------------------------------------------------------------------------
+// The review of F2's diff (2026-12-23)
+
+test("review of F2: a shell's option values do not hide its script", async () => {
+  await each(
+    ["bash -euo pipefail -c 'git add -A'", "bash -co pipefail 'git add -A'", "bash -euo pipefail <<'EOF'\ngit add -A\nEOF", "bash -O extglob -c 'git add .'"],
+    "refuse TO-GIT-2",
+  );
+  assert.equal(await answer("bash -eo pipefail -c 'git push -f origin main'"), "refuse TO-GIT-4");
+});
+
+test("review of F2: other pathspecs that stage everything are refused", async () => {
+  await each(["git add '**'", "git add ':/*'", "git add ':(glob)**'", "git add '**/*'", "git add ':!dist'", "git add ':(exclude)dist' ':!build'"], "refuse TO-GIT-2");
+  await each(["git add 'src/**'", "git add src ':!src/gen'", "git add '*.ts'"], "pass");
+});
+
+test("review of F2: Start-Process running git cannot be read", async () => {
+  await each(["Start-Process git -ArgumentList 'add','-A'", "saps git 'push -f origin main'"], "ask TO-GIT-2", ps);
+  await each(["Start-Process notepad"], "pass", ps);
+});
+
+test("review of F2: a variable beside a refused refspec does not hide the refusal", async () => {
+  await each(['git push -f origin "$B" main', "git push -f origin main $EXTRA"], "refuse TO-GIT-4");
+});
+
+test("review of F2: an ask names every guard that asked", async () => {
+  const r = await judgeShell('git commit --no-verify -m x && git push --force-with-lease origin "$B"', "bash", REPO, io);
+  assert.equal(r.answer, "ask");
+  assert.match(r.reason, /TO-GIT-5/);
+  assert.match(r.reason, /TO-GIT-4/);
+  const s = await judgeShell("git add $F && git commit --no-verify -m x", "bash", REPO, io);
+  assert.match(s.reason, /TO-GIT-2/);
+  assert.match(s.reason, /TO-GIT-5/);
+});
+
+test("review of F2: a rebase's option values and a file checkout do not move the branch", async () => {
+  await each(
+    [
+      "git rebase -X theirs origin/main && git push --force-with-lease", "git rebase -x 'npm test' main && git push --force-with-lease",
+      "git rebase --strategy-option theirs main && git push --force-with-lease", "git checkout . && git push --force-with-lease",
+      "git checkout src/a.ts && git push --force-with-lease",
+    ],
+    "pass",
+  );
+  await each(["git rebase --onto main feature~3 other && git push --force-with-lease", "git stash branch t && git push --force-with-lease"], "refuse TO-GIT-4");
+});
+
+test("review of F2: shells that run no script do not ask", async () => {
+  await each(
+    ["bash --version && git --version", "git status; sh --help", "find . -name '*.sh' -exec bash -n {} \\; && git status", "git ls-files '*.sh' | xargs -n1 bash -n", "git status; exec bash -l", "git status; bash -n < build.sh"],
+    "pass",
+  );
+  assert.equal(await answer("echo 'git add -A' | sh"), "ask TO-GIT-2");
+});
+
+test("review of F2: git push's negated options are read", async () => {
+  await each(["git push --no-tags origin main", "git push --no-force origin main", "git push -f --no-force origin main"], "pass");
+  assert.equal(await answer("git push --no-force -f origin main"), "refuse TO-GIT-4");
+});
+
+test("review of F2: a variable set inside a carried command stays inside it", async () => {
+  assert.equal(await answer('cmd /c "set HUSKY=0" && git commit -m x'), "pass");
+  assert.equal(await answer("pwsh -c '$env:SKIP=\"x\"'; git commit -m a", ps), "pass");
+  assert.equal(await answer("iex '$env:SKIP=\"x\"'; git commit -m a", ps), "ask TO-GIT-5", "iex runs in place, so its variable stays");
+});
+
+test("review of F2: inputs that once threw are judged", async () => {
+  for (const t of ["git status; find . -exec ;", "git status; find . -exec", "git status; constructor -a", "git constructor -x", "git toString -A", "env --constructor git status", "git push --constructor"]) {
+    const r = await judgeShell(t, "bash", REPO, io);
+    assert.ok(["pass", "ask", "refuse"].includes(r.answer), t);
+  }
+});
+
+test("review of F2: smaller misses", async () => {
+  await each(["sudo -k git add -A"], "refuse TO-GIT-2");
+  await each(['cmd /c "call git add -A"'], "refuse TO-GIT-2");
+});

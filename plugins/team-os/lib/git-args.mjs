@@ -116,7 +116,7 @@ export function parseGit(argv) {
   }
   if (i >= argv.length) return out;
   out.sub = argv[i];
-  const table = TABLES[out.sub];
+  const table = Object.hasOwn(TABLES, out.sub) ? TABLES[out.sub] : undefined;
   if (!table) {
     out.words = argv.slice(i + 1);
     return out;
@@ -136,6 +136,9 @@ const PUSH = {
     "signed", "no-signed", "atomic", "no-atomic", "force-with-lease", "no-force-with-lease", "force", "force-if-includes",
     "no-force-if-includes", "set-upstream", "thin", "no-thin", "quiet", "verbose", "progress", "no-progress",
     "no-recurse-submodules", "verify", "no-verify", "ipv4", "ipv6",
+    // the negations git accepts
+    "no-tags", "no-force", "no-mirror", "no-all", "no-branches", "no-prune", "no-dry-run", "no-delete", "no-porcelain",
+    "no-set-upstream", "no-quiet", "no-verbose", "no-ipv4", "no-ipv6", "no-push-option", "no-receive-pack", "no-exec", "no-repo",
   ],
   // options whose value may only be attached with "="
   longOptional: ["signed", "force-with-lease", "recurse-submodules"],
@@ -168,6 +171,8 @@ export function parsePush(words) {
       const name = resolvePushLong(written);
       if (!name) return { opts, remote: null, refspecs: [], unreadable: `git push's option --${written}` };
       if (PUSH.longValue.includes(name) && !PUSH.longOptional.includes(name) && eq < 0) i++;
+      // a negation undoes the option before it, as git reads them in order
+      if (name.startsWith("no-") && name !== "no-verify") opts.delete(name.slice(3));
       opts.add(name);
       continue;
     }

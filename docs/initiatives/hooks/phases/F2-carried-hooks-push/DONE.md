@@ -2,7 +2,7 @@
 
 ## Where it runs
 
-- **On the branch `hooks-f2`,** version 0.0.35, waiting for the maintainer to approve the merge.
+- **On the branch `hooks-f2`,** version 0.0.36, waiting for the maintainer to approve the merge.
 - **Roll back:** revert the phase's commits. The plugin goes back to 0.0.34, F1's guards only.
 
 ## What changed in behavior
@@ -33,17 +33,30 @@ In a session with team-os 0.0.35, in an adopted repository:
   - `cmd //c`, `cd /d`, and `time -p` were misread.
   - The reader let a subshell's `export` leak and ignored `unset`.
   - A query could have used up the first refusal.
-- **The diff** has not had a fresh reader yet.
+- **The diff** was reviewed by a fresh reader, who also fuzzed `judgeShell` with 120,000 random strings in each shell. 12 findings, all fixed in this phase, each with a test that failed first:
+  - **a common form got past every guard:** `bash -euo pipefail -c 'git add -A'`, because `-o` inside a cluster did not take its value;
+  - `git add '**'`, `':/*'` and an exclude alone stage the whole tree, and passed. This predates F2;
+  - `Start-Process git …` passed, where the plan said unreadable;
+  - a variable beside a shared branch hid the refusal behind an ask;
+  - an ask named only one guard when two asked;
+  - false refusals after `git rebase -X theirs …` or `git checkout .`, and false asks on `bash --version`, `bash -n`, `exec bash -l` and `git push --no-tags`;
+  - a variable set inside `cmd /c` or `pwsh -c` leaked out of it;
+  - **inputs that threw,** so the mod would have refused them as a failure: `find . -exec` with no command, and names like `constructor`;
+  - `sudo -k git …`, `cmd /c "call git …"` and `git stash branch` were missed.
+- **Left as friction to measure, not fixed:**
+  - `BRANCH=$(git branch --show-current); git push --force-with-lease origin "$BRANCH"` asks, where the inline substitution passes;
+  - `bash -c "git log --since=$D"` asks, because the script holds a variable.
+
+  Neither appeared in the replay.
 
 ## Found along the way
 
 1. **The mod's test harness answers a missing file differently from a session.** A test's stub that throws is skipped, so the mod sees "no implementation", not `ENOENT`, and its `.catch` refused the call. The tests now give every file the guards read. In a real session a missing file reads as missing: the F1 and F2 runs read a repository with and without `adoption.json`.
 2. **Haiku repeated a refused call on its own** in the real session, because the prompt asked it to run the command exactly as written. That is the case D-8 allows. In an interactive session, the repeat shows the person the dialog.
-3. **The tests were written after the code in this phase,** not before. Each guard was then seen to fail with a mutation, and one test that could not fail was rewritten.
+3. **The first tests were written after the code in this phase,** not before. Each guard was then seen to fail with a mutation, and one test that could not fail was rewritten. The fixes from the diff's review went test first. In the end, 32 mutations were each caught.
 
 ## What remains
 
-- **A fresh reader of the diff,** before the merge.
 - **For F5:** the interactive check of the repeat's dialog in auto mode, and `adopt-repo`'s guide to the refuse-once flow.
 - **Accepted risk,** recorded in the spec: with `push.default` set to `upstream` or `matching`, a bare forcing push is judged against the current branch; git aliases; scripts; commands for another machine.
 - **Not verified:** the folder a subagent's calls see.

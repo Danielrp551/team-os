@@ -191,3 +191,18 @@ test('D-7: a refusal is never turned into an ask, however often it comes', async
     expect(String(r.text)).not.toContain('run the same command again')
   }
 })
+
+test('D-7: under an engine deny, the repeated call stays a deny and nobody is asked', async ($, on) => {
+  world(on, { cwd: '/acme/app', verdict: 'deny' })
+  const asked: any[] = []
+  on('classic.PermissionRequest', (_: any, e: any) => {
+    asked.push(e)
+    return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'allow' } } }
+  })
+  on('tool.call', () => ({ text: 'ran' }))
+  for (let k = 0; k < 2; k++) {
+    const r: any = await $.tool.call({ tool: 'Bash', command: 'git commit --no-verify -m x' })
+    expect(String(r.text)).not.toBe('ran')
+  }
+  expect(asked.length).toBe(0)
+})

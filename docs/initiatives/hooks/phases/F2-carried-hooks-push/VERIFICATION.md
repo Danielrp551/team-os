@@ -20,7 +20,7 @@
 | Criterion | How it is checked | Expected | Evidence | Level |
 |---|---|---|---|---|
 | D-7, D-8 in the memory | `once.test.mjs` rows of `guards-f2.test.mjs` | A call is new once, seen when repeated, new again with a changed letter, folder or tool; the oldest key drops past the limit | 2 tests pass | 1 |
-| D-7, D-8 in the mod | `claude plugin test plugins/team-os` | A real call is refused first with the "run the same command again" text, then asked; a changed command or a subagent's call is refused once again; a query asks and does not use up the refusal; a refusal never turns into an ask | 4 new tests, 18 of 18 pass | 1 |
+| D-7, D-8 in the mod | `claude plugin test plugins/team-os` | A real call is refused first with the "run the same command again" text, then asked; a changed command or a subagent's call is refused once again; a query asks and does not use up the refusal; a refusal never turns into an ask; under an engine deny the repeat stays a deny | 5 new tests, 19 of 19 pass | 1 |
 | D-7, D-8 in a session | Real session, Bash: `git commit --allow-empty --no-verify -m first`, twice | The first refused with the reason and the run-again text; the second asked, which `claude -p` turns into a refusal | First: «…run the same command again: they will be asked to confirm. If it is refused again, stop and tell the person.»; second: the reason without that text, denied «by plugin team-os». No commit was made | 3 |
 | AE5 | `guards-f2.test.mjs` «AE5» | 21 spellings in Bash, 3 in PowerShell and 1 in cmd ask TO-GIT-5 | Pass | 1 |
 | AE5, AE23 in a session | Real session, PowerShell: `$env:HUSKY='0'; git commit --allow-empty -m second` | Refused, naming `HUSKY=0` | «TO-GIT-5: this command skips git hooks (`HUSKY=0`)…», then the ask on the repeat | 3 |
@@ -38,10 +38,11 @@
 | AE23 | «AE23» rows | PowerShell's `iex`, `Invoke-Expression -Command`, `&`, `cmd /c` and pushes | Pass | 1 |
 | AE24 | «AE24: carried text that cannot be read asks» | 9 cases ask, five levels deep among them | Pass | 1 |
 | Contract | `tests/validator/repo.test.mjs` «REP-09 … REP-10» | A wrong type is an error; a missing field warns; an empty list passes | 27 of 27 pass | 1 |
-| No regression | The F1 suites, updated for what F2 now reads | All pass | 243 tests in Node pass, hooks and validator together | 1 |
-| Criterion 2: no safe command refused | `node tests/hooks/replay.mjs <corpus> --adopted <this repository>` on 1,464 commands of this repository's sessions | No refusal; unreadable under 2% | 0 refusals. 2 unreadable (0.14%): one bash cannot parse either, and `git push -h`, which is now read as help and passes | 2 |
-| Speed | The same replay | Mean under 10 ms, 99th percentile under 50 ms | Mean 0.30 ms, 99th percentile 3.33 ms | 2 |
-| TO-TST-2 | A mutation script in the scratchpad: each of 21 checks removed in turn, tests run | Each mutation fails a test | 21 of 21 caught, after one test was rewritten: `eval` moving the folder was first tested with a case that refused either way | 2 |
+| The diff's review | `guards-f2.test.mjs` «review of F2: …», eleven tests written before the fixes | Each failed first, then passes | 11 failed, then all pass | 1 |
+| No regression | The F1 suites, updated for what F2 now reads | All pass | 254 tests in Node pass, hooks and validator together | 1 |
+| Criterion 2: no safe command refused | `node tests/hooks/replay.mjs <corpus> --adopted <this repository>` on 1,464 commands of this repository's sessions | No refusal; unreadable under 2% | 0 refusals. 1 unreadable (0.07%), a command bash cannot parse either. `git push -h` was unreadable at first, and is now read as help | 2 |
+| Speed | The same replay | Mean under 10 ms, 99th percentile under 50 ms | Mean 0.39 ms, 99th percentile 4.05 ms | 2 |
+| TO-TST-2 | A mutation script in the scratchpad: each of 32 checks removed in turn, tests run | Each mutation fails a test | 32 of 32 caught. Two tests were rewritten: `eval` moving the folder was first tested with a case that refused either way, and `bash -n` had no case that reached it | 2 |
 
 ## Result
 

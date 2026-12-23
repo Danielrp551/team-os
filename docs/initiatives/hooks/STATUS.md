@@ -28,7 +28,7 @@
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). In auto mode the dialog hides the guard's reason, so an unreadable command is refused once with the reason and a readable way to write it, and asks only when the same command comes again (D-7). Every other ask of team-os works the same way: refused once with the reason and what to do, asked when the agent repeats the command (D-8). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
 - **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. The maintainer settled it as D-7.
-- **What comes next.** F2 is built and verified on the branch `hooks-f2` (0.0.35), with CI green; a fresh reader reviews its diff, then the maintainer approves the merge. Then F3, production.
+- **What comes next.** F2 is built and verified on the branch `hooks-f2` (0.0.36), with CI green; a fresh reader reviewed its diff, and all 12 findings are fixed. It waits for the maintainer to approve the merge. Then F3, production.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -132,6 +132,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-23 | The maintainer asked for the auto-mode question in plainer words, then chose D-7, with a warning that friction brings complaints and resistance to change. |
 | 2026-12-23 | The maintainer chose D-8, and asked to move as fast as the weekly limit allows. |
 | 2026-12-23 | F2 planned; a fresh reader found 13 gaps in the plan, all taken into the design, the main one an encoded PowerShell command that would have passed unread. F2 built, its 21 mutations each caught, the replay of 1,464 commands with no refusal, and real sessions in Bash and PowerShell. CI green on the branch. |
+| 2026-12-23 | The diff reviewed by a fresh reader who fuzzed the guards: 12 findings, the main one `bash -euo pipefail -c 'git add -A'` passing every guard; all fixed test first, and 32 mutations each caught. |
 
 ## §6. Time spent
 

@@ -4,6 +4,18 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Fixed
+
+**0.0.36 (2026-12-23)**
+
+- From the review of the hooks' second phase:
+  - a shell whose options take a value, as in `bash -euo pipefail -c '…'`, no longer hides its script from the guards;
+  - `git add '**'`, `':/*'` and an exclude alone are refused like `git add -A`;
+  - `Start-Process` running git asks; a variable beside a shared branch no longer hides its refusal; an ask names every guard that asked;
+  - no false refusal after `git rebase -X …` or `git checkout .`, and no false ask on `bash --version`, `bash -n`, `exec bash -l` or `git push --no-tags`;
+  - a variable set inside `cmd /c` or `pwsh -c` stays inside it;
+  - inputs that made the guards throw, and so refused, are judged.
+
 ### Added
 
 **0.0.35 (2026-12-23)**

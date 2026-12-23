@@ -6,7 +6,7 @@
   - **Refuse once, then ask** (D-7, D-8). The mod remembers, for the session, each call it refused instead of asking. The first time, it refuses with the rule, the reason, and what to do. When the agent repeats the same call, it asks.
   - **Commands carried by another command** (AE22), read as if they ran directly:
     - `bash`, `sh`, `zsh`, `dash` or `ksh` with `-c "…"`, and a heredoc or here-string fed to one;
-    - `powershell` or `pwsh` with `-Command`, `-c` or `-EncodedCommand`, and `-File` stays unreadable;
+    - `powershell` or `pwsh` with `-Command`, `-c` or `-EncodedCommand`; a `-File` script is accepted risk, like any script (spec);
     - `cmd /c` and `cmd /k`, read by a small reader of cmd's own syntax;
     - `eval`, `Invoke-Expression` and `iex` with literal text;
     - the wrappers `env`, `sudo`, `doas`, `timeout`, `nohup`, `time`, `nice`, `ionice`, `chrt`, `taskset`, `stdbuf`, `command`, `builtin` and `exec`, with their own options, and `env -C <dir>` and `env NAME=value` applied;
@@ -18,7 +18,7 @@
 - **Out:**
   - Production commands: F3.
   - Edit, Write and NotebookEdit, credentials and the standard: F4.
-  - `xargs`, `find -exec`, a shell reading a pipe, `Start-Process` and `-File` scripts: they stay unreadable (AE24), so they are refused once, then asked.
+  - The paths or branches that `xargs` and `find -exec` add, a shell reading a pipe, and `Start-Process` running git: they stay unreadable (AE24), so they are refused once, then asked.
   - Git aliases and wrapper scripts (`npm run`, `make`): accepted risk (spec).
 - **Also fixes:** the reason of an unreadable command tells the agent how to write it so it can be read.
 - **Visible result:**

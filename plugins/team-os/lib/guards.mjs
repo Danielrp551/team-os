@@ -25,7 +25,14 @@ export const concerns = (text) => GIT_WORD.test(text) || ENCODED.test(text);
 const refuse = (rule, reason) => ({ answer: "refuse", rule, reason });
 const ask = (rule, reason) => ({ answer: "ask", rule, reason });
 const PASS = { answer: "pass" };
-const most = (a, b) => (RANK[b.answer] > RANK[a.answer] ? b : a);
+const most = (a, b) => {
+  // an ask names every guard that asked, so the person never approves one thing without seeing the other
+  if (a.answer === "ask" && b.answer === "ask" && !a.reason.includes(b.reason)) {
+    const rules = [...new Set([...a.rule.split(", "), ...b.rule.split(", ")])].join(", ");
+    return { answer: "ask", rule: rules, reason: `${a.reason} Also: ${b.reason}` };
+  }
+  return RANK[b.answer] > RANK[a.answer] ? b : a;
+};
 
 const READABLE = "Write it so it can be read: spell out values instead of variables, and run git directly rather than through another program.";
 const unreadable = (why, rule = "TO-GIT-2") =>
@@ -44,7 +51,7 @@ const PWSH = new Set(["powershell", "pwsh"]);
 /** One wrapper's options: flags, options with a value, the ones that change the folder or end without running. */
 const WRAPPERS = {
   env: { flags: "i0v", value: "uCS", long: { "ignore-environment": 0, null: 0, debug: 0, unset: 1, chdir: 1, "split-string": 1 }, cd: ["C", "chdir"], split: ["S", "split-string"], assigns: true },
-  sudo: { flags: "AbEHKknPSsiVvBN", value: "CghprtTUuD", long: { "preserve-env": 0, login: 0, shell: 0, "non-interactive": 0, stdin: 0, askpass: 0, background: 0, "set-home": 0, "preserve-groups": 0, user: 1, group: 1, prompt: 1, chdir: 1, "close-from": 1, host: 1, role: 1, type: 1, "other-user": 1, "command-timeout": 1 }, cd: ["D", "chdir"], none: ["l", "list", "e", "edit", "h", "help", "V", "version", "K", "k", "v", "validate", "remove-timestamp", "reset-timestamp"], assigns: true },
+  sudo: { flags: "AbEHKknPSsiVvBN", value: "CghprtTUuD", long: { "preserve-env": 0, login: 0, shell: 0, "non-interactive": 0, stdin: 0, askpass: 0, background: 0, "set-home": 0, "preserve-groups": 0, user: 1, group: 1, prompt: 1, chdir: 1, "close-from": 1, host: 1, role: 1, type: 1, "other-user": 1, "command-timeout": 1 }, cd: ["D", "chdir"], none: ["l", "list", "e", "edit", "h", "help", "V", "version", "K", "v", "validate", "remove-timestamp"], assigns: true },
   doas: { flags: "ns", value: "uC", long: {}, none: ["L", "C"] },
   timeout: { flags: "v", value: "sk", long: { signal: 1, "kill-after": 1, "preserve-status": 0, foreground: 0, verbose: 0 }, operands: 1 },
   nohup: { flags: "", value: "", long: {} },
@@ -57,6 +64,7 @@ const WRAPPERS = {
   command: { flags: "p", value: "", long: {}, none: ["v", "V"] },
   builtin: { flags: "", value: "", long: {} },
   exec: { flags: "cl", value: "a", long: {} },
+  call: { flags: "", value: "", long: {} },
   xargs: { flags: "0rtpx", value: "adEeIiLlnPs", long: { null: 0, "no-run-if-empty": 0, verbose: 0, interactive: 0, exit: 0, "open-tty": 0, "arg-file": 1, delimiter: 1, eof: 1, replace: 1, "max-lines": 1, "max-args": 1, "max-procs": 1, "max-chars": 1, "process-slot-var": 1 }, appended: true },
 };
 
@@ -84,7 +92,7 @@ function readWrapper(table, argv, dynamic) {
       const eq = w.indexOf("=");
       const name = w.slice(2, eq < 0 ? undefined : eq);
       if (table.none && table.none.includes(name)) return { none: true };
-      if (!(name in table.long)) return { why: `${argv[0]}'s option --${name}` };
+      if (!Object.hasOwn(table.long, name)) return { why: `${argv[0]}'s option --${name}` };
       if (table.long[name] === 1) {
         const value = eq < 0 ? argv[++i] : w.slice(eq + 1);
         if (value === undefined) return { why: `${argv[0]}'s option --${name} has no value` };
@@ -122,21 +130,33 @@ function readWrapper(table, argv, dynamic) {
 function carriedBy(run) {
   const [name, ...args] = run.argv;
   const dyn = run.dynamic.slice(1);
-  if (WRAPPERS[name]) return { wrapper: WRAPPERS[name] };
+  if (Object.hasOwn(WRAPPERS, name)) return { wrapper: WRAPPERS[name] };
   if (SHELLS.has(name)) {
-    for (let k = 0; k < args.length; k++) {
+    // options first: a cluster such as -euo takes one word for each o or O in it
+    let script = false;
+    let k = 0;
+    for (; k < args.length; k++) {
       const a = args[k];
-      if (a === "--") return k + 1 < args.length ? { script: k + 2 } : run.input !== undefined ? { text: run.input, shell: "bash" } : { stdin: true };
-      if (/^-[A-Za-z]*c[A-Za-z]*$/.test(a)) {
-        let j = k + 1;
-        while (j < args.length && /^[-+]/.test(args[j])) j++;
-        return j < args.length ? { textAt: j + 1, shell: "bash" } : { why: `${name} -c has no script` };
+      if (a === "--") { k++; break; }
+      if (a === "--version" || a === "--help") return { none: true };
+      if (a === "--rcfile" || a === "--init-file") { k++; continue; }
+      if (a.startsWith("--")) continue;
+      if (/^[-+][A-Za-z]+$/.test(a)) {
+        const letters = a.slice(1);
+        if (a[0] === "-" && letters.includes("n")) return { none: true }; // -n reads and runs nothing
+        if (a[0] === "-" && letters.includes("c")) script = true;
+        k += (letters.match(/[oO]/g) || []).length;
+        continue;
       }
-      if (/^[-+]o$/.test(a) || a === "-O" || a === "--rcfile" || a === "--init-file") { k++; continue; }
-      if (/^[-+]/.test(a)) continue;
-      return { script: k + 1 }; // a script file: accepted risk (spec)
+      break;
     }
-    return run.input !== undefined ? { text: run.input, shell: "bash" } : { stdin: true };
+    if (script) return k < args.length ? { textAt: k + 1, shell: "bash" } : { why: `${name} -c has no script` };
+    if (k < args.length) return { script: k + 1 }; // a script file: accepted risk (spec)
+    if (run.input !== undefined) return { text: run.input, shell: "bash" };
+    return run.appended ? { none: true } : { stdin: true };
+  }
+  if (name === "start-process" || name === "saps" || name === "start") {
+    return GIT_WORD.test(args.join(" ")) ? { why: `${name} runs git with arguments team-os does not read` } : null;
   }
   if (PWSH.has(name)) {
     for (let k = 0; k < args.length; k++) {
@@ -221,6 +241,29 @@ const withEnv = (steps, env) =>
   steps.map((s) => (s.kind === "scope" ? { ...s, steps: withEnv(s.steps, env) } : s.kind === "run" ? { ...s, env: { ...env, ...s.env } } : s));
 
 const marked = (run, why) => ({ ...run, unreadable: why });
+/** A pipe or a redirection into a shell, which then runs what it reads. */
+const INTO_SHELL = /(\|\s*|<\s*\S+\s*)\S*(bash|sh|zsh|dash|ksh|pwsh|powershell)(\.exe)?\b|(bash|sh|zsh|dash|ksh)\b[^|;&\n]*<\s*[^<]/;
+
+/**
+ * Applies each variable assignment to the runs after it in the same scope and the scopes inside it,
+ * then drops it: what a carried shell sets ends with it, as in a process of its own.
+ */
+function applyAssigns(steps, env = {}) {
+  const out = [];
+  let here = { ...env };
+  for (const s of steps) {
+    if (s.kind === "assign") {
+      here = { ...here };
+      if (/^\$null$/i.test(s.value)) delete here[s.name];
+      else if (!s.value.includes("$")) here[s.name] = s.value;
+      continue;
+    }
+    if (s.kind === "scope") out.push({ ...s, steps: applyAssigns(s.steps, here) });
+    else if (s.kind === "run") out.push({ ...s, env: { ...here, ...s.env } });
+    else out.push(s);
+  }
+  return out;
+}
 
 /** Expands every carried command into the steps it runs, at most MAX_DEPTH levels deep. */
 function expand(steps, depth) {
@@ -237,7 +280,7 @@ function expand(steps, depth) {
     }
     if (s.dynamic[0]) { out.push(s); continue; }
     const c = carriedBy(s);
-    if (!c || c.script !== undefined) { out.push(s); continue; }
+    if (!c || c.script !== undefined || c.none) { out.push(s); continue; }
     const holdsGit = GIT_WORD.test(s.argv.join(" ")) || (c.text !== undefined && GIT_WORD.test(c.text)) || ENCODED.test(s.argv.join(" "));
     if (c.why) { out.push(holdsGit ? marked(s, c.why) : s); continue; }
     if (c.stdin) { out.push({ ...s, stdin: true }); continue; }
@@ -255,6 +298,7 @@ function expand(steps, depth) {
         inner.push(...withEnv(expand(r.steps, depth + 1), { ...s.env, ...w.env }));
       } else {
         const run = stepOf({ ...sub(s, w.at), env: { ...s.env, ...w.env } });
+        if (!run) continue;
         if (c.wrapper.appended && run.kind === "run") run.appended = true;
         inner.push(...expand([run], depth + 1));
       }
@@ -263,6 +307,7 @@ function expand(steps, depth) {
     }
     if (c.slice) {
       const run = stepOf(sub(s, c.slice[0], c.slice[1] - 1));
+      if (!run) continue;
       if (run.kind === "run") run.appended = true;
       out.push({ kind: "scope", steps: expand([run], depth + 1) });
       continue;
@@ -282,6 +327,20 @@ function expand(steps, depth) {
 // Staging everything (TO-GIT-2)
 
 const BULK = new Set([".", "./", ":/", ":(top)", "..", "*", "./*"]);
+// After git's magic prefix is removed, a pathspec that matches every file.
+const EVERYTHING = new Set(["", ".", "./", "*", "**", "**/*", "./**", "./**/*"]);
+const EXCLUDE = /^:(!|\^|\([^)]*exclude[^)]*\))/;
+
+/** A pathspec that stages the whole tree: everything under the root, or excludes alone. Else null. */
+function stagesAll(paths) {
+  if (paths.length && paths.every((p) => EXCLUDE.test(p))) return paths[0];
+  for (const p of paths) {
+    const slash = p.split("\\").join("/");
+    const bare = slash.startsWith(":") ? slash.replace(/^:(\([^)]*\)|\/)?/, "") : slash;
+    if (slash !== "" && EVERYTHING.has(bare)) return p;
+  }
+  return null;
+}
 
 function judgeStaging(git, run, folder, repo) {
   if (git.sub === "commit") {
@@ -297,6 +356,8 @@ function judgeStaging(git, run, folder, repo) {
     if (run.dynamic[git.pathAt[k]]) return unreadable("a path is built when the command runs");
   }
   if (git.opts.has("all")) return refuse("TO-GIT-2", `TO-GIT-2: stage files by explicit path. \`git add -A\` stages every change in the repository, including files nobody reviewed, such as another session's work. ${STAGE_BY_PATH}`);
+  const whole = stagesAll(git.paths);
+  if (whole !== null) return refuse("TO-GIT-2", `TO-GIT-2: stage files by explicit path. \`git add ${whole}\` stages every file in the repository, including files nobody reviewed. ${STAGE_BY_PATH}`);
   if (folder === null) return unreadable("the folder it runs in is not known");
   for (let k = 0; k < git.paths.length; k++) {
     const p = git.paths[k];
@@ -336,13 +397,15 @@ async function judgePush(git, run, place, ctx) {
   const moved = ctx.moved.has(pathKey(place.repo));
   const current = moved ? null : await branchOf(place.repo, ctx.io);
   const specs = [];
+  let hidden = null; // a refspec built at run time: asked only if no other refspec is refused
   for (let k = 0; k < P.refspecs.length; k++) {
     const at = P.refspecAt[k];
     if (run.dynamic[at]) {
       if (CURRENT.test(run.subText?.[at] ?? "")) specs.push({ force: false, del: false, dst: null });
-      else return unreadable("a branch it pushes is built when the command runs", "TO-GIT-4");
+      else hidden = unreadable("a branch it pushes is built when the command runs", "TO-GIT-4");
     } else specs.push(readRefspec(P.refspecs[k]));
   }
+  if (!specs.length && hidden) return hidden;
   if (!specs.length) specs.push({ force: false, del: false, dst: null });
   for (const spec of specs) {
     const forced = plainForce || spec.force;
@@ -361,7 +424,7 @@ async function judgePush(git, run, place, ctx) {
     }
     if (forced) return refuse("TO-GIT-4", `TO-GIT-4: a force push without a lease can overwrite commits someone else pushed to \`${dst}\`. Use \`git push --force-with-lease\` instead.${note}`);
   }
-  return PASS;
+  return hidden ?? PASS;
 }
 
 /** The git subcommands a guard reads. Any other one passes, wherever it runs. */
@@ -385,20 +448,47 @@ async function judgeGit(git, run, place, env, ctx) {
   return best;
 }
 
+// The options of git rebase whose value is the next word, so it is not counted as a branch.
+const REBASE_VALUE = new Set(["-X", "-x", "-s", "--strategy", "--strategy-option", "--onto", "--exec", "-C", "--whitespace", "--empty"]);
+
+const operands = (words, takes) => {
+  const out = [];
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (w === "--") break;
+    if (takes.has(w)) { i++; continue; }
+    if (!w.startsWith("-")) out.push(w);
+  }
+  return out;
+};
+
 /** After a command runs, whether it moved its repository to another branch, for a later push. */
-function noteMoves(run, places, ctx) {
+async function noteMoves(run, places, ctx) {
   if (run.unreadable || run.dynamic[0]) return;
   let moves = false;
+  let checkout = null;
   if (run.argv[0] === "gh" && run.argv.includes("checkout")) moves = true;
   if (run.argv[0] === "git") {
     const g = parseGit(run.argv);
     if (g.sub === "switch") moves = true;
-    if (g.sub === "checkout") moves = !g.words.includes("--");
+    if (g.sub === "checkout") {
+      if (g.words.includes("--")) moves = false;
+      else if (g.words.some((w) => /^-[a-zA-Z]*[bB]$|^--orphan$|^--detach$/.test(w))) moves = true;
+      else checkout = operands(g.words, new Set());
+    }
     if (g.sub === "branch") moves = g.words.some((w) => /^-[a-zA-Z]*[mM]/.test(w) || w === "--move");
-    if (g.sub === "rebase") moves = g.words.filter((w) => !w.startsWith("-")).length >= 2;
+    if (g.sub === "rebase") moves = operands(g.words, REBASE_VALUE).length + (g.words.includes("--onto") ? 1 : 0) >= 2;
+    if (g.sub === "stash") moves = g.words[0] === "branch";
   }
-  if (!moves) return;
-  for (const p of places) if (p.repo) ctx.moved.add(pathKey(p.repo));
+  for (const p of places) {
+    if (!p.repo) continue;
+    let here = moves;
+    if (checkout) {
+      // a checkout of paths restores files; a checkout of one branch moves
+      here = checkout.length === 1 && checkout[0] !== "." && p.folder !== null && (await ctx.io.kind(joinPath(p.folder, checkout[0]))) === null;
+    }
+    if (here) ctx.moved.add(pathKey(p.repo));
+  }
 }
 
 /** Judges one simple command at one place. */
@@ -407,11 +497,11 @@ async function judgeRun(run, place, ctx) {
   if (!acts) return PASS;
   if (run.unreadable) return unreadable(run.unreadable);
   if (run.dynamic[0]) return GIT_WORD.test(run.argv[0]) ? unreadable("the program's name is built when the command runs") : PASS;
-  if (run.stdin) return GIT_WORD.test(ctx.text) ? unreadable(`${run.argv[0]} runs the commands it reads from a pipe`) : PASS;
+  if (run.stdin) return GIT_WORD.test(ctx.text) && INTO_SHELL.test(ctx.text) ? unreadable(`${run.argv[0]} runs the commands it reads from a pipe`) : PASS;
   if (run.argv[0] !== "git") return PASS;
   const git = parseGit(run.argv);
   if (git.unreadable) return unreadable(git.unreadable);
-  const env = { ...ctx.sticky, ...run.env };
+  const env = run.env;
   const r = await judgeGit(git, run, place, env, ctx);
   if (r.answer !== "pass" && place.adoption === "unknown") return { ...r, reason: `${r.reason} (AGENTS.md exists here but could not be read.)` };
   return r;
@@ -430,22 +520,18 @@ export async function judgeShell(text, shell, start, rawIo, carried = {}) {
   const startAdoption = await adoptionOf(startRepo, io);
   const startAdopted = startAdoption === "adopted";
   const { steps, errors } = readCommand(text, shell);
-  const placed = await placeEach(expand(steps, 0), start, io, carried);
+  const placed = await placeEach(applyAssigns(expand(steps, 0)), start, io, carried);
   let best = PASS;
   const keep = (r) => { best = most(best, r); };
   if (errors.length && GIT_WORD.test(text)) {
     const anyAdopted = startAdoption !== "not" || placed.some((p) => (p.places ?? []).some((x) => x.adoption !== "not"));
     if (anyAdopted) keep(unreadable(errors[0]));
   }
-  const ctx = { startAdopted, text, io, moved: new Set(), sticky: {} };
+  const ctx = { startAdopted, text, io, moved: new Set() };
   for (const p of placed) {
-    if (p.assign) {
-      if (/^\$null$/i.test(p.assign.value)) delete ctx.sticky[p.assign.name];
-      else if (!p.assign.value.includes("$")) ctx.sticky[p.assign.name] = p.assign.value;
-      continue;
-    }
+    if (p.assign) continue;
     for (const place of p.places) keep(await judgeRun(p.run, place, ctx));
-    noteMoves(p.run, p.places, ctx);
+    await noteMoves(p.run, p.places, ctx);
   }
   return { ...best, startAdopted };
 }
