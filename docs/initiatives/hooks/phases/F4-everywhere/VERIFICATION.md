@@ -38,7 +38,7 @@
 | Speed | «the header check is linear» | A 100,000-character line in under 200 ms | Pass | 1 |
 | Friction and speed, after the review's fixes | `replay.mjs` on the corpus of 1,464 real commands, without and with eight invented production patterns | No false refusal; the decision within the spec (mean under 10 ms, p99 under 50 ms) | Without patterns: 0 refusals, 1 unreadable, 13 guided, all real edits to the standard made in this repository with `sed -i` and `node -e`; mean 1.49 ms, p99 9.90 ms. With them: the same, plus F3's one true refusal; mean 1.80 ms, p99 12.12 ms | 2 |
 | Each check is seen to fail (TO-TST-2) | 40 mutations, each removing one check, run against the tests | Each caught | 40 of 40. One survived first, the hiding of a key block cut before its end, and got its test. Restoring the old header pattern hung the tests instead of failing them, so the mutation run now has a timeout and each CI job stops after 15 minutes | 2 |
-| CI | The branch's workflow | Eight jobs green | [Run 51523072581](https://github.com/Danielrp551/team-os/actions/runs/51523072581) at 0.0.39 | 2 |
+| CI | The branch's workflow | Eight jobs green | [Run 51523072581](https://github.com/Danielrp551/team-os/actions/runs/51523072581) at 0.0.39; [run 51604009027](https://github.com/Danielrp551/team-os/actions/runs/51604009027) at 0.0.40, after the review | 2 |
 
 ## Result
 
