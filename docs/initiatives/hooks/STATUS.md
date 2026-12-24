@@ -97,8 +97,8 @@ The corpus is every shell command of this repository's sessions: the main transc
 | F1 | The skeleton: the reader for both shells, which repository a command acts on, the staging guard, unreadable commands, the mod with its failure handler and status line, and CI that loads it | AE1 to AE4, AE21, AE23 to AE29, and AE30 in adopted repositories, for staging | on `main` since 2026-12-22 ([DONE](phases/F1-skeleton/DONE.md)) |
 | F2 | Commands carried by other commands; skipping hooks; rewriting branches; refuse once, then ask (D-7, D-8) | AE5 to AE13, AE22 | on `main` since 2026-12-23 ([PLAN](phases/F2-carried-hooks-push/PLAN.md), [VERIFICATION](phases/F2-carried-hooks-push/VERIFICATION.md), [DONE](phases/F2-carried-hooks-push/DONE.md)) |
 | F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | on `main` since 2026-12-23 ([PLAN](phases/F3-production/PLAN.md), [VERIFICATION](phases/F3-production/VERIFICATION.md), [DONE](phases/F3-production/DONE.md)) |
-| F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | not started |
-| F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | not started |
+| F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | on `main` since 2026-12-24 ([PLAN](phases/F4-everywhere/PLAN.md), [VERIFICATION](phases/F4-everywhere/VERIFICATION.md), [DONE](phases/F4-everywhere/DONE.md)) |
+| F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | in progress |
 | F6 | The warnings of TO-TST-8, TO-WRK-1 and TO-WRK-5, if the appetite allows | to be specified | not started |
 
 ## §4. Decisions
@@ -143,6 +143,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-23 | F4 planned; a fresh reader found 16 gaps, and the engineering ones were fixed test first. The maintainer asked whether refusing the Read tool too was more regulation than help. Showing credential files with their values hidden replaced refusing them (D-10), after a lab mod proved it in a real session. |
 | 2026-12-24 | The maintainer asked for no dialog on the standard: he approves the changes in the chat, and the agent is told once to wait for that (D-11, ADR 0033). F4 built and shown in real sessions; CI green on the branch at 0.0.39. |
 | 2026-12-24 | The diff reviewed by a fresh reader who fuzzed it: 12 findings, the worst values leaking through `git diff` and search context lines; all fixed test first. 40 mutations caught, after one more test. The run hung on the old header pattern, so each CI job now stops after 15 minutes. The replay: no false refusal, mean 1.49 ms. Sitting 11 starts. |
+| 2026-12-24 | The maintainer approved the merge of F4, on `main` as 0.0.40 with CI green, and asked to stop less: that answer waited about nine hours. Sitting 12 starts, and F5 with it. |
 
 ## §6. Time spent
 
@@ -160,6 +161,7 @@ The appetite is 11 hours of work (D-9; 8 until then). A sitting is one continuou
 | 8 | 2026-12-23 | 22:46 | 22:47 | 0.0 |
 | 9 | 2026-12-24 | 00:27 | 00:31 | 0.1 |
 | 10 | 2026-12-24 | 00:51 | 01:29 | 0.6 |
-| 11 | 2026-12-24 | 09:14 | open | |
+| 11 | 2026-12-24 | 09:14 | 09:26 | 0.2 |
+| 12 | 2026-12-24 | 18:48 | open | |
 
-**Spent:** 7.2 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 7.4 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.

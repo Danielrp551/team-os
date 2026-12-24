@@ -2,7 +2,7 @@
 
 ## Where it runs
 
-- **On the branch `hooks-f4`,** waiting for the maintainer to approve the merge.
+- **On `main` since 2026-12-24:** version 0.0.40, at `ff5ec4d`, a fast-forward from `20fb76d` approved by the maintainer («si apruebo, tnemos que arpovechar el iumral grande de tokens que tneemos ahora»). CI green on all eight jobs, [run 51689010737](https://github.com/Danielrp551/team-os/actions/runs/51689010737).
 - **Roll back:** revert the phase's commits. The plugin goes back to 0.0.38, F3's guards. The phase ends at 0.0.40.
 
 ## What changed in behavior
