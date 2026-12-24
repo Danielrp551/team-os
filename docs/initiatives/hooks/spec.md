@@ -115,10 +115,10 @@ The standard's header is the line that names a file's level, prefix and owner, s
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE17 | Any folder | Edit, Write or NotebookEdit targets a file that carries the standard's header, or a new file whose content carries it | **Asked**, saying that approving there leaves no record, and pointing to `amend-standard` | |
-| AE36 | An adopted repository | The target is under the project standard's path that its team-os block declares | **Asked**, as AE17 | |
-| AE18 | The same | The target is the team-os block of `AGENTS.md`, or `.team-os/adoption.json`, the inputs the guards read | **Asked**, as AE17 | |
-| AE19 | Any folder | A shell command names a file of AE17, AE18 or AE36 and is not a known reader. A known reader is `cat`, `head`, `tail`, `less`, `wc`, `diff`, `grep`, `rg`, `sed -n`, `git diff`, `git log`, `git show`, `git blame`, `git status`, `Get-Content` or `Select-String`. A path inside an interpreter's inline code (`node -e`, `python -c`) counts as named | **Asked**, as AE17 | |
+| AE17 | Any folder | Edit, Write or NotebookEdit targets a file that carries the standard's header, or a new file whose content carries it | **Guided** (D-11, [ADR 0033](../../decisions/0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md)): the first time in the conversation, in each agent loop, the edit is refused with what to do: explain each change to the person and wait for their approval in the chat, then edit through `amend-standard`. After that, edits to the standard pass. The person sees no dialog | |
+| AE36 | An adopted repository | The target is under the project standard's path that its team-os block declares | **Guided**, as AE17 | |
+| AE18 | The same | The target is the team-os block of `AGENTS.md`, or `.team-os/adoption.json`, the inputs the guards read | **Guided**, as AE17 | |
+| AE19 | Any folder | A shell command names a file of AE17, AE18 or AE36 and is not a known reader. A known reader is `cat`, `head`, `tail`, `less`, `wc`, `diff`, `grep`, `rg`, `sed -n`, `git diff`, `git log`, `git show`, `git blame`, `git status`, `Get-Content` or `Select-String`. A path inside an interpreter's inline code (`node -e`, `python -c`) counts as named | **Guided**, as AE17 | |
 | AE20 | Any folder | Every command that names such a file is a known reader | Passes | |
 
 **Reading commands**
@@ -144,7 +144,7 @@ A credential file is `.env`, `.env.<anything>` except the look-alikes, `*.pem`, 
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE32 | Any folder | A shell command shows a credential file: `cat`, `type`, `head`, `tail`, `less`, `more` or `Get-Content` with it as an argument | **Refused**, naming TO-SEC-1 | |
+| AE32 | Any folder | A shell command shows a credential file: `cat`, `type`, `head`, `tail`, `less`, `more` or `Get-Content` with it as an argument | **Runs with its values hidden** (D-10): the mod hides what it returns before the model reads it. Each `NAME=value` becomes `NAME=•••• (N characters)`; a key file is hidden whole. The Read and Grep tools on a credential file are hidden the same way. The programs that show a file are `cat`, `type`, `head`, `tail`, `less`, `more`, `bat`, `nl`, `tac`, `strings`, `xxd`, `od`, `hexdump`, `base64`, `sort`, `cut`, `awk`, `sed`, `jq`, `yq`, `diff`, `cmp`, `Get-Content`, `grep`, `rg`, `ag`, `Select-String`, and git's `show`, `diff`, `log` and `blame` | |
 | AE33 | Any folder | `git add` names a credential file, or `git add -f` forces one | **Refused**, naming TO-SEC-1 | |
 | AE34 | Any folder | A look-alike, a credential file named only as data (a `grep` pattern, a commit message), `source .env`, or `--env-file .env` | Passes | |
 | AE35 | A folder that is not adopted | The credential guard or the standard guard fails | The call passes. Inside an adopted repository, AE28 refuses | |
@@ -201,3 +201,4 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 | 2026-12-22 | In adopted repositories, staging everything is refused in Bash and PowerShell; a command that cannot be read and holds `git` asks, wrappers and pipes into a shell among them until F2; a guard that fails refuses there and lets the call pass elsewhere; the status line shows `team-os: guards on`. `git add *` unquoted and `git stage` are refused too, and `git commit -a --dry-run` passes | F1 |
 | 2026-12-23 | In adopted repositories: a first ask is refused with the reason and what to do, and the same call again asks (D-7, D-8); commands carried by shells, PowerShell, cmd, evaluators and wrappers are read as if direct; skipping hooks asks; a force or deletion of a shared branch, a force without a lease, `--mirror` and `--prune` are refused; shared branches come from `adoption.json` | F2 |
 | 2026-12-23 | In adopted repositories, a command that matches one of the company's production patterns asks under TO-WRK-6, refused once first (D-8); it reads through wrappers, carried shells, package runners and a shell running a script; the validator checks the patterns in the runbook (INS-06) and in `adoption.json` (REP-09, REP-10) | F3 |
+| 2026-12-24 | In every folder: a command or a tool that shows a credential file runs with its values hidden (D-10); staging one is refused; the first edit to the standard in a conversation is refused with what to do, and the rest pass (D-11, ADR 0033); the status line reads `team-os: credentials and standard` outside adopted repositories | F4 |

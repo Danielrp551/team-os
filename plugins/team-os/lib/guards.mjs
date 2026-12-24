@@ -7,10 +7,14 @@
 
 import { readCommand, stepOf } from "./shell.mjs";
 import { parseGit, parsePush, readRefspec, skipsHooks } from "./git-args.mjs";
-import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo, pathKey, branchOf, sharedOf, isShared, productionOf } from "./where.mjs";
+import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo, pathKey, branchOf, sharedOf, isShared, productionOf, adoptionData } from "./where.mjs";
 import { judgeForms } from "./production.mjs";
+import { isCredential, denyGlobs, CREDENTIAL_WORD, hideStyle } from "./secrets.mjs";
+import { hasHeader, isFixture } from "./standard.mjs";
+import { findBlock, projectStandard } from "./repo.mjs";
 
-const RANK = { pass: 0, ask: 1, refuse: 2 };
+// guide: the agent is refused once per conversation with what to do, and then passes (D-11)
+const RANK = { pass: 0, guide: 0.5, ask: 1, refuse: 2 };
 
 /** `git` as a word: not inside github, .gitignore, gitleaks or digit. */
 export const GIT_WORD = /(^|[^A-Za-z0-9_.-])git(?![A-Za-z0-9_-])/i;
@@ -21,7 +25,11 @@ const ENCODED = /(^|[^A-Za-z0-9_-])(powershell|pwsh)(\.exe)?["']?\s[\s\S]*?[-/](
  * Whether a command may concern a guard. A command that holds no guarded word is decided without
  * reading a file: a quick reject, as the most adopted command guards do (research §4).
  */
-export const concerns = (text, programs = []) => GIT_WORD.test(text) || ENCODED.test(text) || mentions(text, programs);
+export const concerns = (text, programs = []) =>
+  GIT_WORD.test(text) || ENCODED.test(text) || mentions(text, programs) || CREDENTIAL_WORD.test(text) || STANDARD_WORD.test(text);
+
+/** The words that may name a file of the standard: a Markdown file, adoption.json, AGENTS.md. */
+const STANDARD_WORD = /\.md\b|adoption\.json|\bAGENTS\b/i;
 
 /** Whether a text holds one of the production programs as a word; "*" means any text may. */
 export function mentions(text, programs) {
@@ -32,6 +40,7 @@ export function mentions(text, programs) {
 
 const refuse = (rule, reason) => ({ answer: "refuse", rule, reason });
 const ask = (rule, reason) => ({ answer: "ask", rule, reason });
+const guide = (rule, reason) => ({ answer: "guide", rule, reason });
 const PASS = { answer: "pass" };
 const most = (a, b) => {
   // an ask names every guard that asked, so the person never approves one thing without seeing the other
@@ -244,6 +253,8 @@ const sub = (run, from, to = run.argv.length) => ({
   globbed: run.globbed.slice(from, to),
   env: { ...run.env },
   ...(run.input !== undefined ? { input: run.input } : {}),
+  ...(run.writes ? { writes: run.writes } : {}),
+  ...(run.reads ? { reads: run.reads } : {}),
   ...(run.subText ? { subText: Object.fromEntries(Object.entries(run.subText).filter(([k]) => k >= from && k < to).map(([k, v]) => [k - from, v])) } : {}),
 });
 
@@ -462,6 +473,272 @@ async function judgeProduction(run, place, ctx) {
   return PASS;
 }
 
+// ------------------------------------------------------------------------------------------------
+// Credentials (TO-SEC-1), in every folder
+
+// The programs that print a file's content into the conversation.
+const SHOWS = new Set(["cat", "type", "head", "tail", "less", "more", "bat", "batcat", "nl", "tac", "strings", "xxd", "od", "hexdump", "base64", "sort", "cut", "awk", "gawk", "sed", "jq", "yq", "get-content", "gc", "grep", "egrep", "fgrep", "rg", "ag", "select-string", "sls", "diff", "cmp"]);
+const GREPS = new Set(["grep", "egrep", "fgrep", "rg", "ag"]);
+// Options of grep and rg whose value is the next word, never a file to show.
+const GREP_VALUE = new Set(["-g", "--glob", "--include", "--exclude", "--exclude-dir", "-t", "--type", "-T", "--type-not", "-m", "--max-count", "-A", "-B", "-C", "--context", "-d", "-D"]);
+// Programs that print their arguments: a captured credential they receive reaches the conversation.
+const PRINTS = /(^|[\s;&|(])(echo|printf|print|write-output|write-host|tee)\b/i;
+// Their first plain word is a pattern or a program, not a file, unless an option gives it.
+const FIRST_IS_CODE = { grep: ["-e", "-f", "--regexp", "--file"], egrep: ["-e", "-f"], fgrep: ["-e", "-f"], rg: ["-e", "-f", "--regexp", "--file"], ag: [], awk: ["-f"], gawk: ["-f"], sed: ["-e", "-f", "--expression", "--file"], jq: ["-f", "--from-file"], yq: [] };
+
+/** The words of a run that name files it reads, as it reads them. */
+function filesRead(run) {
+  const name = run.argv[0];
+  const words = [];
+  const code = Object.hasOwn(FIRST_IS_CODE, name) ? FIRST_IS_CODE[name] : undefined;
+  let skipFirst = code !== undefined && !run.argv.some((w) => code.includes(w));
+  if (name === "select-string" || name === "sls") {
+    // Select-String -Pattern X -Path F, or Select-String X F
+    const at = run.argv.findIndex((w) => /^-(path|literalpath)$/i.test(w));
+    if (at > 0) return run.dynamic[at + 1] ? [] : [run.argv[at + 1]];
+    skipFirst = !run.argv.some((w) => /^-pattern$/i.test(w));
+  }
+  for (let k = 1; k < run.argv.length; k++) {
+    const w = run.argv[k];
+    if (GREPS.has(name) && GREP_VALUE.has(w)) { k++; continue; }
+    if (w.startsWith("-") || w === "") continue;
+    if (skipFirst) { skipFirst = false; continue; }
+    // a word built at run time keeps its literal name, as in "$HOME/.ssh/id_rsa"; PowerShell lists with commas
+    words.push(...w.split(","));
+  }
+  return [...words, ...(run.reads ?? [])];
+}
+
+/** Whether a showing program prints nothing of the file: grep -q, -c, -l; sed -i; the names of cut -f1. */
+function printsNothing(run) {
+  const name = run.argv[0];
+  if (GREPS.has(name)) return run.argv.some((w) => /^-[a-zA-Z]*[qclL][a-zA-Z]*$/.test(w) || /^--(quiet|silent|count|files-with(out)?-match(es)?)$/.test(w));
+  if (name === "sed") return run.argv.some((w) => /^-[a-zA-Z]*i/.test(w) || w.startsWith("--in-place"));
+  if (name === "cut") return run.argv.some((w) => /^-f1$|^--fields=1$/.test(w)) && !run.argv.includes("--complement");
+  return false;
+}
+
+const strongerMask = (a, b) => (a === "whole" || b === "whole" ? "whole" : a || b || null);
+
+async function judgeCredentials(run, place, ctx) {
+  if (run.dynamic[0]) return PASS;
+  const name = run.argv[0];
+  let named = [];
+  let how = null;
+  if (SHOWS.has(name)) {
+    // a credential captured into a variable or an argument stays out of the conversation, unless the command prints it
+    if (printsNothing(run) || (run.captured && !PRINTS.test(ctx.text))) return PASS;
+    named = filesRead(run);
+    how = "show";
+  } else if (name === "git") {
+    const g = parseGit(run.argv);
+    if ((g.sub === "add" || g.sub === "stage") && !g.unreadable) { named = g.paths; how = "stage"; }
+    else if (["show", "diff", "log", "blame", "cat-file"].includes(g.sub) && !g.unreadable) {
+      // HEAD:.env names the file at a revision
+      named = (g.words ?? []).filter((w) => !w.startsWith("-")).flatMap((w) => [w, ...(w.includes(":") ? [w.slice(w.indexOf(":") + 1)] : [])]);
+      how = "show";
+    }
+  }
+  if (!named.length) return PASS;
+  let globs = [];
+  if (place.adoption === "adopted") {
+    const { data } = await adoptionData(place.repo, ctx.io);
+    globs = denyGlobs(data && data.company && data.company.deny);
+  }
+  for (const raw of named) {
+    // an unexpanded glob such as .env* may name a credential: judge it without its stars
+    const w = raw.includes("*") ? raw.split("*").join("") : raw;
+    const abs = place.folder !== null && !w.includes("$") ? joinPath(place.folder, w) : null;
+    if (!w || !isCredential(w, globs, abs, place.repo)) continue;
+    if (how === "show") {
+      // D-10: the command runs, and the mod hides the values of what it prints
+      ctx.mask = strongerMask(ctx.mask, hideStyle(w));
+      continue;
+    }
+    return refuse("TO-SEC-1", `TO-SEC-1: \`${w}\` holds credentials, and staging it would put them in the repository. Keep it out of git, in .gitignore, and use the secret manager the company declares.`);
+  }
+  return PASS;
+}
+
+// ------------------------------------------------------------------------------------------------
+// The standard (ADR 0027), in every folder
+
+const standardReason = (file) =>
+  `ADR-0027: \`${file}\` is part of the standard. Before you change it, explain each change to the person, with its final text, and wait for their approval in the chat. Once they approve, make the edits through the amend-standard skill, which records who asked and why: they will go through. If the person did not ask for this change, do not make it.`;
+
+/** The text of the team-os block, or null. */
+function blockText(text) {
+  const b = findBlock(text);
+  if (!b) return null;
+  const lines = String(text).replace(/\r\n?/g, "\n").split("\n");
+  return lines.slice(b.begin - 1, b.end ?? lines.length).join("\n");
+}
+
+/** What makes a path part of the standard there: "header", "project", "adoption", "agents", or null. */
+async function standardKind(abs, ctx, cache = new Map()) {
+  const key = pathKey(abs);
+  if (cache.has(key)) return cache.get(key);
+  let kind = null;
+  const folder = abs.replace(/[\\/][^\\/]*$/, "");
+  let repo = null;
+  let adopted = false;
+  let isFile = false;
+  try {
+    repo = await repoOf(folder, ctx.io);
+    adopted = repo !== null && (await adoptionOf(repo, ctx.io)) === "adopted";
+    isFile = (await ctx.io.kind(abs)) === "file";
+  } catch {
+    // a path the file system will not stat, such as a URL or an odd name, is not known to be the standard
+    cache.set(key, null);
+    return null;
+  }
+  if (isFile && /\.md$/i.test(abs) && !isFixture(abs)) {
+    try { if (hasHeader(await ctx.io.read(abs))) kind = "header"; } catch { /* unreadable: not known to be the standard */ }
+  }
+  if (!kind && adopted) {
+    if (samePath(abs, `${repo}/.team-os/adoption.json`)) kind = "adoption";
+    else if (samePath(abs, `${repo}/AGENTS.md`)) kind = "agents";
+    else {
+      const b = findBlock(await ctx.io.read(`${repo}/AGENTS.md`));
+      const std = b && projectStandard((b.lines.find((l) => l.label === "Standard") || {}).value);
+      if (std && pathKey(abs).startsWith(`${pathKey(joinPath(repo, std))}/`)) kind = "project";
+    }
+  }
+  cache.set(key, kind);
+  return kind;
+}
+
+// The programs that only read the files they name, for the standard guard (AE20).
+const READS_ONLY = new Set(["cat", "head", "tail", "less", "more", "wc", "diff", "cmp", "grep", "egrep", "fgrep", "rg", "ag", "ls", "stat", "file", "bat", "batcat", "nl", "tac", "sort", "uniq", "cut", "column", "xxd", "od", "hexdump", "get-content", "gc", "type", "select-string", "sls", "get-item", "gi", "get-childitem", "gci", "dir", "test-path", "resolve-path", "sha1sum", "sha256sum", "md5sum", "shasum", "echo", "printf", "test", "[", "basename", "dirname", "realpath", "readlink", "code"]);
+const GIT_READS = new Set(["diff", "log", "show", "blame", "status", "add", "stage", "commit", "ls-files", "grep", "cat-file"]);
+const INLINE = { node: ["-e", "--eval", "-p", "--print"], deno: ["eval"], bun: ["-e", "--eval"], python: ["-c"], python3: ["-c"], py: ["-c"], ruby: ["-e"], perl: ["-e", "-pe", "-pi", "-ne"] };
+
+/** Whether a run only reads the file at word k: a reader, sed or awk or jq without -i, cp's source, git's readers. */
+function onlyReads(run, k) {
+  const name = run.argv[0];
+  if (READS_ONLY.has(name)) return true;
+  const inPlace = run.argv.some((w) => /^(-i|--in-place)/.test(w) || /^-[a-zA-Z]*i[a-zA-Z]*$/.test(w) && name === "sed");
+  if (name === "sed" || name === "jq" || name === "yq") return !inPlace;
+  if (name === "awk" || name === "gawk") return !run.argv.includes("inplace");
+  if (name === "cp" || name === "copy-item") {
+    const plain = run.argv.map((w, j) => [w, j]).filter(([w, j]) => j > 0 && !w.startsWith("-"));
+    return plain.length > 1 && plain[plain.length - 1][1] !== k;
+  }
+  if (name === "git") return GIT_READS.has(parseGit(run.argv).sub);
+  if (name === "find") return !run.argv.some((w) => /^-(delete|exec|execdir|ok|okdir|fprint\w*)$/.test(w));
+  if (name === "markdownlint" || name === "markdownlint-cli2") return !run.argv.some((w) => w === "--fix");
+  if (name === "prettier") return run.argv.some((w) => /^(--check|-c|--list-different|-l)$/.test(w)) && !run.argv.some((w) => /^(--write|-w)$/.test(w));
+  return false;
+}
+
+async function judgeStandardShell(run, place, ctx) {
+  if (place.folder === null || run.dynamic[0]) return PASS;
+  const cache = ctx.standardCache;
+  // the project standard's folder, when the place is an adopted repository: a path under it may be the standard
+  let std;
+  const underProjectStandard = async (abs) => {
+    if (std === undefined) {
+      std = null;
+      if (place.adoption === "adopted" && place.repo) {
+        try {
+          const b = findBlock(await ctx.io.read(`${place.repo}/AGENTS.md`));
+          const p = b && projectStandard((b.lines.find((l) => l.label === "Standard") || {}).value);
+          if (p) std = pathKey(joinPath(place.repo, p));
+        } catch { std = null; }
+      }
+    }
+    return std !== null && pathKey(abs).startsWith(`${std}/`);
+  };
+  const asks = async (word) => {
+    const abs = joinPath(place.folder, word);
+    if (!abs || (!STANDARD_WORD.test(word) && !(await underProjectStandard(abs)))) return null;
+    return (await standardKind(abs, ctx, cache)) ? word : null;
+  };
+  // a redirection into a file of the standard always changes it
+  for (const w of run.writes ?? []) if (await asks(w)) return guide("ADR-0027", standardReason(w));
+  // a path named inside inline code may be written by it
+  const flags = Object.hasOwn(INLINE, run.argv[0]) ? INLINE[run.argv[0]] : null;
+  if (flags) {
+    const at = run.argv.findIndex((w) => flags.includes(w));
+    if (at > 0 && run.argv[at + 1] !== undefined) {
+      for (const m of run.argv[at + 1].matchAll(/['"`]([^'"`\s]+\.(?:md|json))['"`]/g)) if (await asks(m[1])) return guide("ADR-0027", standardReason(m[1]));
+    }
+  }
+  for (let k = 1; k < run.argv.length; k++) {
+    const w = run.argv[k];
+    if (run.dynamic[k] || w.startsWith("-") || w === "") continue;
+    // a reader is known before any file is read
+    if (onlyReads(run, k)) continue;
+    if (await asks(w)) return guide("ADR-0027", standardReason(w));
+  }
+  return PASS;
+}
+
+/**
+ * The Read and Grep tools on a credential file, in any folder (D-10): { mask } is how the mod hides what
+ * they return, "values" or "whole", or null when the path is not a credential.
+ */
+export async function judgeRead(tool, input, start, rawIo) {
+  const io = memoIo(rawIo);
+  const named = [];
+  if (tool === "Read" && input && typeof input.file_path === "string") named.push(input.file_path);
+  if (tool === "Grep" && input) {
+    if (typeof input.path === "string") named.push(input.path);
+    if (typeof input.glob === "string") named.push(input.glob.split("*").join(""));
+  }
+  let mask = null;
+  for (const n of named) {
+    const abs = joinPath(start ?? "/", n);
+    let globs = [];
+    let repo = null;
+    try {
+      repo = await repoOf(abs.replace(/[\\/][^\\/]*$/, ""), io);
+      if (repo && (await adoptionOf(repo, io)) === "adopted") {
+        const { data } = await adoptionData(repo, io);
+        globs = denyGlobs(data && data.company && data.company.deny);
+      }
+    } catch {
+      globs = []; // the core's names still apply
+    }
+    if (isCredential(n, globs, abs, repo)) mask = strongerMask(mask, hideStyle(n));
+  }
+  return { mask };
+}
+
+/**
+ * Judges an edit by the Edit, Write, MultiEdit or NotebookEdit tool, in any folder (AE17, AE18, AE36).
+ * Returns { answer, rule, reason, adopted }: adopted says whether the file's repository adopted team-os.
+ */
+export async function judgeEdit(tool, input, start, rawIo) {
+  const io = memoIo(rawIo);
+  const ctx = { io };
+  const target = input && (typeof input.file_path === "string" ? input.file_path : typeof input.notebook_path === "string" ? input.notebook_path : null);
+  if (!target) return { ...PASS, adopted: false };
+  const abs = joinPath(start ?? "/", target);
+  const repo = await repoOf(abs.replace(/[\\/][^\\/]*$/, ""), io);
+  const adopted = repo !== null && (await adoptionOf(repo, io)) === "adopted";
+  let current = "";
+  try {
+    if ((await io.kind(abs)) === "file") current = await io.read(abs);
+  } catch {
+    current = ""; // a file that cannot be read is judged by what the edit writes
+  }
+  // the file as it would be after the edit
+  let after = current;
+  if (tool === "Write") after = String(input.content ?? "");
+  else if (tool === "Edit") after = input.replace_all ? current.split(String(input.old_string ?? "")).join(String(input.new_string ?? "")) : current.replace(String(input.old_string ?? ""), () => String(input.new_string ?? ""));
+  else if (tool === "MultiEdit") for (const e of Array.isArray(input.edits) ? input.edits : []) after = e && e.replace_all ? after.split(String(e.old_string ?? "")).join(String(e.new_string ?? "")) : after.replace(String((e && e.old_string) ?? ""), () => String((e && e.new_string) ?? ""));
+  else if (tool === "NotebookEdit") after = current + String(input.new_source ?? "");
+  const why = guide("ADR-0027", standardReason(target));
+  if (!isFixture(abs) && (hasHeader(current) || hasHeader(after))) return { ...why, adopted };
+  if (adopted) {
+    const kind = await standardKind(abs, ctx);
+    if (kind === "project" || kind === "adoption") return { ...why, adopted };
+    if (kind === "agents" && blockText(current) !== blockText(after)) return { ...why, adopted };
+  }
+  return { ...PASS, adopted };
+}
+
 /** The git subcommands a guard reads. Any other one passes, wherever it runs. */
 const STAGING = new Set(["add", "stage", "commit"]);
 
@@ -528,8 +805,15 @@ async function noteMoves(run, places, ctx) {
 
 /** Judges one simple command at one place. */
 async function judgeRun(run, place, ctx) {
+  // credentials and the standard are guarded in every folder (D-3, D-4, ADR 0031)
+  const everywhere = run.unreadable ? PASS : most(await judgeCredentials(run, place, ctx), await judgeStandardShell(run, place, ctx));
   const acts = place.adoption === "adopted" || (place.adoption === "unknown" && (place.folder !== null || ctx.startAdopted));
-  if (!acts) return PASS;
+  if (!acts) return everywhere;
+  return most(everywhere, await judgeAdopted(run, place, ctx));
+}
+
+/** The guards that act only in adopted repositories. */
+async function judgeAdopted(run, place, ctx) {
   if (run.unreadable) return unreadable(run.unreadable, GIT_WORD.test(run.argv.join(" ")) || !ctx.watchOnly(run.argv.join(" ")) ? "TO-GIT-2" : "TO-WRK-6");
   const prod = await judgeProduction(run, place, ctx);
   if (run.dynamic[0]) return most(prod, GIT_WORD.test(run.argv[0]) ? unreadable("the program's name is built when the command runs") : PASS);
@@ -551,9 +835,11 @@ async function judgeRun(run, place, ctx) {
  * programs are the production programs of the session's repository, which the quick reject and the
  * unreadable cases watch; readAll skips the quick reject.
  */
-export async function judgeShell(text, shell, start, rawIo, carried = {}, programs = [], { readAll = false } = {}) {
-  // readAll: the command changes folder, so the session's programs may not be the ones that matter
-  if (!readAll && !concerns(text, programs)) return { ...PASS, startAdopted: undefined };
+export async function judgeShell(text, shell, start, rawIo, carried = {}, programs = [], { readAll = false, words = [] } = {}) {
+  // readAll: the command changes folder, so the session's programs may not be the ones that matter;
+  // words: the literal pieces of the company's deny patterns, which may name its own credentials
+  const lower = String(text).toLowerCase();
+  if (!readAll && !concerns(text, programs) && !words.some((w) => lower.includes(w))) return { ...PASS, startAdopted: undefined, mask: null };
   const watchOnly = (t) => mentions(t, programs);
   const watch = (t) => GIT_WORD.test(t) || watchOnly(t);
   const io = memoIo(rawIo);
@@ -568,11 +854,11 @@ export async function judgeShell(text, shell, start, rawIo, carried = {}, progra
     const anyAdopted = startAdoption !== "not" || placed.some((p) => (p.places ?? []).some((x) => x.adoption !== "not"));
     if (anyAdopted) keep(unreadable(errors[0], GIT_WORD.test(text) ? "TO-GIT-2" : "TO-WRK-6"));
   }
-  const ctx = { startAdopted, startRepo, text, io, moved: new Set(), watchOnly };
+  const ctx = { startAdopted, startRepo, text, io, moved: new Set(), watchOnly, standardCache: new Map() };
   for (const p of placed) {
     if (p.assign) continue;
     for (const place of p.places) keep(await judgeRun(p.run, place, ctx));
     await noteMoves(p.run, p.places, ctx);
   }
-  return { ...best, startAdopted };
+  return { ...best, startAdopted, mask: ctx.mask ?? null };
 }

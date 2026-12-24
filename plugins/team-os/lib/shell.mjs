@@ -34,7 +34,14 @@ const CD = new Map([
 
 /** Turns a simple command's words into a step: a folder change or a run. */
 function finish(cmd) {
-  if (!cmd.argv.length) return null;
+  if (!cmd.argv.length) {
+    // a redirection with no command still reads or writes its file: `> f`, `$(< f)`, `{ …; } > f`
+    if (!cmd.reads && !cmd.writes) return null;
+    cmd.argv = [cmd.reads ? "cat" : ":"];
+    cmd.dynamic = [false];
+    cmd.globbed = [false];
+    cmd.subs = [[]];
+  }
   const name = cmd.dynamic[0] ? cmd.argv[0] : programName(cmd.argv[0]);
   cmd.argv[0] = name;
   const kind = cmd.dynamic[0] ? null : CD.get(name);
@@ -71,6 +78,15 @@ const clean = (step) => {
 
 /** A run built by a guard, such as the command after a wrapper, turned into a step as the reader would. */
 export const stepOf = (run) => clean(finish({ ...run, argv: [...run.argv], subs: run.subs ?? [] }));
+
+/** Marks the runs of a substitution: their output becomes a word of another command, not the conversation's. */
+const captured = (steps) => {
+  for (const s of steps) {
+    if (s.kind === "run") s.captured = true;
+    else if (s.kind === "scope") captured(s.steps);
+  }
+  return steps;
+};
 
 const DECLARERS = new Set(["export", "local", "declare", "readonly", "typeset"]);
 
@@ -192,7 +208,7 @@ function readBash(src, errors) {
         if (end >= src.length) { errors.push("an unclosed backtick"); i = src.length; return; }
         i = end + 1;
         subs.push(inner.trim());
-        pre.push(...readInner(inner));
+        pre.push(...captured(readInner(inner)));
         dynamic = true;
         return;
       }
@@ -207,7 +223,7 @@ function readBash(src, errors) {
       const from = i;
       const steps = parseList(")");
       subs.push(src.slice(from, Math.max(from, i - 1)).trim());
-      pre.push(...steps);
+      pre.push(...captured(steps));
       dynamic = true;
     };
     while (i < src.length) {
@@ -317,7 +333,10 @@ function readBash(src, errors) {
         if (!r) break;
         i += r[0].length;
         skipBlanks();
-        out.push(...readWord().pre);
+        const w = readWord();
+        out.push(...w.pre);
+        // the subshell's output goes to the file
+        if (!w.dynamic && r[2] !== ">&" && r[2] !== "<&") out.push({ kind: "run", argv: [r[2] === "<" ? "cat" : ":"], dynamic: [false], globbed: [false], env: {}, [r[2] === "<" ? "reads" : "writes"]: [w.value] });
       }
       return out;
     }
@@ -359,6 +378,9 @@ function readBash(src, errors) {
           const w = readWord();
           steps.push(...w.pre);
           if (op === "<<<") cmd.input = w.value;
+          // the files a redirection writes or reads, for the guards of F4; a duplicated descriptor is neither
+          else if (!w.dynamic && (op === ">" || op === ">>" || op === "&>" || op === "&>>" || op === ">|" || op === "<>")) (cmd.writes ??= []).push(w.value);
+          else if (!w.dynamic && op === "<") (cmd.reads ??= []).push(w.value);
         }
         continue;
       }
@@ -647,7 +669,12 @@ function readPowerShell(src, errors) {
       const redir = /^(\d|\*)?(>>|>|<)(&\d)?/.exec(src.slice(i, i + 5));
       if (redir && cmd.argv.length) {
         i += redir[0].length;
-        if (!redir[3]) { skipBlanks(); const w = readWord(); steps.push(...w.pre); }
+        if (!redir[3]) {
+          skipBlanks();
+          const w = readWord();
+          steps.push(...w.pre);
+          if (!w.dynamic && redir[2] !== "<") (cmd.writes ??= []).push(w.value);
+        }
         continue;
       }
       if (!cmd.argv.length && !assigning && (c === "&" || (c === "." && /[ \t]/.test(src[i + 1] ?? "")))) { i++; continue; }

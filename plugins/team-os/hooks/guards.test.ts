@@ -13,6 +13,11 @@ const FILES: Record<string, string | 'dir'> = {
   '/acme/app/agents.md': BLOCK,
   '/acme/app/.git/head': 'ref: refs/heads/feature\n',
   '/acme/app/.team-os/adoption.json': '{"company":{"prefix":"ACME","deny":[],"sharedBranches":["main"],"production":[{"pattern":"Bash(acmectl deploy * --env prod*)","matches":"acmectl deploy api --env prod","notMatches":"acmectl deploy api --env staging"}]}}',
+  '/acme/std/git.md': '# Git\n\nLevel: company · Prefix: ACME · Owner: Ana\n',
+  '/acme/std/.git': 'dir',
+  '/acme/std/agents.md': '# no block\n',
+  '/acme/std/.team-os/adoption.json': '{}',
+  '/acme/app/notes.md': '# Notes\n',
   '/acme/odd/.git': 'dir',
   '/acme/odd/agents.md': BLOCK,
   '/acme/odd/.team-os/adoption.json': '<<<<<<< HEAD\n{}\n=======\n',
@@ -102,10 +107,16 @@ test('the status line is set in an adopted repository', async ($, on) => {
   expect(status.at(-1)).toBe('guards on')
 })
 
-test('the status line is cleared outside an adopted repository', async ($, on) => {
+test('outside an adopted repository, the status line names the guards that still act (D-6)', async ($, on) => {
   const status = world(on, { cwd: '/acme/plain' })
   await check($, 'git status')
-  expect(status.at(-1)).toBeUndefined()
+  expect(status.at(-1)).toBe('credentials and standard')
+})
+
+test('the status line outside an adopted repository shows on a command no guard concerns too', async ($, on) => {
+  const status = world(on, { cwd: '/acme/plain' })
+  await check($, 'ls -la')
+  expect(status.at(-1)).toBe('credentials and standard')
 })
 
 test('a guard that fails in an adopted repository refuses, saying how to turn team-os off', async ($, on) => {
@@ -265,4 +276,98 @@ test('F3: an edited adoption.json is read again', async ($, on) => {
     FILES[k] = old
     delete MTIME[k]
   }
+})
+
+// F4: the guards that act in every folder: credentials and the standard (AE17, AE32, AE35, D-8).
+
+// D-10: what the tools return beneath the mod, as Claude Code's own tools shape it.
+const bashGives = (on: any, stdout: string) =>
+  on('tool.call', () => ({ result: { stdout, stderr: '', interrupted: false }, text: stdout }))
+const readGives = (on: any, content: string) =>
+  on('tool.call', (_: any, e: any) => ({ result: { type: 'text', file: { filePath: e.file_path, content, numLines: 1, startLine: 1, totalLines: 1 } }, text: content }))
+
+test('D-10: cat .env runs, and the model sees the names with the values hidden', async ($, on) => {
+  world(on, { cwd: '/acme/plain' })
+  bashGives(on, 'API_KEY=sk-live-1234\nDEBUG=\n')
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'cat .env' })
+  const seen = JSON.stringify(r)
+  expect(seen).not.toContain('sk-live-1234')
+  expect(seen).toContain('API_KEY=••••')
+  expect(seen).toContain('TO-SEC-1')
+})
+
+test('D-10: Read on a credential file is hidden the same way', async ($, on) => {
+  world(on, { cwd: '/acme/plain' })
+  readGives(on, 'API_KEY=sk-live-1234\n')
+  const r: any = await $.tool.call({ tool: 'Read', file_path: '/acme/plain/.env' })
+  const seen = JSON.stringify(r)
+  expect(seen).not.toContain('sk-live-1234')
+  expect(seen).toContain('API_KEY=••••')
+})
+
+test('D-10: a key file read with Read is hidden whole', async ($, on) => {
+  world(on, { cwd: '/acme/plain' })
+  readGives(on, '-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaA\n-----END OPENSSH PRIVATE KEY-----\n')
+  const r: any = await $.tool.call({ tool: 'Read', file_path: '/acme/plain/id_ed25519' })
+  expect(JSON.stringify(r)).not.toContain('b3BlbnNzaA')
+})
+
+test('D-10: a search over a folder hides only the lines that come from a credential file', async ($, on) => {
+  world(on, { cwd: '/acme/plain' })
+  bashGives(on, '.env:1:API_KEY=sk-live-1234\nsrc/a.ts:2:const KEY = 1\n')
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'grep -rn KEY .' })
+  const seen = JSON.stringify(r)
+  expect(seen).not.toContain('sk-live-1234')
+  expect(seen).toContain('src/a.ts:2:const KEY = 1')
+})
+
+test('D-10: an ordinary output is left as it is', async ($, on) => {
+  world(on, { cwd: '/acme/plain' })
+  bashGives(on, 'a.ts\nKEY=VALUE in a test name\n')
+  const r: any = await $.tool.call({ tool: 'Bash', command: 'ls' })
+  expect(JSON.stringify(r)).toContain('KEY=VALUE in a test name')
+})
+
+test('D-11: the first edit to the standard in a conversation is refused with what to do; the rest pass, unasked', async ($, on) => {
+  world(on, { cwd: '/acme/std' })
+  const asked: any[] = []
+  on('classic.PermissionRequest', (_: any, e: any) => {
+    asked.push(e)
+    return { hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'no' } } }
+  })
+  on('tool.call', () => ({ result: { text: 'ran' } }))
+  const input = { tool: 'Edit', file_path: '/acme/std/git.md', old_string: 'Git', new_string: 'Git rules' }
+  const first: any = await $.tool.call(input)
+  expect(String(first.text)).toContain('amend-standard')
+  expect(String(first.text)).toContain('approval in the chat')
+  const again: any = await $.tool.call(input)
+  expect(JSON.stringify(again)).toContain('ran')
+  const another: any = await $.tool.call({ ...input, old_string: 'rules', new_string: 'rules, changed' })
+  expect(JSON.stringify(another)).toContain('ran')
+  const shell: any = await $.tool.call({ tool: 'Bash', command: 'sed -i s/Git/GIT/ /acme/std/git.md' })
+  expect(JSON.stringify(shell)).toContain('ran')
+  expect(asked.length).toBe(0)
+  const other: any = await $.tool.call({ tool: 'Edit', file_path: '/acme/app/notes.md', old_string: '# Notes', new_string: '# More notes' })
+  expect(JSON.stringify(other)).toContain('ran')
+})
+
+test('D-11: a subagent is told once too, in its own loop', async ($, on) => {
+  world(on, { cwd: '/acme/std' })
+  on('tool.call', () => ({ result: { text: 'ran' } }))
+  const input = { tool: 'Edit', file_path: '/acme/std/git.md', old_string: 'Git', new_string: 'Git rules' }
+  await $.tool.call(input)
+  const sub: any = await $.tool.call({ ...input, agentId: 'a1' })
+  expect(String(sub.text)).toContain('approval in the chat')
+})
+
+test('F4: a failing edit guard lets the edit pass outside an adopted repository', async ($, on) => {
+  world(on, { cwd: '/acme/plain', failFirstCwd: true })
+  const outside = await $.tool.check({ tool: 'Write', input: { file_path: '/acme/plain/x.md', content: 'x' } })
+  expect(outside.decision).not.toBe('deny')
+})
+
+test('F4: a failing edit guard refuses inside an adopted repository', async ($, on) => {
+  world(on, { cwd: '/acme/app', failFirstCwd: true })
+  const inside = await $.tool.check({ tool: 'Write', input: { file_path: '/acme/app/x.md', content: 'x' } })
+  expect(inside.decision).toBe('deny')
 })

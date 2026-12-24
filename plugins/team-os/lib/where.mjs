@@ -234,7 +234,7 @@ export async function sharedOf(repo, io) {
 }
 
 /** A repository's .team-os/adoption.json: { data }, or { why } it cannot be had. Read once per call through io. */
-async function adoptionData(repo, io) {
+export async function adoptionData(repo, io) {
   const file = `${repo}/.team-os/adoption.json`;
   if (repo === null || repo === undefined || (await io.kind(file)) !== "file") return { why: ".team-os/adoption.json is missing" };
   try {

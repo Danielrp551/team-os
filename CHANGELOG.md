@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Added
+
+**0.0.39 (2026-12-24)**
+
+- In every folder, a command or a tool that shows a credential file runs, and the mod hides what it returns: each `NAME=value` becomes `NAME=•••• (N characters)`, and a key file is hidden whole. The Read and Grep tools on a credential file are hidden the same way, and so are the lines a search prints from one. Staging a credential file is refused (TO-SEC-1). The company's deny patterns add their own files in its adopted repositories.
+- In every folder, the first edit to a file of the standard in a conversation is refused with what to do: explain each change to the person and wait for their approval in the chat. After that, edits to the standard pass, with no dialog (ADR 0033). It covers Edit, Write, NotebookEdit and shell commands that write the file.
+- The status line reads `team-os: credentials and standard` outside adopted repositories.
+
 ### Fixed
 
 **0.0.38 (2026-12-23)**
