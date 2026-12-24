@@ -284,7 +284,7 @@ test('F3: an edited adoption.json is read again', async ($, on) => {
 const bashGives = (on: any, stdout: string) =>
   on('tool.call', () => ({ result: { stdout, stderr: '', interrupted: false }, text: stdout }))
 const readGives = (on: any, content: string) =>
-  on('tool.call', (_: any, e: any) => ({ result: { type: 'text', file: { filePath: e.file_path, content, numLines: 1, startLine: 1, totalLines: 1 } }, text: content }))
+  on('tool.call', (_: any, e: any) => ({ result: { type: 'text', file: { filePath: e.file_path, content, numLines: 1, startLine: 1, totalLines: 1 } }, text: content.split('\n').map((l, k) => `     ${k + 1}\t${l}`).join('\n') }))
 
 test('D-10: cat .env runs, and the model sees the names with the values hidden', async ($, on) => {
   world(on, { cwd: '/acme/plain' })
@@ -344,6 +344,8 @@ test('D-11: the first edit to the standard in a conversation is refused with wha
   expect(JSON.stringify(again)).toContain('ran')
   const another: any = await $.tool.call({ ...input, old_string: 'rules', new_string: 'rules, changed' })
   expect(JSON.stringify(another)).toContain('ran')
+  const fresh: any = await $.tool.call({ ...input, agentId: 'fresh-loop' })
+  expect(String(fresh.text)).toContain('approval in the chat')
   const shell: any = await $.tool.call({ tool: 'Bash', command: 'sed -i s/Git/GIT/ /acme/std/git.md' })
   expect(JSON.stringify(shell)).toContain('ran')
   expect(asked.length).toBe(0)
@@ -361,9 +363,11 @@ test('D-11: a subagent is told once too, in its own loop', async ($, on) => {
 })
 
 test('F4: a failing edit guard lets the edit pass outside an adopted repository', async ($, on) => {
+  // a real call that would be guided if the guard ran: it passes only because the failure handler let it through
   world(on, { cwd: '/acme/plain', failFirstCwd: true })
-  const outside = await $.tool.check({ tool: 'Write', input: { file_path: '/acme/plain/x.md', content: 'x' } })
-  expect(outside.decision).not.toBe('deny')
+  on('tool.call', () => ({ result: { text: 'ran' } }))
+  const outside: any = await $.tool.call({ tool: 'Write', file_path: '/acme/plain/x.md', content: '# X\n\nLevel: core · Prefix: TO · Owner: x\n' })
+  expect(JSON.stringify(outside)).toContain('ran')
 })
 
 test('F4: a failing edit guard refuses inside an adopted repository', async ($, on) => {

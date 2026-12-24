@@ -20,6 +20,7 @@ jobs:
   validate:
     name: team-os validator
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Check out the repository, with its history for the base
         uses: actions/checkout@v4

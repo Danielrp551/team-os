@@ -2,7 +2,8 @@
 // fence, is the header the validator reads (lib/rules.mjs). Pure: it imports nothing.
 // See docs/initiatives/hooks/phases/F4-everywhere/PLAN.md and ADR 0031.
 
-export const HEADER = /^Level:\s*(.*?)\s*·\s*Prefix:\s*(.*?)\s*·\s*Owner:\s*(.*)$/;
+// Groups that cannot cross a `·`, so a long line is read in linear time.
+export const HEADER = /^Level:([^·]*)·[ \t]*Prefix:([^·]*)·[ \t]*Owner:(.*)$/;
 
 /** Whether a text is a file of the standard: its header in the first five lines, outside a fence. */
 export function hasHeader(text) {

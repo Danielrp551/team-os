@@ -19,7 +19,10 @@ export function memoIo(io) {
     if (!map.has(k)) map.set(k, fn(p));
     return map.get(k);
   };
-  return { kind: once(kinds, (p) => io.kind(p)), read: once(texts, (p) => io.read(p)) };
+  const memo = { kind: once(kinds, (p) => io.kind(p)), read: once(texts, (p) => io.read(p)) };
+  // a folder's listing, when the io can list (the mod and the tests can; the replay reads files only)
+  if (typeof io.list === "function") memo.list = (p) => io.list(p);
+  return memo;
 }
 
 /** Whether a path is in Windows form: it starts with a drive letter. */

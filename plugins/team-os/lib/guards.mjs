@@ -8,8 +8,8 @@
 import { readCommand, stepOf } from "./shell.mjs";
 import { parseGit, parsePush, readRefspec, skipsHooks } from "./git-args.mjs";
 import { placeEach, repoOf, adoptionOf, joinPath, samePath, memoIo, pathKey, branchOf, sharedOf, isShared, productionOf, adoptionData } from "./where.mjs";
-import { judgeForms } from "./production.mjs";
-import { isCredential, denyGlobs, CREDENTIAL_WORD, hideStyle } from "./secrets.mjs";
+import { judgeForms, runnerTarget } from "./production.mjs";
+import { isCredential, denyGlobs, CREDENTIAL_WORD, hideStyle, globMayBeCredential, MASK_TEXT } from "./secrets.mjs";
 import { hasHeader, isFixture } from "./standard.mjs";
 import { findBlock, projectStandard } from "./repo.mjs";
 
@@ -26,7 +26,11 @@ const ENCODED = /(^|[^A-Za-z0-9_-])(powershell|pwsh)(\.exe)?["']?\s[\s\S]*?[-/](
  * reading a file: a quick reject, as the most adopted command guards do (research §4).
  */
 export const concerns = (text, programs = []) =>
-  GIT_WORD.test(text) || ENCODED.test(text) || mentions(text, programs) || CREDENTIAL_WORD.test(text) || STANDARD_WORD.test(text);
+  GIT_WORD.test(text) || ENCODED.test(text) || mentions(text, programs) || CREDENTIAL_WORD.test(text) || STANDARD_WORD.test(text) || DOT_GLOB.test(text) || FOLDER_CHANGE.test(text);
+
+// A glob over hidden files may name a credential (`cat .e*`); a command that changes a folder may hold the standard.
+const DOT_GLOB = /(^|[\s'"=:])\.[\w.-]*[*?]/;
+const FOLDER_CHANGE = /(^|[;&|\s(])(rm|rmdir|mv|rsync|remove-item|ri|del|rd|move-item)\s|\bfind\b[^;&|]*-delete/i;
 
 /** The words that may name a file of the standard: a Markdown file, adoption.json, AGENTS.md. */
 const STANDARD_WORD = /\.md\b|adoption\.json|\bAGENTS\b/i;
@@ -97,7 +101,9 @@ function readWrapper(table, argv, dynamic) {
   let split = null;
   let operands = table.operands ?? 0;
   let i = 1;
+  const reads = [];
   const takes = (name, value) => {
+    if (argv[0] === "xargs" && (name === "a" || name === "arg-file")) reads.push(value);
     if (table.cd && table.cd.includes(name)) cd = value;
     if (table.split && table.split.includes(name)) split = value;
     if (name === "u" || name === "unset") delete env[value];
@@ -142,7 +148,7 @@ function readWrapper(table, argv, dynamic) {
     break;
   }
   if (i >= argv.length && split === null) return { none: true };
-  return { at: i, env, cd, split };
+  return { at: i, env, cd, split, reads };
 }
 
 /** The command a run carries: a wrapper's, a shell's script, an evaluator's text; or null. */
@@ -318,7 +324,7 @@ function expand(steps, depth, watch = (t) => GIT_WORD.test(t)) {
         if (r.errors.length) { out.push(holdsGit ? marked(s, r.errors[0]) : s); continue; }
         inner.push(...withEnv(expand(r.steps, depth + 1, watch), { ...s.env, ...w.env }));
       } else {
-        const run = stepOf({ ...sub(s, w.at), env: { ...s.env, ...w.env } });
+        const run = stepOf({ ...sub(s, w.at), env: { ...s.env, ...w.env }, ...(w.reads.length ? { reads: [...(s.reads ?? []), ...w.reads] } : {}) });
         if (!run) continue;
         if (c.wrapper.appended && run.kind === "run") run.appended = true;
         inner.push(...expand([run], depth + 1, watch));
@@ -327,7 +333,8 @@ function expand(steps, depth, watch = (t) => GIT_WORD.test(t)) {
       continue;
     }
     if (c.slice) {
-      const run = stepOf(sub(s, c.slice[0], c.slice[1] - 1));
+      const names = s.argv.flatMap((a, j) => (/^-(i?name|i?path|wholename)$/.test(a) && s.argv[j + 1] !== undefined ? [s.argv[j + 1]] : []));
+      const run = stepOf({ ...sub(s, c.slice[0], c.slice[1] - 1), ...(names.length ? { reads: names } : {}) });
       if (!run) continue;
       if (run.kind === "run") run.appended = true;
       out.push({ kind: "scope", steps: expand([run], depth + 1, watch) });
@@ -477,12 +484,13 @@ async function judgeProduction(run, place, ctx) {
 // Credentials (TO-SEC-1), in every folder
 
 // The programs that print a file's content into the conversation.
-const SHOWS = new Set(["cat", "type", "head", "tail", "less", "more", "bat", "batcat", "nl", "tac", "strings", "xxd", "od", "hexdump", "base64", "sort", "cut", "awk", "gawk", "sed", "jq", "yq", "get-content", "gc", "grep", "egrep", "fgrep", "rg", "ag", "select-string", "sls", "diff", "cmp"]);
+const SHOWS = new Set(["cat", "type", "head", "tail", "less", "more", "bat", "batcat", "nl", "tac", "strings", "xxd", "od", "hexdump", "base64", "sort", "cut", "awk", "gawk", "sed", "jq", "yq", "get-content", "gc", "grep", "egrep", "fgrep", "rg", "ag", "select-string", "sls", "diff", "cmp", "paste", "fold", "rev", "uniq", "column", "comm", "join", "fmt", "pr", "expand", "unexpand", "openssl"]);
+// The programs that print what they are given: a captured credential that reaches them is shown.
+const PRINTERS = new Set(["echo", "printf", "print", "cat", "tee", "less", "more", "write-output", "write-host", "echo.exe"]);
 const GREPS = new Set(["grep", "egrep", "fgrep", "rg", "ag"]);
 // Options of grep and rg whose value is the next word, never a file to show.
 const GREP_VALUE = new Set(["-g", "--glob", "--include", "--exclude", "--exclude-dir", "-t", "--type", "-T", "--type-not", "-m", "--max-count", "-A", "-B", "-C", "--context", "-d", "-D"]);
-// Programs that print their arguments: a captured credential they receive reaches the conversation.
-const PRINTS = /(^|[\s;&|(])(echo|printf|print|write-output|write-host|tee)\b/i;
+
 // Their first plain word is a pattern or a program, not a file, unless an option gives it.
 const FIRST_IS_CODE = { grep: ["-e", "-f", "--regexp", "--file"], egrep: ["-e", "-f"], fgrep: ["-e", "-f"], rg: ["-e", "-f", "--regexp", "--file"], ag: [], awk: ["-f"], gawk: ["-f"], sed: ["-e", "-f", "--expression", "--file"], jq: ["-f", "--from-file"], yq: [] };
 
@@ -501,6 +509,10 @@ function filesRead(run) {
   for (let k = 1; k < run.argv.length; k++) {
     const w = run.argv[k];
     if (GREPS.has(name) && GREP_VALUE.has(w)) { k++; continue; }
+    // PowerShell's -Path:value names the file in the option itself
+    const colon = /^-(path|literalpath|filepath|in|inkey):(.+)$/i.exec(w);
+    if (colon) { words.push(colon[2]); continue; }
+    if (/^-(in|inkey|key)$/.test(w) && name === "openssl" && run.argv[k + 1] !== undefined) { words.push(run.argv[++k]); continue; }
     if (w.startsWith("-") || w === "") continue;
     if (skipFirst) { skipFirst = false; continue; }
     // a word built at run time keeps its literal name, as in "$HOME/.ssh/id_rsa"; PowerShell lists with commas
@@ -527,7 +539,8 @@ async function judgeCredentials(run, place, ctx) {
   let how = null;
   if (SHOWS.has(name)) {
     // a credential captured into a variable or an argument stays out of the conversation, unless the command prints it
-    if (printsNothing(run) || (run.captured && !PRINTS.test(ctx.text))) return PASS;
+    // a captured credential is shown only when the command it feeds prints, or a later print shows a variable
+    if (printsNothing(run) || (run.captured && !PRINTERS.has(run.capturedBy) && !ctx.printsVariable)) return PASS;
     named = filesRead(run);
     how = "show";
   } else if (name === "git") {
@@ -539,6 +552,8 @@ async function judgeCredentials(run, place, ctx) {
       how = "show";
     }
   }
+  // what a redirection reads is shown by whatever prints it later, as mapfile then printf does
+  if (how === null && (run.reads ?? []).length && !(run.captured && !PRINTERS.has(run.capturedBy) && !ctx.printsVariable)) { named = run.reads; how = "show"; }
   if (!named.length) return PASS;
   let globs = [];
   if (place.adoption === "adopted") {
@@ -547,6 +562,7 @@ async function judgeCredentials(run, place, ctx) {
   }
   for (const raw of named) {
     // an unexpanded glob such as .env* may name a credential: judge it without its stars
+    if (how === "show" && globMayBeCredential(raw)) { ctx.mask = strongerMask(ctx.mask, "values"); continue; }
     const w = raw.includes("*") ? raw.split("*").join("") : raw;
     const abs = place.folder !== null && !w.includes("$") ? joinPath(place.folder, w) : null;
     if (!w || !isCredential(w, globs, abs, place.repo)) continue;
@@ -609,13 +625,17 @@ async function standardKind(abs, ctx, cache = new Map()) {
 }
 
 // The programs that only read the files they name, for the standard guard (AE20).
-const READS_ONLY = new Set(["cat", "head", "tail", "less", "more", "wc", "diff", "cmp", "grep", "egrep", "fgrep", "rg", "ag", "ls", "stat", "file", "bat", "batcat", "nl", "tac", "sort", "uniq", "cut", "column", "xxd", "od", "hexdump", "get-content", "gc", "type", "select-string", "sls", "get-item", "gi", "get-childitem", "gci", "dir", "test-path", "resolve-path", "sha1sum", "sha256sum", "md5sum", "shasum", "echo", "printf", "test", "[", "basename", "dirname", "realpath", "readlink", "code"]);
+const READS_ONLY = new Set(["cat", "head", "tail", "less", "more", "wc", "diff", "cmp", "grep", "egrep", "fgrep", "rg", "ag", "ls", "stat", "file", "bat", "batcat", "nl", "tac", "sort", "uniq", "cut", "column", "xxd", "od", "hexdump", "get-content", "gc", "type", "select-string", "sls", "get-item", "gi", "get-childitem", "gci", "dir", "test-path", "resolve-path", "sha1sum", "sha256sum", "md5sum", "shasum", "echo", "printf", "test", "[", "basename", "dirname", "realpath", "readlink", "code", "glow", "vale", "du", "pre-commit", "mdl", "mkdocs", "markdownlint-cli2", "gh"]);
 const GIT_READS = new Set(["diff", "log", "show", "blame", "status", "add", "stage", "commit", "ls-files", "grep", "cat-file"]);
 const INLINE = { node: ["-e", "--eval", "-p", "--print"], deno: ["eval"], bun: ["-e", "--eval"], python: ["-c"], python3: ["-c"], py: ["-c"], ruby: ["-e"], perl: ["-e", "-pe", "-pi", "-ne"] };
 
 /** Whether a run only reads the file at word k: a reader, sed or awk or jq without -i, cp's source, git's readers. */
 function onlyReads(run, k) {
+  // a package runner reads as the program it runs does
+  const target = runnerTarget(run.argv, run.dynamic);
+  if (target) return onlyReads({ ...run, argv: target.argv, dynamic: target.dynamic }, k - (run.argv.length - target.argv.length));
   const name = run.argv[0];
+  if (name === "pandoc") return !outputsOf(run).length || !outputsOf(run).some((o) => o.at === k);
   if (READS_ONLY.has(name)) return true;
   const inPlace = run.argv.some((w) => /^(-i|--in-place)/.test(w) || /^-[a-zA-Z]*i[a-zA-Z]*$/.test(w) && name === "sed");
   if (name === "sed" || name === "jq" || name === "yq") return !inPlace;
@@ -631,9 +651,51 @@ function onlyReads(run, k) {
   return false;
 }
 
+/** The files a command writes through an option: --output=X, -o X for the programs whose -o is a file, uniq's second operand. */
+function outputsOf(run) {
+  const out = [];
+  const name = run.argv[0];
+  const takesO = new Set(["sort", "curl", "wget", "pandoc", "gcc", "cc", "go", "uniq"]);
+  for (let k = 1; k < run.argv.length; k++) {
+    const w = run.argv[k];
+    const eq = /^--(output|outfile|output-file|output-document)=(.+)$/.exec(w);
+    if (eq) { out.push({ word: eq[2], at: k }); continue; }
+    if (/^--(output|outfile|output-file|output-document)$/.test(w) && run.argv[k + 1] !== undefined) { out.push({ word: run.argv[k + 1], at: k + 1 }); k++; continue; }
+    if (takesO.has(name) && (w === "-o" || (name === "wget" && w === "-O")) && run.argv[k + 1] !== undefined) { out.push({ word: run.argv[k + 1], at: k + 1 }); k++; continue; }
+  }
+  if (name === "uniq") {
+    const plain = run.argv.map((w, j) => [w, j]).filter(([w, j]) => j > 0 && !w.startsWith("-"));
+    if (plain.length >= 2) out.push({ word: plain[1][0], at: plain[1][1] });
+  }
+  return out;
+}
+
+// The commands that change what is inside a folder they name.
+const FOLDER_CHANGERS = new Set(["rm", "rmdir", "mv", "remove-item", "ri", "del", "rd", "move-item", "find", "rsync", "sed", "perl"]);
+
 async function judgeStandardShell(run, place, ctx) {
   if (place.folder === null || run.dynamic[0]) return PASS;
   const cache = ctx.standardCache;
+  // the files a word stands for: itself, the matches of a glob in its folder, or a folder's Markdown files
+  const expandWord = async (word) => {
+    const list = typeof ctx.io.list === "function" ? ctx.io.list : null;
+    const abs = joinPath(place.folder, word);
+    if (!abs) return [word];
+    try {
+      if (/[*?]/.test(word) && list) {
+        const at = word.replace(/\\/g, "/").lastIndexOf("/");
+        const dir = at < 0 ? "." : word.slice(0, at);
+        const re = new RegExp(`^${word.slice(at + 1).split("").map((c) => (c === "*" ? ".*" : c === "?" ? "." : c.replace(/[.+^${}()|[\]\\]/g, "\\$&"))).join("")}$`, "i");
+        return (await list(joinPath(place.folder, dir))).filter((e) => re.test(e.name)).map((e) => (at < 0 ? e.name : `${dir}/${e.name}`));
+      }
+      if (list && FOLDER_CHANGERS.has(run.argv[0]) && (await ctx.io.kind(abs)) === "dir") {
+        return (await list(abs)).filter((e) => e.kind === "file" && /\.md$/i.test(e.name)).map((e) => `${word.replace(/[\\/]$/, "")}/${e.name}`);
+      }
+    } catch {
+      return []; // a folder that cannot be listed is not known to hold the standard
+    }
+    return [word];
+  };
   // the project standard's folder, when the place is an adopted repository: a path under it may be the standard
   let std;
   const underProjectStandard = async (abs) => {
@@ -654,8 +716,16 @@ async function judgeStandardShell(run, place, ctx) {
     if (!abs || (!STANDARD_WORD.test(word) && !(await underProjectStandard(abs)))) return null;
     return (await standardKind(abs, ctx, cache)) ? word : null;
   };
-  // a redirection into a file of the standard always changes it
-  for (const w of run.writes ?? []) if (await asks(w)) return guide("ADR-0027", standardReason(w));
+  // a redirection, or an option that names an output, into a file of the standard always changes it
+  for (const w of [...(run.writes ?? []), ...outputsOf(run).map((o) => o.word)]) if (await asks(w)) return guide("ADR-0027", standardReason(w));
+  // a PowerShell .NET call, or code a program reads from a heredoc, may write a path it names
+  const code = /\]::/.test(ctx.text) ? ctx.text : Object.hasOwn(INLINE, run.argv[0]) && run.input !== undefined ? run.input : null;
+  if (code) for (const m of code.matchAll(/['"`]([^'"`\s]+\.(?:md|json))['"`]/g)) if (await asks(m[1])) return guide("ADR-0027", standardReason(m[1]));
+  // --eval=code, -e=code
+  for (const w of run.argv) {
+    const ev = /^(--eval|--exec|-e|-c)=(.+)$/s.exec(w);
+    if (ev && Object.hasOwn(INLINE, run.argv[0])) for (const m of ev[2].matchAll(/['"`]([^'"`\s]+\.(?:md|json))['"`]/g)) if (await asks(m[1])) return guide("ADR-0027", standardReason(m[1]));
+  }
   // a path named inside inline code may be written by it
   const flags = Object.hasOwn(INLINE, run.argv[0]) ? INLINE[run.argv[0]] : null;
   if (flags) {
@@ -666,10 +736,15 @@ async function judgeStandardShell(run, place, ctx) {
   }
   for (let k = 1; k < run.argv.length; k++) {
     const w = run.argv[k];
-    if (run.dynamic[k] || w.startsWith("-") || w === "") continue;
+    if (run.dynamic[k] || w === "") continue;
+    // PowerShell's -Path:value
+    const colon = /^-(path|literalpath|filepath|destination):(.+)$/i.exec(w);
+    const word = colon ? colon[2] : w;
+    if (!colon && w.startsWith("-")) continue;
     // a reader is known before any file is read
     if (onlyReads(run, k)) continue;
-    if (await asks(w)) return guide("ADR-0027", standardReason(w));
+    // a glob, or a folder a changer names, stands for the files in it
+    for (const one of await expandWord(word)) if (await asks(one)) return guide("ADR-0027", standardReason(one));
   }
   return PASS;
 }
@@ -702,6 +777,8 @@ export async function judgeRead(tool, input, start, rawIo) {
     }
     if (isCredential(n, globs, abs, repo)) mask = strongerMask(mask, hideStyle(n));
   }
+  // a search over a folder may still print lines of a credential file: those lines are hidden
+  if (tool === "Grep" && !mask) mask = "lines";
   return { mask };
 }
 
@@ -729,6 +806,11 @@ export async function judgeEdit(tool, input, start, rawIo) {
   else if (tool === "Edit") after = input.replace_all ? current.split(String(input.old_string ?? "")).join(String(input.new_string ?? "")) : current.replace(String(input.old_string ?? ""), () => String(input.new_string ?? ""));
   else if (tool === "MultiEdit") for (const e of Array.isArray(input.edits) ? input.edits : []) after = e && e.replace_all ? after.split(String(e.old_string ?? "")).join(String(e.new_string ?? "")) : after.replace(String((e && e.old_string) ?? ""), () => String((e && e.new_string) ?? ""));
   else if (tool === "NotebookEdit") after = current + String(input.new_source ?? "");
+  // the mask of a credential written back into a file would replace the real value (D-10)
+  const written = tool === "Write" ? input.content : tool === "Edit" ? input.new_string : tool === "NotebookEdit" ? input.new_source : null;
+  if (typeof written === "string" && MASK_TEXT.test(written)) {
+    return { ...refuse("TO-SEC-1", "TO-SEC-1: the text `•••• (N characters)` is how team-os hides a credential's value, not the value itself. Writing it would replace the real value. Ask the person to set the value."), adopted };
+  }
   const why = guide("ADR-0027", standardReason(target));
   if (!isFixture(abs) && (hasHeader(current) || hasHeader(after))) return { ...why, adopted };
   if (adopted) {
@@ -854,11 +936,13 @@ export async function judgeShell(text, shell, start, rawIo, carried = {}, progra
     const anyAdopted = startAdoption !== "not" || placed.some((p) => (p.places ?? []).some((x) => x.adoption !== "not"));
     if (anyAdopted) keep(unreadable(errors[0], GIT_WORD.test(text) ? "TO-GIT-2" : "TO-WRK-6"));
   }
-  const ctx = { startAdopted, startRepo, text, io, moved: new Set(), watchOnly, standardCache: new Map() };
+  // whether a later print shows a variable, which may hold a captured credential
+  const printsVariable = placed.some((p) => p.run && PRINTERS.has(p.run.argv[0]) && p.run.dynamic.slice(1).some(Boolean));
+  const ctx = { startAdopted, startRepo, text, io, moved: new Set(), watchOnly, standardCache: new Map(), printsVariable };
   for (const p of placed) {
     if (p.assign) continue;
     for (const place of p.places) keep(await judgeRun(p.run, place, ctx));
     await noteMoves(p.run, p.places, ctx);
   }
-  return { ...best, startAdopted, mask: ctx.mask ?? null };
+  return { ...best, startAdopted, mask: best.answer === "refuse" ? null : (ctx.mask ?? null) };
 }

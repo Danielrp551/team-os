@@ -29,6 +29,13 @@ test("D-10: JSON and YAML values, an INI file, and a key block inside any text a
   assert.match(pem, /before[\s\S]*after/);
 });
 
+test("D-10: a key block cut before its end, as `head` shows it, is hidden to the end, padding included", () => {
+  // invented lines, not a key: gitleaks:allow
+  const cut = hideValues("-----BEGIN OPENSSH PRIVATE KEY-----\nb3BlbnNzaAAAAAAA\nQUJDREVGR0hJSktM==\n"); // gitleaks:allow
+  assert.doesNotMatch(cut, /b3BlbnNzaA|QUJDREVGR0hJSktM/);
+  assert.match(cut, /^\[team-os - a key is hidden\]$/);
+});
+
 test("D-10: a key file is hidden whole, with how many lines it had", () => {
   const out = hideWhole("-----BEGIN RSA PRIVATE KEY-----\nMIIE\nabc\n-----END RSA PRIVATE KEY-----\n");
   assert.doesNotMatch(out, /MIIE|abc/);

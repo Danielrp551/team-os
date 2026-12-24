@@ -4,6 +4,19 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Fixed
+
+**0.0.40 (2026-12-24)**
+
+- From the review of the hooks' fourth phase:
+  - every line of a credential file loses what follows its first `=` or `:`, whatever the value's shape, so `git diff`, a search's context lines and a key block cut before its end no longer show a value;
+  - more ways to show a credential are hidden: globs such as `cat .e*`, `xargs -a`, `find -name … -exec cat`, `openssl -in`, redirections, here-strings, and PowerShell's `-Path:`;
+  - a refused command keeps its reason readable, and a Write or Edit that would write a hidden value back into a file is refused;
+  - the Grep tool over a folder hides the lines that come from a credential file;
+  - edits to the standard through globs, folder commands, `-o` and `--output=` options, inline and heredoc code, and .NET calls are guided; renderers, linters and their runners pass;
+  - the standard's header is read in one pass, in the hooks and in the validator, so a very long line cannot stall them.
+- Each CI job, in this repository and in the reusable workflow, stops after 15 minutes, so a test that hangs fails instead of holding the job for hours.
+
 ### Added
 
 **0.0.39 (2026-12-24)**

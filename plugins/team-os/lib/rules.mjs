@@ -89,9 +89,10 @@ export function parseArea(text) {
   let header = null;
   for (let i = 0; i < lines.length; i++) {
     if (fenced[i]) continue;
-    const m = lines[i].match(/^Level:\s*(.*?)\s*·\s*Prefix:\s*(.*?)\s*·\s*Owner:\s*(.*)$/);
+    // groups that cannot cross a `·`, so a long line is read in linear time
+    const m = lines[i].match(/^Level:([^·]*)·[ \t]*Prefix:([^·]*)·[ \t]*Owner:(.*)$/);
     if (m) {
-      header = { level: m[1], prefix: m[2], owner: m[3].trim(), line: i + 1 };
+      header = { level: m[1].trim(), prefix: m[2].trim(), owner: m[3].trim(), line: i + 1 };
       break;
     }
     if (/^Level:/.test(lines[i])) {

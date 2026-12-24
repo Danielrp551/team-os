@@ -141,6 +141,8 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-23 | The diff reviewed by a fresh reader who fuzzed it: 11 findings, the worst a `cd` making every command possible production and a match that took 28 seconds; all fixed with tests, 39 mutations caught. Reading every `cd` in full costs about 3 ms more per command, within the spec. |
 | 2026-12-23 | At 6.0 hours the maintainer was warned that 2 remained. He approved the merge of F3, on `main` as 0.0.38 with CI green, and an appetite of 11 hours (D-9). Sitting 6 starts. |
 | 2026-12-23 | F4 planned; a fresh reader found 16 gaps, and the engineering ones were fixed test first. The maintainer asked whether refusing the Read tool too was more regulation than help. Showing credential files with their values hidden replaced refusing them (D-10), after a lab mod proved it in a real session. |
+| 2026-12-24 | The maintainer asked for no dialog on the standard: he approves the changes in the chat, and the agent is told once to wait for that (D-11, ADR 0033). F4 built and shown in real sessions; CI green on the branch at 0.0.39. |
+| 2026-12-24 | The diff reviewed by a fresh reader who fuzzed it: 12 findings, the worst values leaking through `git diff` and search context lines; all fixed test first. 40 mutations caught, after one more test. The run hung on the old header pattern, so each CI job now stops after 15 minutes. The replay: no false refusal, mean 1.49 ms. Sitting 11 starts. |
 
 ## §6. Time spent
 
@@ -153,6 +155,11 @@ The appetite is 11 hours of work (D-9; 8 until then). A sitting is one continuou
 | 3 | 2026-12-22 | 00:15 | 00:31 | 0.3 |
 | 4 | 2026-12-22 | 12:07 | 12:40 | 0.6 |
 | 5 | 2026-12-23 | 14:38 | 17:55 | 3.3 |
-| 6 | 2026-12-23 | 20:42 | open | |
+| 6 | 2026-12-23 | 20:42 | 20:55 | 0.2 |
+| 7 | 2026-12-23 | 21:22 | 21:38 | 0.3 |
+| 8 | 2026-12-23 | 22:46 | 22:47 | 0.0 |
+| 9 | 2026-12-24 | 00:27 | 00:31 | 0.1 |
+| 10 | 2026-12-24 | 00:51 | 01:29 | 0.6 |
+| 11 | 2026-12-24 | 09:14 | open | |
 
-**Spent:** 6.0 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours; that wait is not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 7.2 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.

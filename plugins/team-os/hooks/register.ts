@@ -21,7 +21,7 @@ const FAILED =
   'add "enabledPlugins": { "team-os@<marketplace>": false } to .claude/settings.local.json, ' +
   'with the marketplace they installed team-os from.'
 
-type Io = { kind(p: string): Promise<'file' | 'dir' | null>; read(p: string): Promise<string> }
+type Io = { kind(p: string): Promise<'file' | 'dir' | null>; read(p: string): Promise<string>; list(p: string): Promise<{ name: string; kind: string }[]> }
 
 function ioOf($: any): Io {
   return {
@@ -36,6 +36,10 @@ function ioOf($: any): Io {
     },
     async read(p) {
       return await $.fs.read(p)
+    },
+    async list(p) {
+      const entries = await $.fs.list(p)
+      return (entries ?? []).map((x: any) => ({ name: String(x.name), kind: x.kind === 'dir' ? 'dir' : 'file' }))
     },
   }
 }
@@ -62,6 +66,10 @@ const masks = new Map<string, 'values' | 'whole'>()
 const WITHHELD =
   'team-os could not hide the values of a credential file in this output, so it withholds it (TO-SEC-1). ' +
   'Ask the person to check the file.'
+// When the hook itself fails after the tool ran: the call is not refused, its result is only withheld.
+const UNREAD =
+  'team-os could not read back the result of this call, so it withholds it. The call may have run: ' +
+  'check its effects before running it again.'
 
 /** Applies a hiding to every text the model reads of a tool's result. */
 function hideIn(out: any, fn: (s: string) => string, note: string): any {
@@ -77,7 +85,7 @@ function hideIn(out: any, fn: (s: string) => string, note: string): any {
 /** Every string of a result the mod does not know the shape of, such as Grep's. */
 const deep = (v: any, fn: (s: string) => string): any =>
   typeof v === 'string' ? fn(v) : Array.isArray(v) ? v.map((x) => deep(x, fn)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deep(x, fn)])) : v
-const hider = (style: 'values' | 'whole' | null) => (style === 'whole' ? hideWhole : style === 'values' ? hideValues : hideCredentialLines)
+const hider = (style: 'values' | 'whole' | 'lines' | null) => (style === 'whole' ? hideWhole : style === 'values' ? hideValues : hideCredentialLines)
 
 // The production programs of the session folder's repository, for the quick reject (F3). Read again when
 // adoption.json's modification time changes; a missing file is looked for again on every call. A command
@@ -143,6 +151,9 @@ const statusFor = async ($: any, cwd: string, io: Io) => {
 
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    // a new conversation starts over: the agent is told again, and nothing refused before counts
+    guided.clear()
+    masks.clear()
     const out = await next(e)
     try {
       await statusFor($, e.cwd, ioOf($))
@@ -216,11 +227,11 @@ export const register: Register = on => {
     } catch {
       return style ? { deny: WITHHELD } : out
     }
-  }).catch(() => ({ deny: WITHHELD }))
+  }).catch(() => ({ deny: UNREAD }))
 
   // D-10: the Read and Grep tools on a credential file, in every folder.
   on('tool.call', { tool: ['Read', 'Grep'] }, async ($, e: any, next) => {
-    let style: 'values' | 'whole' | null = null
+    let style: 'values' | 'whole' | 'lines' | null = null
     try {
       style = (await judgeRead(e.tool, e, await $.session.cwd(), ioOf($))).mask
     } catch {
@@ -229,11 +240,12 @@ export const register: Register = on => {
     const out: any = await next(e)
     if (!style || !out || out.deny) return out
     try {
-      return hideIn(out, hider(style), HIDDEN_NOTE)
+      // a search over a folder hides only the lines of credential files, and says so only when it does
+      return hideIn(out, hider(style), style === 'lines' ? '' : HIDDEN_NOTE)
     } catch {
-      return { deny: WITHHELD }
+      return style === 'lines' ? out : { deny: WITHHELD }
     }
-  }).catch(() => ({ deny: WITHHELD }))
+  }).catch(() => ({ deny: UNREAD }))
 
   // The standard guard on file edits, in every folder (AE17, AE18, AE36; ADR 0027, ADR 0031).
   on('tool.check', { tool: ['Edit', 'Write', 'NotebookEdit'] }, async ($, e, next) => {

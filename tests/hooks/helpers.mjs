@@ -43,5 +43,14 @@ export function fakeIo(entries) {
       const e = new Error(dirs.has(k) ? `EISDIR: ${p}` : `ENOENT: ${p}`);
       throw e;
     },
+    /** A folder's direct children: [{ name, kind }]. */
+    async list(p) {
+      const k = key(p);
+      if (!dirs.has(k)) throw new Error(`ENOENT: ${p}`);
+      const out = new Map();
+      for (const f of files.keys()) if (f.startsWith(`${k}/`) && !f.slice(k.length + 1).includes("/")) out.set(f.slice(k.length + 1), "file");
+      for (const d of dirs) if (d.startsWith(`${k}/`) && !d.slice(k.length + 1).includes("/")) out.set(d.slice(k.length + 1), "dir");
+      return [...out].map(([name, kind]) => ({ name, kind }));
+    },
   };
 }

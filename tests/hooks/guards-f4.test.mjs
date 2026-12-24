@@ -231,5 +231,5 @@ test("D-10: the Read and Grep tools on a credential file are hidden too, in any 
   assert.equal((await judgeRead("Read", { file_path: "C:/home/ana/scratch/.env.example" }, SCRATCH, io)).mask, null);
   assert.equal((await judgeRead("Grep", { pattern: "KEY", path: "C:/home/ana/scratch/.env" }, SCRATCH, io)).mask, "values");
   assert.equal((await judgeRead("Grep", { pattern: "KEY", glob: "*.env" }, SCRATCH, io)).mask, "values");
-  assert.equal((await judgeRead("Grep", { pattern: "KEY", path: "C:/home/ana/scratch" }, SCRATCH, io)).mask, null);
+  assert.equal((await judgeRead("Grep", { pattern: "KEY", path: "C:/home/ana/scratch" }, SCRATCH, io)).mask, "lines", "a search over a folder is filtered line by line");
 });

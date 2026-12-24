@@ -434,6 +434,15 @@ function readBash(src, errors) {
       });
     }
     const step = clean(finish(cmd));
+    // a substitution's runs feed this command: its name tells a guard whether their output gets printed
+    const by = step && step.kind === "run" ? step.argv[0] : "";
+    const feed = (list) => {
+      for (const s of list) {
+        if (s.kind === "run" && s.captured && s.capturedBy === undefined) s.capturedBy = by;
+        else if (s.kind === "scope") feed(s.steps);
+      }
+    };
+    feed(steps);
     if (step) steps.push(step);
     return steps;
   }

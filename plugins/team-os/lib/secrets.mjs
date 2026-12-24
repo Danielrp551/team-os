@@ -99,20 +99,54 @@ export function hideStyle(path) {
   return "whole";
 }
 
+/** What stands for a hidden value. Writing it back into a file would lose the real value (see judgeEdit). */
+export const MASK_MARK = "••••";
+/** The whole mark as the model sees it, to recognise it when the model tries to write it back. */
+export const MASK_TEXT = /•••• \(\d+ characters\)/;
+
 /** A value as the model sees it: its length, never its text. An empty value stays empty. */
 const dots = (v) => {
   const raw = v.replace(/^(["'])([\s\S]*)\1$/, "$2");
-  return raw === "" ? v : `•••• (${raw.length} characters)`;
+  return raw === "" ? v : `${MASK_MARK} (${raw.length} characters)`;
 };
 
-/** Hides every value of `NAME=value`, `"name": "value"` and `name: value`, and every key block, keeping the names. */
+/**
+ * One line of a credential file, as the model sees it. Everything after the first `=` or `:` is the
+ * value, whatever its shape: quoted, a list, with spaces, after a diff's `+` or a line number. A line with
+ * no separator keeps its words, but a token of eight or more characters on its own is hidden, as the
+ * lines of a block value or a key are.
+ */
+function hideLine(line) {
+  const m = /[=:]/.exec(line);
+  if (m) {
+    const head = line.slice(0, m.index + 1);
+    const rest = line.slice(m.index + 1);
+    if (rest.trim() === "") return line;
+    return head + rest.match(/^\s*/)[0] + dots(rest.trim());
+  }
+  const s = line.trim();
+  return s.length >= 8 && !/\s/.test(s) ? line.replace(s, MASK_MARK) : line;
+}
+
+/** Hides every value of a credential file, line by line, and every key block, keeping the names. */
 export function hideValues(text) {
-  let t = String(text);
-  t = t.replace(/-----BEGIN [A-Z0-9 ]+-----[\s\S]*?-----END [A-Z0-9 ]+-----/g, "[team-os: a key is hidden]");
-  t = t.replace(/("[^"\n]+"\s*:\s*)("(?:[^"\\\n]|\\.)*")/g, (m, k, v) => k + dots(v));
-  t = t.replace(/((?:^|[\s:;,{(])(?:export\s+)?[A-Za-z_][A-Za-z0-9_.-]*[ \t]*=[ \t]*)("(?:[^"\\\n]|\\.)*"|'[^'\n]*'|[^\s#;,\n]*)/g, (m, k, v) => (v === "" ? m : k + dots(v)));
-  t = t.replace(/^([ \t]*[A-Za-z_][A-Za-z0-9_.-]*:[ \t]+)(?!["{[]|\/\/)(\S.*)$/gm, (m, k, v) => k + dots(v));
-  return t;
+  const t = String(text).replace(/-----BEGIN [A-Z0-9 ]+-----[\s\S]*?(-----END [A-Z0-9 ]+-----|$)/g, "[team-os - a key is hidden]");
+  return t
+    .split("\n")
+    .map((l) => (l === "[team-os - a key is hidden]" ? l : hideLine(l)))
+    .join("\n");
+}
+
+// The names a credential file is likely to have, to tell whether an unexpanded glob may name one.
+const SAMPLES = [".env", ".env.local", ".env.production", "prod.env", "id_rsa", "id_ed25519", "id_ecdsa", "server.pem", "server.key", "store.p12", "cert.pfx", "credentials.json", "service-account.json", ".netrc", ".npmrc", ".git-credentials"];
+
+/** Whether a word with `*` or `?`, as the shell would expand it, may name a credential file. */
+export function globMayBeCredential(word) {
+  const w = String(word);
+  if (!/[*?]/.test(w)) return false;
+  const last = w.replace(/\\/g, "/").split("/").pop();
+  const re = new RegExp(`^${last.split("").map((c) => (c === "*" ? ".*" : c === "?" ? "." : c.replace(/[.+^${}()|[\]\\]/g, "\\$&"))).join("")}$`, "i");
+  return SAMPLES.some((n) => re.test(n));
 }
 
 /** Hides a whole credential file, saying how long it was. */
@@ -121,19 +155,32 @@ export function hideWhole(text) {
   return `[team-os: the content of a credential file is hidden (${n} lines). Ask the person if you need something from it.]\n`;
 }
 
-/** In a search's output, hides the values of the lines that come from a credential file: `.env:1:KEY=value`. */
+/**
+ * In any output, hides the lines that come from a credential file: a search's `.env:1:KEY=value` and
+ * its context lines `.env-2-KEY=value`, and every line of a diff of such a file.
+ */
 export function hideCredentialLines(text) {
   const s = String(text);
   if (!CREDENTIAL_WORD.test(s)) return s;
+  let inDiff = false;
   return s
     .split("\n")
     .map((line) => {
+      const d = /^diff --git a\/(.+?) b\/(.+)$/.exec(line);
+      if (d) { inDiff = isCredential(d[1]) || isCredential(d[2]); return line; }
+      if (inDiff) return /^(index |--- |\+\+\+ |@@ |new file|deleted file|similarity|rename )/.test(line) ? line : hideLine(line);
       const drive = /^[A-Za-z]:[\\/]/.test(line) ? line.slice(0, 2) : "";
       const rest = line.slice(drive.length);
       const at = rest.indexOf(":");
-      if (at <= 0) return line;
-      if (!isCredential(drive + rest.slice(0, at))) return line;
-      return drive + rest.slice(0, at + 1) + hideValues(rest.slice(at + 1));
+      if (at > 0 && isCredential(drive + rest.slice(0, at))) {
+        // keep the line number of `grep -n`, so the name after it stays readable
+        const tail = rest.slice(at + 1);
+        const num = /^\d+:/.exec(tail);
+        return drive + rest.slice(0, at + 1) + (num ? num[0] + hideLine(tail.slice(num[0].length)) : hideLine(tail));
+      }
+      const c = /^(.+?)-(\d+)-(.*)$/.exec(rest);
+      if (c && isCredential(drive + c[1])) return `${drive}${c[1]}-${c[2]}-${hideLine(c[3])}`;
+      return line;
     })
     .join("\n");
 }
