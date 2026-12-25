@@ -175,6 +175,6 @@ The appetite is 11 hours of work (D-9; 8 until then). A sitting is one continuou
 | 10 | 2026-12-24 | 00:51 | 01:29 | 0.6 |
 | 11 | 2026-12-24 | 09:14 | 09:26 | 0.2 |
 | 12 | 2026-12-24 | 18:48 | 19:12 | 0.4 |
-| 13 | 2026-12-24 | 20:02 | 20:30 | 0.5 |
+| 13 | 2026-12-24 | 20:02 | 20:20 | 0.3 |
 
-**Spent:** 8.3 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 8.1 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.
