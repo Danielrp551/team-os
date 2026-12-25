@@ -75,9 +75,11 @@ Use it to bring a set of repositories to the basic level in one pass. One branch
 
 People who use Codex or OpenCode read `AGENTS.md`, so the team-os block reaches them. Skills reach them through `.agents/skills`, which both tools read. See [`references/other-agents.md`](references/other-agents.md). Never copy the core's skills into each repository: they would drift with every core release.
 
-## Hooks only where adopted
+## The guards
 
-The plugin is installed at user scope, so its hooks would run in every project. Each team-os hook therefore checks first whether the team-os block marker is in the project's `AGENTS.md`, at `CLAUDE_PROJECT_DIR`, and does nothing if it is not. The credential hook is the exception: it runs everywhere.
+The plugin is installed at user scope, so its guards run in every project. Each one works out which repository a command acts on, and acts only where that repository's `AGENTS.md` holds the team-os block. The credential guard and the standard guard act in every folder. Once a repository is adopted, the status line reads `team-os: guards on`.
+
+What each guard does, what the person sees, and what to do when one is wrong: [`references/guards.md`](references/guards.md). Put its short note for the team in the adoption's pull request.
 
 ## Known traps
 
@@ -95,7 +97,7 @@ The plugin is installed at user scope, so its hooks would run in every project. 
 
 ## What this produces
 
-- One pull request per repository, with its rescue map, its measured debt at full level, and its credential scan result.
+- One pull request per repository, with its rescue map, its measured debt at full level, its credential scan result, and the note for the team about the guards.
 - `.team-os/adoption.json` in each adopted repository.
 - In fleet mode, the summary table for the whole set.
 

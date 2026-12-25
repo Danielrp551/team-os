@@ -27,8 +27,8 @@
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). In auto mode the dialog hides the guard's reason, so an unreadable command is refused once with the reason and a readable way to write it, and asks only when the same command comes again (D-7). Every other ask of team-os works the same way: refused once with the reason and what to do, asked when the agent repeats the command (D-8). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
-- **Where it is.** F1, the skeleton, is on `main` since 2026-12-22, as version 0.0.34. Its interactive check ran at the maintainer's request and found that, in auto mode, the dialog that asks does not show the guard's reason. The maintainer settled it as D-7.
-- **What comes next.** F4: the credential guard and the standard guard, which act in every folder. F3 is on `main` since 2026-12-23, as 0.0.38. The appetite is now 11 hours (D-9).
+- **Where it is.** F1 to F4 are on `main`, F4 since 2026-12-24 as 0.0.40. F5, the close, is on the branch `hooks-f5`: `adopt-repo`'s guide to the guards, `amend-standard`'s account of what enforces it, and the interactive check left from F4, run in real sessions, which found and fixed one more thing to hide less.
+- **What comes next.** The maintainer approves in the chat the amendments that name each hook (AE31, D-11), and the verdict. Then the merge closes the initiative.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -144,6 +144,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-24 | The maintainer asked for no dialog on the standard: he approves the changes in the chat, and the agent is told once to wait for that (D-11, ADR 0033). F4 built and shown in real sessions; CI green on the branch at 0.0.39. |
 | 2026-12-24 | The diff reviewed by a fresh reader who fuzzed it: 12 findings, the worst values leaking through `git diff` and search context lines; all fixed test first. 40 mutations caught, after one more test. The run hung on the old header pattern, so each CI job now stops after 15 minutes. The replay: no false refusal, mean 1.49 ms. Sitting 11 starts. |
 | 2026-12-24 | The maintainer approved the merge of F4, on `main` as 0.0.40 with CI green, and asked to stop less: that answer waited about nine hours. Sitting 12 starts, and F5 with it. |
+| 2026-12-24 | F5's interactive check ran in real sessions, with a credential file the company declares, because the laptop's own secret hook keeps test `.env` files off it. Read, `cat` and `Get-Content` showed names and lengths, no value, and the transcript on disk holds none. `Select-String` hid the names too; fixed test first, three mutations caught. The amendments are drafted, waiting for the maintainer's approval in the chat. |
 
 ## §6. Time spent
 

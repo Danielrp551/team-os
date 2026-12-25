@@ -94,9 +94,8 @@ If a declaration changed, run `adopt-repo` again on the repositories it touches.
 
 ## What enforces this flow
 
-Both are still to build:
-- **A Claude Code hook** asks before any edit to a standard file at any level: the core's `standard/`, the instance's `plugin/standard/`, and the project standard path that the team-os block declares. It answers `"ask"`, with the reason "This changes the standard. Use amend-standard. Approving here records nothing". In a run with no person, that counts as a refusal.
-- **A CI check.** Every change to a standard file must add a dated history line. The classes that need the owner must name the approver. If either is missing, CI turns red and names the rule. On GitHub Free a red check does not block a merge, but nobody misses it.
+- **The standard guard of the team-os plugin.** The first time an agent edits a standard file in a conversation, at any level, the edit is refused with an instruction: explain each change to the person, with its final text, and wait for their approval in the chat. Later edits in that conversation pass, with no dialog ([ADR 0033](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md)). The approval that counts is the person's, in the chat.
+- **The validator's amendment checks,** in pre-commit and CI. A rule whose text changed needs a new dated history line (AMD-01). A rule is never removed, only retired, and a retired id is never used again (AMD-02, AMD-03). The classes that need the owner name the approver (AMD-04). A new rule records when it was added (AMD-05). A promotion, a loosening or a re-frozen debt needs its own approved history line (AMD-06). On GitHub Free a red check does not block a merge, but nobody misses it.
 
 ## Known traps
 

@@ -133,8 +133,22 @@ export function hideValues(text) {
   const t = String(text).replace(/-----BEGIN [A-Z0-9 ]+-----[\s\S]*?(-----END [A-Z0-9 ]+-----|$)/g, "[team-os - a key is hidden]");
   return t
     .split("\n")
-    .map((l) => (l === "[team-os - a key is hidden]" ? l : hideLine(l)))
+    .map((l) => (l === "[team-os - a key is hidden]" ? l : hideSearchLine(l)))
     .join("\n");
+}
+
+// The path:N: or path-N- that grep -n and Select-String print before each line: a path with a dot or a separator
+const SEARCH_PREFIX = /^((?:[A-Za-z]:)?[^\s:=]*[.\\/][^\s:=]*)([:-])(\d+)\2/;
+
+/** Hides one line, keeping a search's path and line number when what follows still has a value to hide. */
+function hideSearchLine(line) {
+  const m = SEARCH_PREFIX.exec(line);
+  if (m) {
+    const rest = line.slice(m[0].length);
+    const hidden = hideLine(rest);
+    if (hidden !== rest) return m[0] + hidden;
+  }
+  return hideLine(line);
 }
 
 // The names a credential file is likely to have, to tell whether an unexpanded glob may name one.

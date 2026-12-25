@@ -56,3 +56,18 @@ test("D-10: lines of a search that come from a credential file lose their values
   assert.equal(hideCredentialLines("nothing to see\n"), "nothing to see\n");
   assert.match(hideCredentialLines("C:\\w\\.env:1:API_KEY=sk-1\n"), /API_KEY=••••/);
 });
+
+test("D-10, seen in a real session: a search through a credential file keeps the file, the line number and the name", () => {
+  // Select-String and grep -n print path:N: before each line; the name after it stays readable, the value goes
+  // invented values, not credentials: gitleaks:allow
+  const out = hideValues("config\\app-keys.yml:3:webhook_token: also-invented-4402\nsrc/x.env-4-API_KEY=sk-777\n"); // gitleaks:allow
+  assert.doesNotMatch(out, /also-invented-4402|sk-777/);
+  assert.match(out, /^config\\app-keys\.yml:3:webhook_token: •••• \(18 characters\)$/m);
+  assert.match(out, /^src\/x\.env-4-API_KEY=•••• \(6 characters\)$/m);
+  // a line that only looks like a prefix, with nothing left to hide after it, is hidden as before
+  assert.equal(hideValues("db.example:5432:abc"), "db.example:•••• (8 characters)");
+  // a .pgpass line keeps host, port and database; the user and the password are hidden
+  assert.doesNotMatch(hideValues("db.example.com:5432:shop:admin:hunter2pass"), /admin|hunter2pass/);
+  // a word with no dot and no separator is not a path, so nothing after it is kept
+  assert.doesNotMatch(hideValues("localhost:5432:admin:hunter2pass"), /admin|hunter2pass/);
+});

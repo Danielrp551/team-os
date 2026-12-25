@@ -4,6 +4,14 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ## [Unreleased]
 
+### Changed
+
+**0.0.41 (2026-12-24)**
+
+- A search through a credential file, such as `grep -n` or `Select-String`, keeps the file, the line number and the name of each line, and hides only the value. Before, everything after the file name was hidden.
+- `adopt-repo` explains the guards a person meets after adoption: what each one does, the status line, what to do when one is wrong, and a short note for the team in the adoption pull request (`references/guards.md`).
+- `amend-standard` describes what enforces its flow today: the standard guard, which guides the agent once to wait for the person's approval in the chat (ADR 0033), and the validator's amendment checks, AMD-01 to AMD-06.
+
 ### Fixed
 
 **0.0.40 (2026-12-24)**
