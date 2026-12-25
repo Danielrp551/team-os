@@ -94,6 +94,7 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | PLG-06 | A skill `name` that breaks the open standard's format | AE15 | contract (ADR 0005) |
 | PLG-07 | A `description` over 1,024 characters | AE15 | contract (ADR 0005) |
 | PLG-08 | A frontmatter that is missing, unreadable, or without `name` or `description` | AE15 | contract (ADR 0005) |
+| PLG-09 | A skill with a file that names `${CLAUDE_PLUGIN_ROOT}`, and no note in its `SKILL.md` on where it points. Added after the close | ADR 0034 | contract |
 | AMD-01 | A changed rule block with no new history line | AE16 | contract (ADR 0027) |
 | AMD-02 | A rule block removed with no tombstone | AE17 | contract |
 | AMD-03 | A tombstoned id back as a rule | AE18 | contract |
@@ -107,6 +108,7 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | INS-03 | `core.lock` and the marketplace pin different commits | AE21 | contract (ADR 0024) |
 | INS-04 | The core depended on with a version range | AE21 | contract (ADR 0024) |
 | INS-05 | Production systems declared, and no complete runbook | AE22 | TO-DCL-6 |
+| INS-06 | A runbook with no «Commands that touch production» section, a section with no pattern, or an entry without its two examples, outside Claude Code's `Bash(…)` shape, or broad enough to match its words written as data. Added after the close | AE22 | TO-DCL-6 |
 | REP-01 | The team-os block without an end, doubled, fenced, or missing a required line | AE23 | the rule of the line |
 | REP-02 | The team-os block holding a placeholder or an empty value | AE23 | the rule of the line |
 | REP-03 | `CLAUDE.md` whose first line is not `@AGENTS.md` | AE24 | contract (ADR 0005) |
@@ -116,6 +118,7 @@ Each test seeds the mistake in a copy of a clean fixture and asserts that check 
 | REP-07 | A personal file that git, without a person's excludes, would not ignore | AE26 | TO-SEC-1 |
 | REP-08 | A managed file, other than `CLAUDE.md`, that drifted from its recorded hash or is gone | AE27 | always a warning |
 | REP-09 | `adoption.json` missing, unreadable, or without a non-empty `company.deny` | AE25 | contract (ADR 0026) |
+| REP-10 | `adoption.json` without `company.sharedBranches` or `company.production`. Added after the close | AE25 | warning |
 | EXC-01 | An exception marker without its reason, decision or date | AE28 | contract |
 | EXC-02 | A marker that names an id that does not exist | AE28 | contract |
 | EXC-03 | A marker of a project rule missing from that rule's **Exceptions** | AE28 | contract |

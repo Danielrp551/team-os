@@ -10,6 +10,8 @@ license: MIT
 
 # Adopt team-os in a repository
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 Adopting a repository makes it follow the core and its company's standard. It is done boldly: a whole set of repositories can be brought to the company's basics in one pass, one branch and one pull request each. It is done safely: nothing that exists is lost or overwritten without approval.
 
 Five rules hold throughout:
@@ -73,7 +75,7 @@ Use it to bring a set of repositories to the basic level in one pass. One branch
 
 ## Other agents
 
-People who use Codex or OpenCode read `AGENTS.md`, so the team-os block reaches them. Skills reach them through `.agents/skills`, which both tools read. See [`references/other-agents.md`](references/other-agents.md). Never copy the core's skills into each repository: they would drift with every core release.
+People who use Codex or OpenCode read `AGENTS.md`, so the team-os block reaches them. Codex installs the team-os plugin from the company marketplace, and OpenCode reads the skills from a clone of the core. See [`references/other-agents.md`](references/other-agents.md). Never copy the core's skills into each repository: they would drift with every core release.
 
 ## The guards
 

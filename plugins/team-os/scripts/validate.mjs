@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { normalize } from "../lib/markdown.mjs";
 import { parseArea, toRule, buildIndex, serializeIndex, compareIds } from "../lib/rules.mjs";
 import { checks as standardChecks } from "./checks/standard.mjs";
-import { checks as pluginChecks, readSkill } from "./checks/plugin.mjs";
+import { checks as pluginChecks, readSkill, PLUGIN_ROOT } from "./checks/plugin.mjs";
 import { checks as amendmentChecks } from "./checks/amendments.mjs";
 import { checks as instanceChecks } from "./checks/instance.mjs";
 import { checks as repoChecks } from "./checks/repo.mjs";
@@ -462,10 +462,16 @@ function readPlugins(root, marketplace, marketText, files, text) {
       plugin.versionLine = lineOf(mt, '"version"');
     }
     const prefix = `${dir}/skills/`;
+    const namesRoot = new Set();
     for (const f of files) {
       if (!f.startsWith(prefix)) continue;
       const parts = f.slice(prefix.length).split("/");
-      if (parts.length === 2 && parts[1] === "SKILL.md") plugin.skills.push(readSkill(f, parts[0], text(f)));
+      if (parts.length >= 2 && text(f).includes(PLUGIN_ROOT)) namesRoot.add(parts[0]);
+    }
+    for (const f of files) {
+      if (!f.startsWith(prefix)) continue;
+      const parts = f.slice(prefix.length).split("/");
+      if (parts.length === 2 && parts[1] === "SKILL.md") plugin.skills.push(readSkill(f, parts[0], text(f), namesRoot.has(parts[0])));
     }
   }
   return out;

@@ -2,6 +2,7 @@
 // Each check is { id, scope, criterion, severityFrom, run(context) } and returns findings
 // { check, file, line, message, rule }. The runner adds the severity.
 // Check ids and what triggers them: docs/initiatives/validator/phases/F2-plugin/PLAN.md.
+// PLG-09, the note on the plugin root for agents other than Claude Code: ADR 0034.
 
 import { parseFrontmatter } from "../../lib/frontmatter.mjs";
 
@@ -9,6 +10,11 @@ const finding = (check, file, line, message) => ({ check, file, line, message, r
 
 export const ALLOWED_FIELDS = ["name", "description", "license", "compatibility", "metadata", "allowed-tools", "when_to_use"];
 const NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/** The variable only Claude Code fills in. Codex and OpenCode pass it to the model as it is (ADR 0034). */
+export const PLUGIN_ROOT = "${CLAUDE_PLUGIN_ROOT}";
+/** The line every SKILL.md carries when its skill names the plugin root, so any agent can resolve it. */
+export const PLUGIN_ROOT_NOTE = "> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.";
 const length = (s) => [...String(s)].length;
 
 const SEMVER = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-((?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*))?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
@@ -228,9 +234,27 @@ const PLG08 = {
   },
 };
 
-export const checks = [PLG00, PLG01, PLG02, PLG03, PLG04, PLG05, PLG06, PLG07, PLG08];
+const PLG09 = {
+  id: "PLG-09",
+  scope: "plugin",
+  criterion: "ADR 0034",
+  severityFrom: "contract",
+  run(ctx) {
+    const out = [];
+    for (const { skill, fm } of readableSkills(ctx)) {
+      if (!skill.usesPluginRoot || skill.text.includes(PLUGIN_ROOT_NOTE)) continue;
+      const lines = skill.text.split("\n");
+      const h1 = lines.findIndex((l, i) => i + 1 >= fm.bodyStart && /^# /.test(l));
+      const line = h1 === -1 ? fm.bodyStart : h1 + 1;
+      out.push(finding("PLG-09", skill.path, line, `the skill names ${PLUGIN_ROOT}, which only Claude Code fills in; add this line under the title so Codex and OpenCode can resolve it: ${PLUGIN_ROOT_NOTE}`));
+    }
+    return out;
+  },
+};
 
-/** Reads a skill file into what the checks need. */
-export function readSkill(path, folder, text) {
-  return { path, folder, frontmatter: parseFrontmatter(text) };
+export const checks = [PLG00, PLG01, PLG02, PLG03, PLG04, PLG05, PLG06, PLG07, PLG08, PLG09];
+
+/** Reads a skill file into what the checks need. `usesPluginRoot`: some file of the skill names the plugin root. */
+export function readSkill(path, folder, text, usesPluginRoot = false) {
+  return { path, folder, text, usesPluginRoot, frontmatter: parseFrontmatter(text) };
 }

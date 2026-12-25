@@ -10,6 +10,8 @@ license: MIT
 
 # Run an analysis
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 Answer a question with data that holds up, judgment that says how sure it is, and a story a person can act on.
 
 Five rules hold throughout:

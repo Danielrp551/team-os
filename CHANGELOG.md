@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Changed
 
+**0.0.43 (2026-12-24)**
+
+- People on Codex and OpenCode receive the skills without an export script ([ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md)). Codex installs `team-os` and the company plugin from the company marketplace, by name, because it does not follow a bundle's dependencies. OpenCode reads the skills from a clone of the core. `adopt-repo`'s `references/other-agents.md` holds the commands, and the onboarding of `create-instance` points to it.
+- Each skill that names `${CLAUDE_PLUGIN_ROOT}` says under its title where that folder is, for agents that receive the variable as it is.
+- The validator checks that line in every skill that names the variable, as PLG-09. Company instances get the check too.
+
 **0.0.42 (2026-12-24)**
 
 - Seven rules of the standard name the guard that now enforces them, by editorial amendment: TO-GIT-2, TO-GIT-4, TO-GIT-5, TO-WRK-6 and TO-SEC-1, and the declarations TO-DCL-6 and TO-DCL-7. The queue of MUST rules whose guard is still to build drops from 27 to 23.

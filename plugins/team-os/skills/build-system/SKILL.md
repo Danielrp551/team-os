@@ -10,6 +10,8 @@ license: MIT
 
 # Build a system
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 Take a system or a large feature from the request to phases running in production, with a specification that stays true to what was built.
 
 Four rules hold throughout:

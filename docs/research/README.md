@@ -16,3 +16,4 @@ Dated research behind the decisions. Each file says how it was done, separates f
 | 2026-12-21 | [How to build a company instance on a public core, and keep it current](2026-12-21-company-instance-prior-art.md) |
 | 2026-12-21 | [How agents read a repository's instructions and skills, and how to adopt a standard in an existing repository](2026-12-21-repository-adoption-prior-art.md) |
 | 2026-12-21 | [Which runtime the hooks and the validator should use](2026-12-21-hook-and-validator-runtime.md) |
+| 2026-12-24 | [How the team-os skills reach Codex and OpenCode](2026-12-24-skills-in-codex-and-opencode.md) |

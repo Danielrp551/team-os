@@ -10,6 +10,8 @@ license: MIT
 
 # Create a company instance
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 An instance is a private repository, `<company>-team-os`, that adds the company's own layer on top of the public team-os core. It holds:
 - a marketplace that pins the core;
 - the company plugin, with its standard, declarations, runbook and patterns;

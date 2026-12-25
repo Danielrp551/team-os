@@ -30,7 +30,12 @@ The person does each step on their own machine. The agent can explain each step 
 6. **Claude in Chrome,** for the research rung of the working method:
    - install the extension;
    - choose between keeping it on by default and starting `claude --chrome` when researching ([ADR 0019](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md)).
-7. **Then adopt each repository** the person works on, with `adopt-repo`.
+7. **On Codex or OpenCode,** as well as or instead of Claude Code: after step 2, follow [`other-agents.md`](../../adopt-repo/references/other-agents.md).
+   - **Codex** installs `team-os` and the company plugin from the same marketplace, by name, because it does not follow a bundle's dependencies.
+   - **OpenCode** reads the skills from a clone of the core.
+
+   The guards run only in Claude Code.
+8. **Then adopt each repository** the person works on, with `adopt-repo`.
 
 ## Updating by hand
 

@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { makeTree, runCli, findingsOf, replace, edit, commitAll, gitIn, pushToUpstream, githubEvent, baseLine, TODAY } from "./helpers.mjs";
 import { run, ALL_CHECKS } from "../../plugins/team-os/scripts/validate.mjs";
+import { PLUGIN_ROOT_NOTE } from "../../plugins/team-os/scripts/checks/plugin.mjs";
 
 const P = "plugins/acme-core";
 const MANIFEST = `${P}/.claude-plugin/plugin.json`;
@@ -139,6 +140,44 @@ function committed(seed) {
   return dir;
 }
 const touchSkill = (d) => edit(d, CLOSE, (t) => t + "\n3. Say what remains.\n");
+
+// ---- PLG-09: a skill that names the plugin root says where it points (ADR 0034) ----
+
+const ROOT = "${CLAUDE_PLUGIN_ROOT}";
+const usesRoot = (d) => replace(d, CLOSE, "2. Attach the evidence.", `2. Attach the evidence, as ${ROOT}/standard/evidence.md says.`);
+
+test("PLG-09: a SKILL.md that names the plugin root without the note", () => {
+  const dir = makeTree({ seed: usesRoot });
+  const r = expectCase(dir, "PLG-09", [["PLG-09", CLOSE, 10]]);
+  assert.match(r.stdout, /two levels above the one that holds this file/, "the message carries the line to add");
+});
+
+test("PLG-09: only a reference names the plugin root, and the SKILL.md has no note", () => {
+  const dir = makeTree({ seed: (d) => write(d, `${P}/skills/close-work/references/steps.md`, `# Steps\n\nRead ${ROOT}/standard/evidence.md first.\n`) });
+  expectCase(dir, "PLG-09", [["PLG-09", CLOSE, 10]]);
+});
+
+test("PLG-09: only a script of the skill names the plugin root", () => {
+  const dir = makeTree({ seed: (d) => write(d, `${P}/skills/close-work/scripts/run.sh`, `#!/bin/sh\nnode "${ROOT}/scripts/validate.mjs"\n`) });
+  expectCase(dir, "PLG-09", [["PLG-09", CLOSE, 10]]);
+});
+
+test("PLG-09: the note in the SKILL.md covers the skill and its references", () => {
+  const dir = makeTree({
+    seed: (d) => {
+      usesRoot(d);
+      write(d, `${P}/skills/close-work/references/steps.md`, `# Steps\n\nRead ${ROOT}/standard/evidence.md first.\n`);
+      replace(d, CLOSE, "An invented skill for the validator's tests.\n", `An invented skill for the validator's tests.\n\n${PLUGIN_ROOT_NOTE}\n`);
+    },
+  });
+  expectCase(dir, null, [], { code: 0 });
+});
+
+test("PLG-09: the note is one line that names the variable and the folder two levels up", () => {
+  assert.equal(PLUGIN_ROOT_NOTE.includes("\n"), false);
+  assert.ok(PLUGIN_ROOT_NOTE.includes(ROOT));
+  assert.match(PLUGIN_ROOT_NOTE, /two levels above the one that holds this file/);
+});
 
 test("PLG-01: a changed skill needs a higher version", () => {
   const cases = [

@@ -10,6 +10,8 @@ license: MIT
 
 # Resolve an issue
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 Take a bug or a bounded change from the report to a merged, verified fix that a person can audit in a minute.
 
 Three rules hold throughout:

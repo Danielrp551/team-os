@@ -91,7 +91,7 @@
     - two levels, basic and full, and a fleet mode that brings a whole set of repositories to the basics in one pass;
     - a credential scan of the history at every adoption, rotated before any baseline;
     - `.team-os/adoption.json`, so adoption is repeatable;
-    - skills for Codex and OpenCode through a per-person export to `~/.agents/skills`.
+    - skills for Codex and OpenCode through a per-person export to `~/.agents/skills`, replaced on 2026-12-24 by their own loaders ([ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md)).
 
     It settles four open questions: how Codex and OpenCode receive skills, how they treat `when_to_use`, where the team-os block comes from, and where each person's setup lives (the onboarding of `create-instance`).
   - **The core is public** (2026-12-21, approved by the maintainer; [ADR 0024](docs/decisions/0024-build-each-company-instance-from-an-inventory-with-role-bundles-and-a-pinned-public-core.md)):
@@ -128,12 +128,19 @@
   - **The hooks are built** ([initiative](docs/initiatives/hooks/STATUS.md)), as a mod that reuses the validator's reader, in five phases. In adopted repositories they refuse staging everything, rewriting a shared branch, and a force push without a lease; they refuse once and then ask before skipping git hooks, a production command, or a command they cannot read (D-7, D-8). In every folder, a credential file is shown with its values hidden and staging one is refused (D-10), and the first edit to the standard in a conversation is guided (ADR 0033).
   - **Seven rules name their guard,** by editorial amendment. The queue of MUST rules waiting for a guard drops from 27 to 23.
   - **The hooks initiative is closed** with the verdict "scale", accepted by the maintainer. Its lesson: `build-system` measures the appetite in hours of work.
+  - **Codex and OpenCode receive the skills without an export script** ([ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md)), as a small feature in one pull request:
+    - Codex installs the plugin from the company marketplace, at the commit the instance pins;
+    - OpenCode reads a clone of the core;
+    - each skill says where `${CLAUDE_PLUGIN_ROOT}` points, and the validator checks it (PLG-09).
 
 ## Next
 
-1. **The validator is built** ([`docs/initiatives/validator/`](docs/initiatives/validator/STATUS.md), closed 2026-12-21, verdict "scale"): 55 checks, and pre-commit and a reusable workflow for company repositories. **The hooks are built** ([`docs/initiatives/hooks/`](docs/initiatives/hooks/STATUS.md), closed 2026-12-24, verdict "scale"): a mod that guards staging, shared branches, skipped hooks and production commands in adopted repositories, and credentials and the standard in every folder ([ADR 0028](docs/decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md), [ADR 0031](docs/decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md), [ADR 0033](docs/decisions/0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md)). **Next: the skills export script for Codex and OpenCode** ([ADR 0026](docs/decisions/0026-adopt-repositories-by-rescuing-first-at-two-levels-and-in-fleets.md)).
+1. **The validator is built** ([`docs/initiatives/validator/`](docs/initiatives/validator/STATUS.md), closed 2026-12-21, verdict "scale"): 55 checks at its close and 58 today, and pre-commit and a reusable workflow for company repositories. **The hooks are built** ([`docs/initiatives/hooks/`](docs/initiatives/hooks/STATUS.md), closed 2026-12-24, verdict "scale"): a mod that guards staging, shared branches, skipped hooks and production commands in adopted repositories, and credentials and the standard in every folder ([ADR 0028](docs/decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md), [ADR 0031](docs/decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md), [ADR 0033](docs/decisions/0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md)). **Codex and OpenCode receive the skills** through their own loaders, without an export script ([ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md)).
    - Follow-up of the hooks, their F6: the warnings of TO-TST-8, TO-WRK-1 and TO-WRK-5.
    - Follow-up of the validator, its F6: fail when an acceptance criterion has neither a test nor evidence (TO-TST-6, [ADR 0016](docs/decisions/0016-build-systems-with-sized-ceremony-and-a-living-spec.md)), and when a fix touches no test (TO-TST-1).
+   - Follow-up of [ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md):
+     - `review-code` relies on Claude Code's `/code-review`, which Codex and OpenCode lack, so its correctness lens needs a fallback there;
+     - in a logged-in Codex session, confirm that the model follows the plugin-root note and that the mod's `hooks/hooks.json` raises nothing.
 2. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
 3. **Then build the first company instance**, outside this repository.
 

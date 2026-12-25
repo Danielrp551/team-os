@@ -10,6 +10,8 @@ license: MIT
 
 # Handle an incident
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 Stop the harm first, understand it second, repair what was damaged, and learn without blame.
 
 Four rules hold throughout:

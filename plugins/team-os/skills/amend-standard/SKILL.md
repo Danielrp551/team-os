@@ -10,6 +10,8 @@ license: MIT
 
 # Amend the standard
 
+> Paths that start with `${CLAUDE_PLUGIN_ROOT}` are in this skill's plugin. If that name reached you as it is, it means the folder two levels above the one that holds this file.
+
 Every change to a rule goes through this flow, whatever its level: the core, a company or a project. The standard only stays a standard if no change reaches it unrecorded ([ADR 0006](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0006-protect-a-company-standard-with-an-amendment-flow.md)).
 
 Four rules hold throughout:
