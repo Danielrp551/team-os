@@ -385,7 +385,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "hook",
       "appliesTo": "every commit"
     },
     {
@@ -407,7 +407,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "hook",
       "appliesTo": "every push"
     },
     {
@@ -418,7 +418,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "hook",
       "appliesTo": "every commit and push"
     },
     {
@@ -935,7 +935,7 @@
       "strength": "MUST",
       "state": "warn",
       "since": "2026-12-21",
-      "enforcedBy": "to build",
+      "enforcedBy": "hook",
       "appliesTo": "every production action"
     },
     {

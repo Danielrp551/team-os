@@ -107,11 +107,11 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY in this document are to
   A project MAY add its own systems.
 - **Why:** The operations area, `handle-incident`, and the production-command hook of [TO-WRK-6](work.md#to-wrk-6--production-only-with-explicit-authorization) read the runbook ([template](../templates/instance/incident-runbook.md)).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** guard: the validator: INS-01 and INS-02 check the declaration, and INS-05 the runbook. The production-command hook, still to build, will read its command patterns
+- **Enforced by:** guard: the validator: INS-01 and INS-02 check the declaration, and INS-05 the runbook. The production guard of the team-os plugin reads its command patterns
 - **Applies to:** every company instance
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-21 (editorial: its guard exists in the validator).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-21 (editorial: its guard exists in the validator). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-DCL-7 · What feeds the guards
 
@@ -123,11 +123,11 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY in this document are to
   Each project MUST declare its configuration module. It MAY declare size limits other than the defaults.
 - **Why:** The guards of [TO-COD-3](code.md#to-cod-3--no-market-data-written-in-the-code), [TO-COD-4](code.md#to-cod-4--configuration-enters-through-one-door), [TO-COD-8](code.md#to-cod-8--new-files-and-functions-stay-under-the-declared-size), [TO-SEC-1](security.md#to-sec-1--no-credential-in-the-repository-the-agents-configuration-or-the-conversation) and [TO-SEC-2](security.md#to-sec-2--the-agent-cannot-read-credential-files) read these values.
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** guard: the validator: INS-01 and INS-02 check the declaration, and REP-01 and REP-02 the configuration module of each team-os block. The guards that read it are still to build
+- **Enforced by:** guard: the validator: INS-01 and INS-02 check the declaration, and REP-01 and REP-02 the configuration module of each team-os block. The credential guard of the team-os plugin reads the credential patterns; the guards that read the rest are still to build
 - **Applies to:** every company instance and every repository with code
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-21 (editorial: its guard exists in the validator).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-21 (editorial: its guard exists in the validator). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-DCL-8 · The toolbox
 

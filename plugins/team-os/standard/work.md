@@ -65,11 +65,11 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY in this document are to
 - **Rule:** A session MUST NOT deploy, roll back, change production data or configuration, or trigger an action that reaches customers, unless the person has explicitly authorized that specific action. One authorization covers one action, once.
 - **Why:** In the first adopting company, on 2026-09-29, 71 messages reached customers after an unauthorized "resume" of a paused send (project standard, 2026-10-27).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** to build: the production-command hook driven by the company's incident runbook ([ADR 0020](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md))
+- **Enforced by:** hook: the production guard of the team-os plugin, which asks before each command that matches the runbook's patterns, copied to `.team-os/adoption.json` ([ADR 0020](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0020-a-person-leads-incidents-and-authorizes-every-production-action.md))
 - **Applies to:** every production action
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-WRK-7 · Behavior decisions are the person's, one at a time
 

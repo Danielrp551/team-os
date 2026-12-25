@@ -15,11 +15,11 @@ The evidence in this area comes from public sources only. A company's own securi
   - On GitHub, secret scanning for organization-owned private repositories requires GitHub Secret Protection on GitHub Team or Enterprise Cloud. On the free plan, nothing on the server catches it (docs.github.com, consulted 2026-12-21).
   - The npm worm "Shai-Hulud" scanned developer environments for credentials and targeted GitHub tokens and API keys (CISA alert, 2025-09-23, consulted 2026-12-21).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** guard: gitleaks in `pre-commit` and in the CI template
+- **Enforced by:** guard: gitleaks in `pre-commit` and in the CI template; hook: the credential guard of the team-os plugin, in every folder, which hides the values of credential files from what the agent reads and refuses `git add` of one
 - **Applies to:** every repository, every agent configuration file, every session
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-SEC-2 · The agent cannot read credential files
 

@@ -6,6 +6,11 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Changed
 
+**0.0.42 (2026-12-24)**
+
+- Seven rules of the standard name the guard that now enforces them, by editorial amendment: TO-GIT-2, TO-GIT-4, TO-GIT-5, TO-WRK-6 and TO-SEC-1, and the declarations TO-DCL-6 and TO-DCL-7. The queue of MUST rules whose guard is still to build drops from 27 to 23.
+- `build-system` measures the appetite in hours of work, counted by sitting in a new §6 of the initiative's `STATUS.md`, and tells the person when a quarter is left. A "session" could not be checked afterwards.
+
 **0.0.41 (2026-12-24)**
 
 - A search through a credential file, such as `grep -n` or `Select-String`, keeps the file, the line number and the name of each line, and hides only the value. Before, everything after the file name was hidden.

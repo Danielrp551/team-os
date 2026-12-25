@@ -22,10 +22,10 @@
 | What stays on disk | The child session's transcripts, searched for both values | Neither value | The key name is there, from the hidden result; neither value is (TO-SEC-1: Claude Code keeps transcripts 30 days) | 2 |
 | The search-line fix | `hide-values.test.mjs` «D-10, seen in a real session…» | A search keeps its path, line number and name; a line that only looks like a search, or a host with no dot, is hidden as before | Failed before the fix, passes after | 1 |
 | Each check is seen to fail (TO-TST-2) | 3 mutations of the fix: no search prefix, no fallback, any word as a path | Each caught | 3 of 3. The third survived first, and got the `localhost` case | 1 |
-| AE31 | The amendments, after the maintainer's approval in the chat (D-11) | Five rules name their hook, two declarations say what reads them, each with its History line; the validator passes, AMD-01 included | {{after approval}} | 1 |
-| Suites | `node --test` on the hooks and the validator; `claude plugin test plugins/team-os` | All pass | {{numbers}} | 1 |
+| AE31 | The amendments, after the maintainer's approval in the chat (D-11) | Five rules name their hook, two declarations say what reads them, each with its History line; the validator passes, AMD-01 included | Approved by the maintainer in the chat on 2026-12-24 («apruebop,procede»). Applied with one script; the validator against `main` passes with 0 errors, AMD-01 to AMD-06 included, and the queue of MUST rules still to build drops from 27 to 23 | 1 |
+| Suites | `node --test` on the hooks and the validator; `claude plugin test plugins/team-os` | All pass | 335 tests of the hooks and the validator, and 33 of the mod, all pass | 1 |
 | CI | The branch's workflow | Eight jobs green | {{run}} | 1 |
 
 ## Result
 
-{{after the amendments}}
+**Passed** at levels 1 to 3. The plugin's own run on credential files, left from F4, ran in real sessions at the maintainer's request.

@@ -61,7 +61,7 @@ Initiatives that already exist in another format stay as they are. New ones foll
 - the request, verbatim, with who asked and when;
 - the problem, and who it is for;
 - a **success criterion** that can be measured, written before you look at any numbers;
-- the **appetite**: how much time the result is worth;
+- the **appetite**: how many hours of work the result is worth. Count them in §6 of `STATUS.md`, by sitting, and warn the person when a quarter is left. A "session" or a "day" cannot be checked afterwards;
 - what is out of scope;
 - the size.
 

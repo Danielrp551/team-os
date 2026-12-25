@@ -27,11 +27,11 @@ Each company declares, in its own standard:
 - **Rule:** Changes MUST be staged by explicit path. `git add -A`, `git add .` and `git commit -a` MUST NOT be used.
 - **Why:** In the first adopting company, a `git add -A` took another session's work into a commit (project standard, 2026-10-27).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** to build: a Claude Code `PreToolUse` hook filtered with `"Bash(git add *)"` and `"Bash(git commit *)"`. Claude Code checks each subcommand of a chained command (code.claude.com/docs/en/hooks.md, consulted 2026-12-21)
+- **Enforced by:** hook: the staging guard of the team-os plugin, before each Bash and PowerShell call in an adopted repository
 - **Applies to:** every commit
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-GIT-3 · Start from a fresh remote, and promote only by fast-forward
 
@@ -49,22 +49,22 @@ Each company declares, in its own standard:
 - **Rule:** A shared branch MUST NOT be force-pushed. On a branch only the session itself uses, a rewrite MUST use `--force-with-lease`.
 - **Why:** git's documentation: when someone else built on the published history, "blindly pushing with `--force` will lose their work" (git-push, consulted 2026-12-21). On GitHub Free, private repositories have no branch protection, so nothing on the server stops it (GitHub plans, consulted 2026-12-20).
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** to build: a Claude Code `PreToolUse` hook filtered with `"Bash(git push *)"`, which blocks `--force` and `-f` without a lease, and any force-push to a branch the company declares shared
+- **Enforced by:** hook: the shared-branch guard of the team-os plugin, before each Bash and PowerShell call in an adopted repository, with the branches of `.team-os/adoption.json`
 - **Applies to:** every push
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-GIT-5 · Never skip the hooks
 
 - **Rule:** A commit or push MUST NOT skip git hooks with `--no-verify`, unless the person asks for it for that one commit.
 - **Why:** git's documentation: `--no-verify` bypasses the `pre-commit` and `commit-msg` hooks (git-commit, consulted 2026-12-21). The secret scanner runs in `pre-commit`. Because a local hook can always be skipped, CI runs the same checks again.
 - **Strength:** MUST · **State:** warn (since 2026-12-21)
-- **Enforced by:** to build: a Claude Code `PreToolUse` hook that blocks `--no-verify`. The CI template re-runs the pre-commit checks
+- **Enforced by:** hook: the hook-skipping guard of the team-os plugin, before each Bash and PowerShell call in an adopted repository. The CI template re-runs the pre-commit checks
 - **Applies to:** every commit and push
 - **Debt:** none
 - **Exceptions:** none
-- **History:** Added 2026-12-21 (core area review, approved by the maintainer).
+- **History:** Added 2026-12-21 (core area review, approved by the maintainer). Edited 2026-12-24 (editorial: its hook exists).
 
 ### TO-GIT-6 · One purpose per change, kept small
 

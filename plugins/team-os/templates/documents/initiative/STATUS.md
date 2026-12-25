@@ -1,7 +1,7 @@
 # {{The outcome this initiative delivers, not its topic}}
 
 > Opened {{YYYY-MM-DD}} by {{who}}, because {{why, in one line}}.
-> Size: {{1 / 2 / 3}} · Appetite: {{how much time it is worth}} · Working copy: {{worktree}}, branch `{{branch}}`.
+> Size: {{1 / 2 / 3}} · Appetite: {{hours of work it is worth}} · Working copy: {{worktree}}, branch `{{branch}}`.
 
 ## §0. What you need to know
 
@@ -39,3 +39,13 @@
 | Date | What happened | Link |
 |---|---|---|
 | {{YYYY-MM-DD}} | {{a judgment call, a finding, a stop, a change of plan}} | {{commit, PR or document}} |
+
+## §6. Time spent
+
+The appetite is {{N}} hours of work. A sitting is one continuous stretch of work on this initiative, in local time. A sitting ends when the work waits for the person for more than 15 minutes, and that wait is not counted. When a quarter of the appetite is left, tell the person.
+
+| Sitting | Date | Started | Ended | Hours |
+|---|---|---|---|---|
+| 1 | {{YYYY-MM-DD}} | {{HH:MM}} | {{HH:MM}} | {{0.0}} |
+
+**Spent:** {{0.0}} h of {{N}} h, counted at the end of each sitting.

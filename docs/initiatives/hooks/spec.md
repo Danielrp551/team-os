@@ -161,7 +161,7 @@ A credential file is `.env`, `.env.<anything>` except the look-alikes, `*.pem`, 
 
 | ID | Given | When | Then | Covered by |
 |---|---|---|---|---|
-| AE31 | Each rule whose guard is now built | The initiative closes | Its `Enforced by` names the hook, through `amend-standard` | |
+| AE31 | Each rule whose guard is now built | The initiative closes | Its `Enforced by` names the hook, through `amend-standard` | `phases/F5-close/VERIFICATION.md`: the validator against `main`, AMD-01 included |
 
 ## Non-functional requirements
 
@@ -202,3 +202,4 @@ The corpus holds 994 shell commands and 401 Edit and Write calls of this reposit
 | 2026-12-23 | In adopted repositories: a first ask is refused with the reason and what to do, and the same call again asks (D-7, D-8); commands carried by shells, PowerShell, cmd, evaluators and wrappers are read as if direct; skipping hooks asks; a force or deletion of a shared branch, a force without a lease, `--mirror` and `--prune` are refused; shared branches come from `adoption.json` | F2 |
 | 2026-12-23 | In adopted repositories, a command that matches one of the company's production patterns asks under TO-WRK-6, refused once first (D-8); it reads through wrappers, carried shells, package runners and a shell running a script; the validator checks the patterns in the runbook (INS-06) and in `adoption.json` (REP-09, REP-10) | F3 |
 | 2026-12-24 | In every folder: a command or a tool that shows a credential file runs with its values hidden (D-10); staging one is refused; the first edit to the standard in a conversation is refused with what to do, and the rest pass (D-11, ADR 0033); the status line reads `team-os: credentials and standard` outside adopted repositories | F4 |
+| 2026-12-24 | A search through a credential file keeps the path, the line number and the name of each line, and hides only the value. Seven rules name the guard that enforces them | F5 |

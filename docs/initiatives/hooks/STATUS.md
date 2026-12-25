@@ -2,6 +2,7 @@
 
 > Opened 2026-12-21 by the maintainer, because seven rules and two decisions depend on stopping an action during a session, and today only review covers them.
 > Size: 2 · Appetite: at most 8 hours of work, counted in §6 from the approval of the frame; the three warnings (TO-TST-8, TO-WRK-1, TO-WRK-5) only if they fit · Working copy: the main clone, one branch per phase.
+> **Closed 2026-12-24. Verdict: scale, accepted by the maintainer.** F1 to F5 run on `main`; the three warnings of F6 are a follow-up.
 
 ## §0. What you need to know
 
@@ -27,8 +28,17 @@
   - The skills export script, and F6 of the validator.
   - Enforcing the hooks through managed settings, which waits for an Enterprise plan.
 - **Decided so far.** The frame, size 2 and an appetite of 8 hours of work (D-1). A command a guard cannot read asks (D-2). Outside adopted repositories only a narrow credential guard acts, and lets a call pass when it fails (D-3). The standard guard asks wherever a file carries the standard's header (D-4). A status line shows that the guards are on (D-6). In auto mode the dialog hides the guard's reason, so an unreadable command is refused once with the reason and a readable way to write it, and asks only when the same command comes again (D-7). Every other ask of team-os works the same way: refused once with the reason and what to do, asked when the agent repeats the command (D-8). The design is approved: every open decision is settled. The engineering choices of the design (D-5).
-- **Where it is.** F1 to F4 are on `main`, F4 since 2026-12-24 as 0.0.40. F5, the close, is on the branch `hooks-f5`: `adopt-repo`'s guide to the guards, `amend-standard`'s account of what enforces it, and the interactive check left from F4, run in real sessions, which found and fixed one more thing to hide less.
-- **What comes next.** The maintainer approves in the chat the amendments that name each hook (AE31, D-11), and the verdict. Then the merge closes the initiative.
+- **Where it is.** F1 to F5 run on `main` since 2026-12-24, at 0.0.42. Each phase rolls back by reverting its commits, named in its DONE.md.
+- **The verdict, against the success criterion (measured 2026-12-22 to 2026-12-24):**
+  1. **Every guard in scope acts in a real session, on Bash and PowerShell:** met, in each phase's real sessions. The three warnings were left out by D-1.
+  2. **No safe command is refused:** met. The replay of 1,464 real commands refuses none; one is unreadable (0.07%).
+  3. **A guard that breaks refuses:** met, in a real session (F1).
+  4. **Only the credential and standard guards act outside adopted repositories:** met, in a real session outside one.
+  5. **Under 10 ms on average:** met. 1.5 ms on average over the replay, 9.9 ms at the 99th percentile.
+  6. **Each rule names its hook:** met. Five rules and two declarations, amended in F5.
+
+  **Scale:** the guards go to the first company's instance. What the work taught: a guard that refuses pushes the agent to another way and adds friction, so hiding values (D-10) and guiding once (D-11) protect better; and in auto mode the dialog hides the guard's reason, so the reason goes to the agent first (D-8).
+- **What comes next.** Nothing in this initiative. The maintainer accepted the verdict on 2026-12-24 (human checkpoint 4): «apruebop,procede». The three warnings are a follow-up in the core's STATUS. The lesson went to `build-system`: the appetite is measured in hours of work.
 - **Rules that govern this work.** TO-TST-2 (each guard is seen to fail with a mutation), TO-TST-3 (a guard fails when its scan is empty), TO-TST-10 (the same verdict on every machine), TO-WRK-4 (figures with the command that produced them), and this repository's [`AGENTS.md`](../../../AGENTS.md).
 
 ## §1. Measured diagnosis (2026-12-21)
@@ -98,7 +108,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | F2 | Commands carried by other commands; skipping hooks; rewriting branches; refuse once, then ask (D-7, D-8) | AE5 to AE13, AE22 | on `main` since 2026-12-23 ([PLAN](phases/F2-carried-hooks-push/PLAN.md), [VERIFICATION](phases/F2-carried-hooks-push/VERIFICATION.md), [DONE](phases/F2-carried-hooks-push/DONE.md)) |
 | F3 | Production commands, with the contract changes in `adoption.json`, the runbook template, `adopt-repo` and the validator | AE14 to AE16 | on `main` since 2026-12-23 ([PLAN](phases/F3-production/PLAN.md), [VERIFICATION](phases/F3-production/VERIFICATION.md), [DONE](phases/F3-production/DONE.md)) |
 | F4 | The guards that act in every folder: credentials and the standard, failing open outside adopted repositories | AE17 to AE20, AE32 to AE36, and AE30 outside adopted repositories | on `main` since 2026-12-24 ([PLAN](phases/F4-everywhere/PLAN.md), [VERIFICATION](phases/F4-everywhere/VERIFICATION.md), [DONE](phases/F4-everywhere/DONE.md)) |
-| F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | in progress |
+| F5 | The close: the amendments that name each hook, the person's interactive check, and `adopt-repo`'s guide to the status line | AE31 | on `main` since 2026-12-24 ([PLAN](phases/F5-close/PLAN.md), [VERIFICATION](phases/F5-close/VERIFICATION.md), [DONE](phases/F5-close/DONE.md)) |
 | F6 | The warnings of TO-TST-8, TO-WRK-1 and TO-WRK-5, if the appetite allows | to be specified | not started |
 
 ## §4. Decisions
@@ -145,6 +155,7 @@ The corpus is every shell command of this repository's sessions: the main transc
 | 2026-12-24 | The diff reviewed by a fresh reader who fuzzed it: 12 findings, the worst values leaking through `git diff` and search context lines; all fixed test first. 40 mutations caught, after one more test. The run hung on the old header pattern, so each CI job now stops after 15 minutes. The replay: no false refusal, mean 1.49 ms. Sitting 11 starts. |
 | 2026-12-24 | The maintainer approved the merge of F4, on `main` as 0.0.40 with CI green, and asked to stop less: that answer waited about nine hours. Sitting 12 starts, and F5 with it. |
 | 2026-12-24 | F5's interactive check ran in real sessions, with a credential file the company declares, because the laptop's own secret hook keeps test `.env` files off it. Read, `cat` and `Get-Content` showed names and lengths, no value, and the transcript on disk holds none. `Select-String` hid the names too; fixed test first, three mutations caught. The amendments are drafted, waiting for the maintainer's approval in the chat. |
+| 2026-12-24 | The maintainer approved the seven amendments, the verdict "scale", the lesson for `build-system` and the merge of F5 («apruebop,procede»). The initiative closes. |
 
 ## §6. Time spent
 
@@ -163,6 +174,7 @@ The appetite is 11 hours of work (D-9; 8 until then). A sitting is one continuou
 | 9 | 2026-12-24 | 00:27 | 00:31 | 0.1 |
 | 10 | 2026-12-24 | 00:51 | 01:29 | 0.6 |
 | 11 | 2026-12-24 | 09:14 | 09:26 | 0.2 |
-| 12 | 2026-12-24 | 18:48 | open | |
+| 12 | 2026-12-24 | 18:48 | 19:12 | 0.4 |
+| 13 | 2026-12-24 | 20:02 | 20:30 | 0.5 |
 
-**Spent:** 7.4 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.
+**Spent:** 8.3 h of 11 h (D-9), counted at the end of each sitting. Between sittings 2 and 3 the work waited on a review subagent that ran for hours, and between sittings 10 and 11 on a mutation run that hung; those waits are not counted. A warning goes to the maintainer when 2 hours remain.
