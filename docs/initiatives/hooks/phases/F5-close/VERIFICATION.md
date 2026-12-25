@@ -24,7 +24,7 @@
 | Each check is seen to fail (TO-TST-2) | 3 mutations of the fix: no search prefix, no fallback, any word as a path | Each caught | 3 of 3. The third survived first, and got the `localhost` case | 1 |
 | AE31 | The amendments, after the maintainer's approval in the chat (D-11) | Five rules name their hook, two declarations say what reads them, each with its History line; the validator passes, AMD-01 included | Approved by the maintainer in the chat on 2026-12-24 («apruebop,procede»). Applied with one script; the validator against `main` passes with 0 errors, AMD-01 to AMD-06 included, and the queue of MUST rules still to build drops from 27 to 23 | 1 |
 | Suites | `node --test` on the hooks and the validator; `claude plugin test plugins/team-os` | All pass | 335 tests of the hooks and the validator, and 33 of the mod, all pass | 1 |
-| CI | The branch's workflow | Eight jobs green | {{run}} | 1 |
+| CI | The branch's workflow | Eight jobs green | [Run 51691504182](https://github.com/Danielrp551/team-os/actions/runs/51691504182) at 0.0.41; [run 51699620631](https://github.com/Danielrp551/team-os/actions/runs/51699620631) at 0.0.42, with the amendments | 1 |
 
 ## Result
 

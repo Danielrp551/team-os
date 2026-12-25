@@ -2,7 +2,7 @@
 
 ## Where it runs
 
-- **On the branch `hooks-f5`,** versions 0.0.41 and 0.0.42, merged to `main` once CI is green, as the maintainer approved («apruebop,procede»).
+- **On `main` since 2026-12-24:** versions 0.0.41 and 0.0.42, a fast-forward from `942aef1` approved by the maintainer («apruebop,procede»). CI green on all eight jobs on the branch, [run 51699620631](https://github.com/Danielrp551/team-os/actions/runs/51699620631).
 - **Roll back:** revert the phase's commits. The plugin goes back to 0.0.40, and the seven rules to "to build".
 
 ## What changed
