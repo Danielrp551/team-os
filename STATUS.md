@@ -1,7 +1,7 @@
 # Status
 
-**Last update:** 2026-12-21
-**Stage:** the core standard and all eight methodologies of v1 are written, and the core is public. No company instance exists yet, so nothing reaches a team.
+**Last update:** 2026-12-26
+**Stage:** the core standard and all eight methodologies of v1 are written, and the core is public. The first company instance was built and published privately on 2026-12-26; its pilot with one person is next.
 
 ## Done
 
@@ -147,7 +147,10 @@
    - Follow-up of [ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md):
      - `review-code` relies on Claude Code's `/code-review`, which Codex and OpenCode lack, so its correctness lens needs a fallback there;
      - in a logged-in Codex session, confirm that the model follows the plugin-root note and that the mod's `hooks/hooks.json` raises nothing.
-2. **Build the first company instance**, outside this repository. Its people's real requests can join the activation suite there ([ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md)).
+2. **The first company instance is built** (2026-12-26), outside this repository: one marketplace with four role bundles, each person installs one. From GitHub, in an isolated configuration, the developers' bundle installed its 6 dependencies in 42 seconds, and the session loaded all 13 skills. Next, its pilot with one person. Its people's real requests can then join the activation suite ([ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md)). What building it taught the core, to propose as changes:
+   - **The skill listing is tight.** Claude Code gives the listing 1% of the context window and drops the descriptions of the least-used skills first (`skills` and `settings`, consulted 2026-12-26). team-os alone takes about 1,874 tokens (`claude plugin details`), against about 2,000 at a 200k window. `create-instance`'s onboarding should set `skillListingBudgetFraction`, and the skills' descriptions should get shorter.
+   - **A skill kept in a repository that is not a plugin** can be listed in the instance's marketplace with `git-subdir` and `"skills": ["./"]`, without copying it (tested 2026-12-26). `instance-layout.md` can say so.
+   - **An organization's CI may not run,** for example when its Actions billing is blocked. The onboarding can say that pre-commit is then the gate.
 
 ## Open questions, to settle when they come up
 
