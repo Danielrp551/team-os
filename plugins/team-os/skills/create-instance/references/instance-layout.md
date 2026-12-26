@@ -35,6 +35,7 @@ Names below use an invented company, Acme. Replace them with the company's names
 ```
 
 - `git-subdir` takes `url`, `path`, `ref` and `sha`. With a `sha`, Claude Code checks out that exact commit, and installs only that subdirectory with a sparse checkout (`plugins/marketplace-reference`, consulted 2026-12-21).
+- **A skill kept in a repository that is not a plugin,** such as a team tool's own `skills/` folder, can be listed without copying it: a `git-subdir` source whose `path` is that folder, and `"skills": ["./"]` in the entry. The entry is the manifest when the folder has no `plugin.json` (`plugins/marketplace-reference`; tested on Claude Code 2.1.358, 2026-12-26).
 - A tool from a third party that every role needs can be listed here the same way, pinned by its own `sha`. That avoids a cross-marketplace dependency.
 - If a bundle must depend on a plugin from another marketplace, add that marketplace's name to `allowCrossMarketplaceDependenciesOn` in this file. Without it, the dependency is not installed (`plugins/dependencies`).
 
@@ -88,8 +89,8 @@ A bundle holds only a manifest (`plugins/dependencies`, "Bundle plugins for a te
 
 ## The skill budget
 
-Every installed skill adds its description to every session. When the list passes its budget, Claude Code drops descriptions (`skills`, consulted 2026-12-21). Before you add a tool to a bundle:
-- count the skills it brings;
+Every installed skill adds its description to every session. The listing gets 1% of the context window by default, and when it passes that budget, Claude Code drops the descriptions of the least-used skills first (`skills` and `settings`, consulted 2026-12-26). team-os alone takes about 1,874 tokens, against about 2,000 at a 200k window. So the onboarding raises `skillListingBudgetFraction` to `0.02` ([`onboarding.md`](onboarding.md), step 4). Before you add a tool to a bundle:
+- count what it adds: `claude plugin details <name>@<marketplace>` gives each plugin's always-on tokens;
 - in a test install, check that the listing still shows every description.
 
 ## `core.lock`

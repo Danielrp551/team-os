@@ -21,7 +21,7 @@ Run this on the local instance, before any push. It uses an isolated configurati
 
 ## What the CI checks
 
-`.github/workflows/validate.yml` runs on every push and pull request:
+`.github/workflows/validate.yml` runs on every push and pull request. If the organization's Actions do not run, for example because its billing is blocked, pre-commit is the gate: gitleaks and the core's validator, through the core's `.pre-commit-hooks.yaml` with `rev` at the `sha` in `core.lock`. Record it in the instance's `STATUS.md`. The workflow checks:
 
 | Check | Fails when |
 |---|---|

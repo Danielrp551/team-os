@@ -39,3 +39,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0033](0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md) | Guide the agent once before it edits the standard, and let the person approve in the chat (supersedes 0027 and 0031 in part) | 2026-12-24 |
 | [0034](0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md) | Reach Codex and OpenCode through their own loaders, with a note on the plugin root (supersedes 0026 in part) | 2026-12-24 |
 | [0035](0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md) | Measure skill activation with a plugin eval suite that ships in the plugin | 2026-12-25 |
+| [0036](0036-raise-the-skill-listing-budget-in-each-persons-settings-and-let-claude-finish-the-setup.md) | Raise the skill listing budget in each person's settings, and let Claude finish the setup (proposed) | 2026-12-26 |

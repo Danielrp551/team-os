@@ -25,7 +25,13 @@ The person does each step on their own machine. The agent can explain each step 
    ```
 
    Their role is `all` if they work across roles, or one role, such as `data`, if not.
-4. **Turn on updates.** In the person's user settings (`~/.claude/settings.json`), add the marketplace to `extraKnownMarketplaces` with `"autoUpdate": true`. Or turn it on in `/plugin`, under Marketplaces. Third-party marketplaces do not update on their own by default (`plugins/loading`).
+4. **Finish the setup by asking Claude.** In a new session, the person pastes one request, and Claude shows each change before making it. Nobody edits `~/.claude/settings.json` by hand: it can hold hundreds of entries ([ADR 0036](https://github.com/Danielrp551/team-os/blob/main/docs/decisions/0036-raise-the-skill-listing-budget-in-each-persons-settings-and-let-claude-finish-the-setup.md)). The request asks for:
+   - **`"autoUpdate": true`** on the marketplace's entry in `extraKnownMarketplaces`, which `marketplace add` already wrote. Third-party marketplaces do not update on their own by default (`plugins/loading`).
+   - **`"skillListingBudgetFraction": 0.02`.** The skill listing gets 1% of the context window by default, and the descriptions of the least-used skills are dropped first, a skill just installed among them. team-os alone takes about 1,874 tokens, against about 2,000 at a 200k window (`skills` and `settings`, consulted 2026-12-26).
+   - **Any tool of the bundle that is also installed from another marketplace,** to uninstall that copy. Otherwise it loads twice.
+   - **Whatever the company's tools need to be switched off,** such as a tool's telemetry.
+
+   The instance's README holds the exact request.
 5. **Check:** `claude plugin list` shows the bundle, the company plugin and `team-os`. A new session lists the team-os skills.
 6. **Claude in Chrome,** for the research rung of the working method:
    - install the extension;

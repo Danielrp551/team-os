@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Changed
 
+**0.0.45 (2026-12-26)**
+
+- `create-instance`'s onboarding ends with one request the person pastes to Claude, which turns on updates, raises `skillListingBudgetFraction` to `0.02` and finds duplicate tools. team-os alone nearly fills the default skill listing at a 200k window ([ADR 0036](docs/decisions/0036-raise-the-skill-listing-budget-in-each-persons-settings-and-let-claude-finish-the-setup.md)).
+- `instance-layout.md` shows how to list a skill kept in a repository that is not a plugin, without copying it, and how to count what a tool adds to the listing.
+- `keeping-current.md` says that pre-commit is the gate when an organization's Actions do not run.
+
 **0.0.44 (2026-12-25)**
 
 - An activation suite checks that requests written in Spanish reach the right skill ([ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md)). It holds 25 requests in `evals/activation/`, run with `claude plugin eval`, and ships with the plugin, so a company can run it against the core it installed.
