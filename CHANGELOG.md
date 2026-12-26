@@ -6,6 +6,12 @@ Format based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versio
 
 ### Changed
 
+**0.0.44 (2026-12-25)**
+
+- An activation suite checks that requests written in Spanish reach the right skill ([ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md)). It holds 25 requests in `evals/activation/`, run with `claude plugin eval`, and ships with the plugin, so a company can run it against the core it installed.
+- `handle-incident` also triggers when a credential or customer data may have been exposed, even if nothing is down.
+- `run-analysis` also triggers when someone asks whether a change in a number is normal, or which of two figures that disagree is right.
+
 **0.0.43 (2026-12-24)**
 
 - People on Codex and OpenCode receive the skills without an export script ([ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md)). Codex installs `team-os` and the company plugin from the company marketplace, by name, because it does not follow a bundle's dependencies. OpenCode reads the skills from a clone of the core. `adopt-repo`'s `references/other-agents.md` holds the commands, and the onboarding of `create-instance` points to it.

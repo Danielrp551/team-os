@@ -53,6 +53,7 @@ team-os/
     ├── agents/                   subagents
     ├── hooks/                    deterministic guards
     ├── scripts/                  the validator and the hook scripts
+    ├── evals/                    the activation suite for claude plugin eval
     └── templates/                what a repository and an instance start from
 ```
 

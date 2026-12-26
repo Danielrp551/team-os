@@ -1,10 +1,11 @@
 ---
 name: run-analysis
-description: Answer a business question with data and judgment, and communicate it answer-first. Covers why a metric changed or a target was missed, how a model, pilot or experiment performed, and what a baseline and forecast should be. Frames the decision, writes a day-one answer and a driver tree, checks the data before believing it, locates and tests the explanation against its rivals, researches with judgment, and synthesizes a pyramid with stated confidence. Use when someone asks why something happened, how something performed, or what a number should be.
+description: Answer a business question with data and judgment, and communicate it answer-first. Covers why a metric changed or a target was missed, how a model, pilot or experiment performed, and what a baseline and forecast should be. Frames the decision, writes a day-one answer and a driver tree, checks the data before believing it, locates and tests the explanation against its rivals, researches with judgment, and synthesizes a pyramid with stated confidence. Use when someone asks why something happened, whether a change in a number is normal, which of two figures that disagree is right, how something performed, or what a number should be.
 when_to_use: >-
   Trigger phrases: "por qué cayó", "por qué se van", "por qué no llegamos", "analiza los resultados",
   "analiza el modelo", "cuánto debería ser", "hazme un análisis", "qué pasó con", "explica esta caída",
-  "why did it drop", "analyze the results", "what happened to", "root cause of the metric", "baseline and forecast".
+  "es normal que haya bajado", "los números no coinciden", "cuál de los dos está bien",
+  "why did it drop", "analyze the results", "what happened to", "root cause of the metric", "baseline and forecast", "is this drop normal", "the numbers don't match".
 license: MIT
 ---
 
@@ -28,8 +29,8 @@ Talk to the person in their language. Documents follow the language the company 
 
 | Kind | Examples | Its core |
 |---|---|---|
-| **Why** | Why volume dropped in a month; why one kind of customer leaves | Decompose the metric, and locate where the change concentrates |
-| **Results** | How a model, a pilot or an experiment performed; actual against forecast | Compare against the baseline, find error by segment, and reconcile actual with expected |
+| **Why** | Why volume dropped in a month; why one kind of customer leaves; whether a change is normal or something broke | Decompose the metric, and locate where the change concentrates |
+| **Results** | How a model, a pilot or an experiment performed; actual against forecast; which of two figures that disagree is right | Compare against the baseline, find error by segment, and reconcile actual with expected |
 | **Baseline and forecast** | What a target should be | The measured series, the current regime, and an uncertainty band |
 
 ## Three sizes

@@ -37,6 +37,7 @@ This repository is the generic core of team-os. [`README.md`](README.md) says wh
 
 - Put it at `plugins/team-os/skills/<name>/SKILL.md`. `name` matches the folder: lowercase letters, digits and hyphens.
 - `description` says what the skill does and when to use it. `when_to_use` adds the trigger phrases people actually type, in Spanish and in English ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
+- Give a new skill two requests in Spanish under `plugins/team-os/evals/activation/<name>/`, and add its name to the graders in `activation/none/`. When a skill's `description` or `when_to_use` changes, run the activation suite and keep it passing ([`evals/README.md`](plugins/team-os/evals/README.md), [ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md)).
 - Use only the frontmatter fields of the open Agent Skills standard, unless an ADR allows another field ([ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md)).
 - Keep the body under 500 lines. Long detail goes to `references/`.
 - Bump the plugin version in `plugins/team-os/.claude-plugin/plugin.json` with every change to the plugin. Otherwise no one receives it ([ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md)).

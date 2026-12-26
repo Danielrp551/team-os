@@ -1,10 +1,11 @@
 ---
 name: handle-incident
-description: Respond to a production incident as a team, from declaring it to closing its follow-up actions. Covers outages, harmful behavior reaching customers, runaway cost, corrupted data, security or data exposure, and third-party failures. A person leads and authorizes every production action; the agent investigates read-only, keeps the timeline, proposes mitigations, drafts updates, and repairs the damage only under authorization. Ends in a blameless postmortem with contributing factors. Use when something is broken or causing harm in production.
+description: Respond to a production incident as a team, from declaring it to closing its follow-up actions. Covers outages, harmful behavior reaching customers, runaway cost, corrupted data, security or data exposure, and third-party failures. A person leads and authorizes every production action; the agent investigates read-only, keeps the timeline, proposes mitigations, drafts updates, and repairs the damage only under authorization. Ends in a blameless postmortem with contributing factors. Use when something is broken or causing harm in production, or when a credential or customer data may have been exposed, even if nothing is down.
 when_to_use: >-
   Trigger phrases: "se cayó", "está caído", "producción está fallando", "se están enviando mensajes",
   "se disparó el costo", "incidente", "hay un problema en prod", "datos duplicados", "se filtró",
-  "production is down", "incident", "outage", "we're sending wrong messages", "cost spike".
+  "subí el .env al repo", "se expuso una llave", "credencial expuesta",
+  "production is down", "incident", "outage", "we're sending wrong messages", "cost spike", "leaked a secret", "exposed credentials".
 license: MIT
 ---
 

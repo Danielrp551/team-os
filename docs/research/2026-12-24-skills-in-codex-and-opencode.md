@@ -31,6 +31,7 @@ ADR 0026 planned a script to export the skills for people who use Codex or OpenC
 - [F] **It does not follow plugin dependencies.** In the invented instance, `codex plugin add acme-data@acme-team-os` installed the role bundle alone. `team-os` and `acme`, which the bundle lists in `dependencies`, stayed "not installed".
 - [F] **A marketplace given as a local path is not refreshed by `codex plugin marketplace upgrade`.** A second `codex plugin add` installed the new version.
 - [F] **When Codex loads plugins, it starts a background upgrade of its Git marketplaces,** and a refreshed marketplace reinstalls its plugins (`core-plugins/src/manager.rs`, `plugins-marketplace-auto-upgrade` and `ForceReinstall`). Read in the source, not run.
+- [F] **`codex plugin marketplace upgrade` refreshes a Git marketplace.** On 2026-12-25, after 0.0.43 reached `main`, it took the copy installed from GitHub from 0.0.42 to 0.0.43, and the installed skills held the note on the plugin root.
 - [F] **Codex does not fill in `${CLAUDE_PLUGIN_ROOT}`.** The model receives it as text.
 - [F] **Its skill parser reads `name`, `description` and `metadata.short-description`,** so `when_to_use` is not read (consulted 2026-12-21, [`other-agents.md`](../../plugins/team-os/skills/adopt-repo/references/other-agents.md)).
 - [F] **It also reads skills from `~/.agents/skills`, `$CODEX_HOME/skills`, `.agents/skills` and `.codex/skills`** (its source, read by the research subagent).

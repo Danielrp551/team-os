@@ -38,3 +38,4 @@ One file per decision, numbered and never edited after acceptance. When a decisi
 | [0032](0032-read-shell-commands-with-our-own-reader-of-the-guards-subset.md) | Read shell commands with our own reader of the guards' subset | 2026-12-21 |
 | [0033](0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md) | Guide the agent once before it edits the standard, and let the person approve in the chat (supersedes 0027 and 0031 in part) | 2026-12-24 |
 | [0034](0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md) | Reach Codex and OpenCode through their own loaders, with a note on the plugin root (supersedes 0026 in part) | 2026-12-24 |
+| [0035](0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md) | Measure skill activation with a plugin eval suite that ships in the plugin | 2026-12-25 |

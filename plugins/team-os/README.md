@@ -8,6 +8,7 @@ Everything in this directory reaches the machine of every person who installs te
 | `skills/` | One folder per methodology, with `SKILL.md` and `references/`. A skill *is* its methodology | `resolve-issue`, `build-system`, `review-code`, `run-analysis`, `handle-incident`, `create-instance`, `adopt-repo` and `amend-standard` accepted; the rest one at a time |
 | `agents/` | Subagents | `reviewer` and `validator` (read-only, used by `review-code`) |
 | `hooks/` | `hooks.json` and the deterministic guards: secrets, and editing the standard outside the amendment flow | to be written |
+| `evals/` | Cases for `claude plugin eval`: the activation suite, which checks that requests in Spanish reach the right skill | `activation/` written |
 | `scripts/` | The validator and the scripts the hooks run. Code is in English | to be written |
 | `templates/` | What a repository (`repo/`), a company instance (`instance/`) and documents (`documents/`) start from | `documents/initiative/` written; the rest to be written |
 

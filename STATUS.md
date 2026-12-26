@@ -133,6 +133,12 @@
     - OpenCode reads a clone of the core;
     - each skill says where `${CLAUDE_PLUGIN_ROOT}` points, and the validator checks it (PLG-09).
 
+- **2026-12-25:**
+  - **Skill activation is measured** ([ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md), [research note](docs/research/2026-12-25-skill-activation-in-spanish.md)), as a small feature in one pull request:
+    - a suite of 25 requests in Spanish, in `plugins/team-os/evals/activation/`, run with `claude plugin eval`;
+    - a blind set found that a credential exposed with nothing down did not reach `handle-incident`, and that two kinds of question about numbers did not always reach `run-analysis`;
+    - both skills now trigger on them, and every request reaches its skill in every run, on Opus 5.6 and Sonnet 5.6.
+
 ## Next
 
 1. **The validator is built** ([`docs/initiatives/validator/`](docs/initiatives/validator/STATUS.md), closed 2026-12-21, verdict "scale"): 55 checks at its close and 58 today, and pre-commit and a reusable workflow for company repositories. **The hooks are built** ([`docs/initiatives/hooks/`](docs/initiatives/hooks/STATUS.md), closed 2026-12-24, verdict "scale"): a mod that guards staging, shared branches, skipped hooks and production commands in adopted repositories, and credentials and the standard in every folder ([ADR 0028](docs/decisions/0028-write-hooks-as-a-mod-and-the-validator-in-node-with-one-shared-reader.md), [ADR 0031](docs/decisions/0031-outside-adopted-repositories-guard-credentials-and-the-standard-and-let-a-failure-pass.md), [ADR 0033](docs/decisions/0033-guide-the-agent-once-before-it-edits-the-standard-and-let-the-person-approve-in-the-chat.md)). **Codex and OpenCode receive the skills** through their own loaders, without an export script ([ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md)).
@@ -141,8 +147,7 @@
    - Follow-up of [ADR 0034](docs/decisions/0034-reach-codex-and-opencode-through-their-own-loaders-with-a-note-on-the-plugin-root.md):
      - `review-code` relies on Claude Code's `/code-review`, which Codex and OpenCode lack, so its correctness lens needs a fallback there;
      - in a logged-in Codex session, confirm that the model follows the plugin-root note and that the mod's `hooks/hooks.json` raises nothing.
-2. **Before closing v1, measure skill activation** with 15 to 20 real requests written in Spanish ([ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md)).
-3. **Then build the first company instance**, outside this repository.
+2. **Build the first company instance**, outside this repository. Its people's real requests can join the activation suite there ([ADR 0035](docs/decisions/0035-measure-skill-activation-with-a-plugin-eval-suite-that-ships-in-the-plugin.md)).
 
 ## Open questions, to settle when they come up
 
@@ -151,7 +156,6 @@
 | Where an instance lives when the company already runs an empresa-os monorepo: inside it, or in a separate repository | [ADR 0011](docs/decisions/0011-ship-everything-the-agent-needs-inside-the-plugin.md) |
 | Claude-only frontmatter fields (such as `disable-model-invocation`) in skills with side effects: decide skill by skill | [ADR 0005](docs/decisions/0005-make-agents-md-the-single-instruction-file.md) |
 | Whether `autoUpdate` declared in a project's `.claude/settings.json` is honored | [ADR 0012](docs/decisions/0012-distribute-through-a-company-marketplace.md) |
-| Whether `claude plugin eval` fits the activation test, to check in the docs | [ADR 0009](docs/decisions/0009-write-agent-facing-content-in-english.md) |
 | Whether the local `/code-review` honors the `REVIEW.md` exclusions and nit cap on an unprotected default branch. The managed service does not; the local documentation says nothing | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 | What a normal review costs in plan usage. Measure it on the first real reviews | [ADR 0017](docs/decisions/0017-reuse-the-built-in-review-and-add-conformance-and-validation.md) |
 | The browser rung was unavailable on 2026-12-21 because the Claude in Chrome extension was not connected. Connect it, then run `/chrome` | [ADR 0019](docs/decisions/0019-climb-an-access-ladder-and-use-the-browser-for-research.md) |

@@ -29,7 +29,7 @@ codex plugin add <company>@<company>-team-os
 
 - **Install the two plugins by name, not a role bundle.** Codex does not follow `dependencies`: a bundle installs alone, without the core or the company plugin.
 - **The core comes at the commit the instance pins,** because Codex honors `git-subdir` with `sha`.
-- **Updates come by themselves:** when Codex loads plugins, it refreshes its Git marketplaces in the background and reinstalls what changed (its source, read 2026-12-24). To update now, run `codex plugin marketplace upgrade`.
+- **Updates come by themselves:** when Codex loads plugins, it refreshes its Git marketplaces in the background and reinstalls what changed (its source, read 2026-12-24). To update now, run `codex plugin marketplace upgrade`: on 2026-12-25 it took an install from GitHub to the new version.
 - **Check:** `codex plugin list` shows both plugins as `installed, enabled`.
 
 Without a company instance, for example to work on the core itself:

@@ -28,6 +28,9 @@ CLAUDE.local.md
 plugins/team-os/.claude-plugin/types/
 plugins/team-os/tsconfig.json
 
+# === Written by claude plugin eval on each run: reports and transcripts stay local ===
+plugins/team-os/evals/results/
+
 # === System ===
 .DS_Store
 Thumbs.db
