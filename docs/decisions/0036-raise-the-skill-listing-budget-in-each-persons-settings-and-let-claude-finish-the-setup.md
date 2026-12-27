@@ -1,6 +1,6 @@
 # 0036. Raise the skill listing budget in each person's settings, and let Claude finish the setup
 
-- **Status:** proposed
+- **Status:** accepted («aprebo,procede», 2026-12-26)
 - **Date:** 2026-12-26
 - **Decider:** the maintainer
 
